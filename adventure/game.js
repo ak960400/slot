@@ -21927,7 +21927,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let [r, u] = pa(T.x, T.z); g.fillStyle = "#fff"; g.strokeStyle = "#000"; g.lineWidth = 1.5; g.beginPath(); g.arc(X(r), Y(u), 3.6, 0, 7); g.fill(); g.stroke()
     }
 
-    var fg = n => fetch("m/" + n + ".glb?v=42252e73").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e))),
+    var fg = n => fetch("m/" + n + ".glb?v=41ff3cf3").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e))),
         sm = (i, t, e) => (i.onBeforeCompile = n => {
             n.fragmentShader = n.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
   {float f=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);totalEmissiveRadiance+=vec3(${t})*f*(.35+.65*saturate(.5-normal.x*.7+normal.y*.3));}`)
@@ -22678,7 +22678,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
 
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "42252e73", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "41ff3cf3", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     var icItem = it => icAt(it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]);
     // 덤 그림(각 장의 13~16번 칸)
@@ -23439,6 +23439,23 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
             let best = null, bd = 1e9; for (let c in CLS) { let O = c === T.cls ? Xe.k.obj : cast && cast[c].obj; if (!O) continue; let v = O.position.clone(); v.y += .15; v.project(sn); let u = O.position.clone(); u.y += 2.4; u.project(sn); let X = (v.x + 1) / 2 * Oi, y0 = (1 - u.y) / 2 * di, y1 = (1 - v.y) / 2 * di, w = (y1 - y0) * .42, d = Math.abs(e.clientX - X); if (d < w && e.clientY > y0 - 10 && e.clientY < y1 + 14 && d < bd) bd = d, best = c }
             if (best) AD.view === "cls" ? advPickName(pend, best) : swapCls(best)
         }) }
+    // 화면 방향: 0 자동, 1 가로, 2 세로. 크롬의 "any"는 폰 자동 회전이 꺼져 있으면 안 돌아서, 자동일 때는 기울기 센서를 직접 읽어 돌린다
+    // 전체 화면이나 설치한 앱에서만 먹고, 아이폰은 방향 잠금을 지원하지 않아 폰 설정을 따른다
+    var oriSet = (mode => {
+      let so = screen.orientation, last = "", cand = "", t0 = 0, busy = 0;
+      if (!so || !so.lock) return () => { };
+      let go = w => { if (busy || w === last) return; busy = 1; so.lock(w).then(() => { last = w }, () => { last = "" }).then(() => { setTimeout(() => busy = 0, 300) }) };
+      addEventListener("devicemotion", ev => {
+        if (mode() || document.hidden) return; let g = ev.accelerationIncludingGravity; if (!g || g.x == null) return;
+        let x = Math.abs(g.x), y = Math.abs(g.y); if (Math.max(x, y) < 4 || Math.max(x, y) < 1.6 * Math.min(x, y)) { cand = ""; return }
+        let up = /^portrait/.test(so.type) === (so.angle % 180 === 0), w = (y > x) === up ? "portrait" : "landscape", n = performance.now();
+        if (w !== cand) { cand = w; t0 = n } else if (n - t0 > 350) go(w)
+      });
+      let again = () => { last = ""; busy = 0; let m = mode(); so.lock(m || cand || "any").then(() => { last = m || cand }, () => { }) };
+      for (let t of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(t, () => setTimeout(again, 80));
+      document.addEventListener("visibilitychange", () => document.hidden || setTimeout(again, 200)); setTimeout(again, 600); return again
+    })(() => ["", "landscape", "portrait"][AD.ori || 0]);
+    AD.ori = +advLS.get("adv1_ori") || 0; if (![1, 2].includes(AD.ori)) AD.ori = 0;
     function setHero() { if (Xe.cls !== T.cls) { Qe.remove(Xe.k.obj); Xe.k = Yo.hero(T.cls); Xe.cls = T.cls; Qe.add(Xe.k.obj); Xe.k.obj.position.set(T.x, 0, T.z); Xe.k.obj.rotation.y = T.face; Xe.k.play(idleA()) } advDress(Xe.k, T.eq) }
     var advRead = n => { try { return JSON.parse(advLS.get("adv1:" + n) || "null") } catch { return null } };
     function advPickName(n, cls) {
@@ -23562,7 +23579,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         else if (advTab === "book") P.innerHTML = codex();
         else {
             let R = (n, l, o, v) => `<div class="cf"><span>${l}</span><div>${o.map((t, i) => `<button data-c="${n}" data-v="${i}" class="${v === i ? "on" : ""}">${t}</button>`).join("")}</div></div>`;
-            P.innerHTML = (advRet === "play" ? '<div class="r2"><button class="btn q" data-a="quit">이 층에서 나가기</button></div><br>' : "") + R("route", "자동 사냥 길", ["지름길 (3~4분)", "방을 다 돌기 (7~8분)"], AD.route) + R("pick", "주울 장비", ["모두", "매직부터", "유니크부터", "세트·에픽만"], AD.pick) + R("sell", "주우면 바로 분해", ["안 함", "노멀", "매직 이하", "유니크 이하"], AD.sell) + R("equip", "더 좋으면 바로 입기", ["안 함", "입기"], AD.equip) + R("vib", "진동 (보스 처치·에픽)", ["끔", "켬"], AD.vib) +
+            P.innerHTML = (advRet === "play" ? '<div class="r2"><button class="btn q" data-a="quit">이 층에서 나가기</button></div><br>' : "") + R("ori", "화면 방향", ["자동 (폰 돌리는 대로)", "가로 고정", "세로 고정"], AD.ori) + R("route", "자동 사냥 길", ["지름길 (3~4분)", "방을 다 돌기 (7~8분)"], AD.route) + R("pick", "주울 장비", ["모두", "매직부터", "유니크부터", "세트·에픽만"], AD.pick) + R("sell", "주우면 바로 분해", ["안 함", "노멀", "매직 이하", "유니크 이하"], AD.sell) + R("equip", "더 좋으면 바로 입기", ["안 함", "입기"], AD.equip) + R("vib", "진동 (보스 처치·에픽)", ["끔", "켬"], AD.vib) +
                 `<div class="cf"><span>비번 (4자리, 비우면 없음)</span><form id="pinF"><input id="pinI" inputmode="numeric" maxlength="4" autocomplete="off" value="${AD.pin || ""}" aria-label="비번 4자리"><button class="btn q">저장</button></form></div><div class="cf"><span>다른 폰으로 옮기기</span><div><button data-a="exp">저장 코드 복사</button><button data-a="imp">코드 넣기</button></div><textarea id="codeI" hidden aria-label="저장 코드" placeholder="복사한 코드를 붙여 넣고 '코드 넣기'를 한 번 더 누르세요"></textarea></div><p class="none" id="cfm" role="status"></p>`;
             Dt("pinF").onsubmit = e => { e.preventDefault(); let v = Dt("pinI").value; if (v && !/^\d{4}$/.test(v)) return Dt("cfm").textContent = "숫자 4자리로 넣어 주세요"; AD.pin = v; advSave(); Dt("cfm").textContent = v ? "비번을 걸었습니다" : "비번을 없앴습니다" }
         }
@@ -23575,7 +23592,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let t = e.target; if (t.id === "tip") return advTip(null); let b = t.closest("button"); if (!b) return; let d = b.dataset, i = advSel; ee("click");
         if (d.xe || d.xs || d.xb) return codexPick(d);
         if (b.classList.contains("cell")) { let x = d.id && advFind(d.id); return b.closest(".col") ? slotList(d.s) : x && advTip(x) } if (d.id) { let x = advFind(d.id); return x && advTip(x) }
-        if (d.t) { advTab = d.t; Ic(); Dt("pane").scrollTop = 0 } if (d.f !== void 0) { FL.q = +d.f; Ic() } if (d.fs !== void 0) { FL.s = d.fs; Ic() } if (d.cx) { cdx = d.cx; Ic() } if (d.c) { AD[d.c] = +d.v; if (d.c === "vib") buzz(40); Ic(); advSave() }
+        if (d.t) { advTab = d.t; Ic(); Dt("pane").scrollTop = 0 } if (d.f !== void 0) { FL.q = +d.f; Ic() } if (d.fs !== void 0) { FL.s = d.fs; Ic() } if (d.cx) { cdx = d.cx; Ic() } if (d.c) { AD[d.c] = +d.v; if (d.c === "vib") buzz(40); if (d.c === "ori") { advLS.set("adv1_ori", AD.ori); Vm(); oriSet() } Ic(); advSave() }
         if (d.sk) { let L = AD.sl[T.cls], s = +d.sk, at = L.indexOf(s); if (at >= 0) L[at] = -1; else { let f = L.indexOf(-1); if (f >= 0) L[f] = s; else { Dt("tipB").innerHTML = `<b class="tt">${SK[T.cls][s].n}, 어느 버튼에 끼울까요?</b><div class="sl">${L.map((x, j) => `<button data-sp="${j}" data-sv="${s}"><span class="si">${skI(x)}</span><span><b>${j + 1}번 버튼</b><small>지금은 ${SK[T.cls][x].n}</small></span></button>`).join("")}</div>`; Dt("tip").hidden = !1; return } } skBtns(); Ic(); advSave() }
         if (d.sp) { AD.sl[T.cls][+d.sp] = +d.sv; T.cd["s" + d.sp] = 1; skBtns(); advTip(null); Ic(); advSave() }
         if (d.sh) { let s = SHOP[+d.sh], p = Math.round(s.p() * shopM()); if (k.gold < p) return advNote("금화가 모자랍니다"); let m = s.f(); if (m) return advNote(m); k.gold -= p; ee("gold"); +d.sh < 5 && advNote(s.n + " 샀습니다"); Ic(); uo(); advSave() }

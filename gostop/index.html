@@ -985,5 +985,21 @@ topbar();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!URLP.has('nosw'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__dbg={get G(){return G},save,calcScore,startRound,showMenu};
 </script>
+<script>/* 화면 방향: 기울기 센서를 읽어 자동으로 돌린다(폰 자동 회전이 꺼져 있어도). 아이폰은 폰 설정을 따른다 */
+(mode => {
+      let so = screen.orientation, last = "", cand = "", t0 = 0, busy = 0;
+      if (!so || !so.lock) return () => { };
+      let go = w => { if (busy || w === last) return; busy = 1; so.lock(w).then(() => { last = w }, () => { last = "" }).then(() => { setTimeout(() => busy = 0, 300) }) };
+      addEventListener("devicemotion", ev => {
+        if (mode() || document.hidden) return; let g = ev.accelerationIncludingGravity; if (!g || g.x == null) return;
+        let x = Math.abs(g.x), y = Math.abs(g.y); if (Math.max(x, y) < 4 || Math.max(x, y) < 1.6 * Math.min(x, y)) { cand = ""; return }
+        let up = /^portrait/.test(so.type) === (so.angle % 180 === 0), w = (y > x) === up ? "portrait" : "landscape", n = performance.now();
+        if (w !== cand) { cand = w; t0 = n } else if (n - t0 > 350) go(w)
+      });
+      let again = () => { last = ""; busy = 0; let m = mode(); so.lock(m || cand || "any").then(() => { last = m || cand }, () => { }) };
+      for (let t of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(t, () => setTimeout(again, 80));
+      document.addEventListener("visibilitychange", () => document.hidden || setTimeout(again, 200)); setTimeout(again, 600); return again
+})(() => "");
+</script>
 </body>
 </html>
