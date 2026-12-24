@@ -21927,7 +21927,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let [r, u] = pa(T.x, T.z); g.fillStyle = "#fff"; g.strokeStyle = "#000"; g.lineWidth = 1.5; g.beginPath(); g.arc(X(r), Y(u), 3.6, 0, 7); g.fill(); g.stroke()
     }
 
-    var fg = n => fetch("m/" + n + ".glb?v=19120660").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e))),
+    var fg = n => fetch("m/" + n + ".glb?v=42252e73").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e))),
         sm = (i, t, e) => (i.onBeforeCompile = n => {
             n.fragmentShader = n.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
   {float f=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);totalEmissiveRadiance+=vec3(${t})*f*(.35+.65*saturate(.5-normal.x*.7+normal.y*.3));}`)
@@ -22555,7 +22555,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     /* ===== 직업 ===== */
     var CLS = {
         k: {n: "전사", d: "느리지만 잘 안 죽습니다. 가까이 붙어 크게 벱니다.", hp: 1.35, atk: 1.02, dr: .84, ms: 5.2, crit: 0},
-        m: {n: "마법사", d: "불과 별을 부르는 화려한 마법. 몸이 약합니다.", hp: .85, atk: 1.22, dr: 1, ms: 5.6, crit: 0},
+        m: {n: "마법사", d: "불과 별을 부르는 화려한 마법. 몸이 약하지만 위험할 때 보호막이 저절로 켜집니다.", hp: .85, atk: 1.22, dr: 1, ms: 5.6, crit: 0},
         r: {n: "궁수", d: "빠르게 움직이며 쏩니다. 치명타가 셉니다.", hp: .95, atk: .98, dr: 1, ms: 6.4, crit: 10}
     };
     /* 능력치 계산. eq를 바꿔 넣으면 '입었을 때'를 미리 볼 수 있다 */
@@ -22678,7 +22678,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
 
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "19120660", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "42252e73", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     var icItem = it => icAt(it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]);
     // 덤 그림(각 장의 13~16번 칸)
@@ -22851,6 +22851,11 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let K = Kdef(T.lv), i0 = i / (12 * (REQ[k.depth] / 100) ** .92); i = pure ? i : Math.max(1, Math.round(i * Ot(.9, 1.1) * K / (K + ne.def) * ne.dr * (1 - ne[EL[E].r] / 100) * (T.cry > 0 ? .75 : 1) * (T.cls === "k" ? .72 : 1) * gap() ** .9));
         // 장비가 좋아도 한 대에 생명력의 몇 %는 단다. 권장 전투력을 크게 넘으면 줄어든다
         if (!pure) i = Math.max(i, Math.round(ne.hp * .04 * i0 * ne.dr * (T.cry > 0 ? .75 : 1) * po(1.5 * REQ[k.depth] / ne.pw, .25, 1)));
+        // 마법사 보호막: 생명력이 40% 아래로 떨어질 때 저절로 켜진다 (최대 생명력의 30%, 6초, 25초마다)
+        if (T.cls === "m") {
+            if (!(AD.shT > 0) && T.hp - i < ne.hp * .4) { AD.sh = ne.hp * .3; AD.shL = 6; AD.shT = 25; ro(T.x, 3, T.z, "보호막!", "#8fd8ff", 1.5); ee("level"); Nt.blast(T.x, T.z, 3.2, [.5, 1.6, 2.8], .6) }
+            if (AD.sh > 0) { let a = Math.min(AD.sh, i); AD.sh -= a; i = Math.round(i - a); AD.sh <= 0 && Nt.burst(T.x, 1.2, T.z, 20, {sp: 6, l: .5, s: .22, c: [.5, 1.6, 2.8]}); if (i <= 0) { T.inv = .35; T.calm = 0; ro(T.x, 2.3, T.z, "막음", "#8fd8ff", 1); ee("hit"); return !0 } }
+        }
         T.hp -= i, T.inv = .35, T.calm = 0, ro(T.x, 2.3, T.z, "-" + Math.round(i), "#" + EL[E].h.toString(16).padStart(6, "0"), 1.2), ee("hurt"), Rn(.3), Xe.k.flash = .8, Dt("dmg").classList.remove("on"), Dt("dmg").offsetWidth, Dt("dmg").classList.add("on"), Nt.burst(T.x, 1, T.z, 8, {sp: 5, l: .4, s: .2, c: EL[E].c});
         if (ne.fx.thorn) { Nt.blast(T.x, T.z, 3.4); for (let e of [...Me]) qn(e, T) < 3.4 + e.r && ya(e, ne.atk * 5, {kb: 5, pr: 1, noLs: 1}) }
         T.hp <= 0 && !advRevive() && (T.hp = 0, T.st = "dead", T.t = 0, T.y = 0, Xe.k.play("Death_A", {loop: !1, dur: 1.1}), ee("die"), k.slow = .35, Cn.mood(0), da(1.5, () => { k.slow = 1, k.mode = "dead", fo("dead"), advDead() })), uo(); return !0
@@ -23319,7 +23324,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         if (ne.fx.feast) { xm(ne.hp * .08, !0); AD.stk = Math.min(10, AD.stk + 1); AD.stT = 10 } if (ne.fx.star && Math.random() < .3) { let o = Rm(8) || i; advMeteor(o.x, o.z, ne.atk * 5, 3) }
     }
     function advFx(i) {
-        AD.lb = Math.min(ne.hp * .06, (AD.lb || 0) + ne.hp * .06 * i); AD.r1 -= i; AD.r2 -= i; AD.bc -= i; if ((AD.stT -= i) < 0) AD.stk = 0; for (let n = AD.bolts.length - 1; n >= 0; n--) (AD.bolts[n].l -= i) <= 0 && AD.bolts.splice(n, 1); if (T.st === "dead") return;
+        AD.lb = Math.min(ne.hp * .06, (AD.lb || 0) + ne.hp * .06 * i); AD.r1 -= i; AD.r2 -= i; AD.shT -= i; if (AD.sh > 0) { if ((AD.shL -= i) < 0 || T.cls !== "m" || T.st === "dead") AD.sh = 0; else { AD.shA = (AD.shA || 0) + i * 5; for (let n = 0; n < 5; n++) { let a = AD.shA + n * 1.257; Nt.spark(T.x + Math.cos(a) * 1.05, .5 + n % 3 * .65, T.z + Math.sin(a) * 1.05, {sp: .15, g: 0, l: .28, s: .42, c: [.4, 1.5, 2.8]}) } } } AD.bc -= i; if ((AD.stT -= i) < 0) AD.stk = 0; for (let n = AD.bolts.length - 1; n >= 0; n--) (AD.bolts[n].l -= i) <= 0 && AD.bolts.splice(n, 1); if (T.st === "dead") return;
         if (T.hp < ne.hp) T.hp = Math.min(ne.hp, T.hp + ne.hp * ((ne.set[2] >= 4 ? .02 : 0) + (ne.fx.regen ? .01 : 0)) * i);
         if (ne.fx.orb) { AD.oA = (AD.oA || 0) + i * 4.2; for (let n = 0; n < 4; n++) { let a = AD.oA + n * 1.571; Nt.spark(T.x + Math.cos(a) * 2.3, 1.1, T.z + Math.sin(a) * 2.3, {sp: .2, g: 0, l: .22, s: .62, c: [2.6, .8, .12]}) } if ((AD.oT = (AD.oT || 0) - i) < 0) AD.oT = .35, hitR(T.x, T.z, 2.9, ne.atk * .6, {kb: 1, noLs: 1, pr: 1}) }
         if (ne.fx.trail && Math.hypot(T.x - (AD.fx || 0), T.z - (AD.fz || 0)) > 1.1) { AD.fx = T.x; AD.fz = T.z; AD.fire.push({x: T.x, z: T.z, l: 2.6, t: .2}); AD.fire.length > 16 && AD.fire.shift() }
@@ -23547,7 +23552,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
             let L = T.bag.filter(x => (!FL.s || x.s === FL.s) && (FL.q < 0 || x.q === FL.q)).sort((a, b) => RANK[b.q] - RANK[a.q] || b.lv - a.lv), nm = [FL.s && zf[FL.s], FL.q >= 0 && rn[FL.q].n].filter(Boolean).join(" · ") || "전체";
             P.innerHTML = `<div class="r3"><button class="btn q" data-a="flt">거르기: ${nm}</button><button class="btn" data-a="best">좋은 걸로 입기</button><button class="btn q" data-a="junk">매직 이하 분해</button></div><div class="r2 rj"><button class="btn q" data-a="junk2">유니크 이하 분해</button><button class="btn q" data-a="ajunk">줍자마자 분해: ${["안 함", "노멀", "매직 이하", "유니크 이하"][AD.sell]}</button></div>${FL.open ? `<div class="flt"><div class="ft">${["", ...SLOTS].map(s => `<button data-fs="${s}" class="${FL.s === s ? "on" : ""}" style="--q:#f6e7d8">${s ? zf[s] : "모든 부위"}</button>`).join("")}</div><div class="ft">${[-1, 3, 4, 2, 1, 0].map(q => `<button data-f="${q}" class="${FL.q === q ? "on" : ""}" style="--q:${q < 0 ? "#f6e7d8" : rn[q].c}">${q < 0 ? "모든 등급" : rn[q].n}</button>`).join("")}</div></div>` : ""}<div id="inv">${L.map(x => advCell(x, x.s, 1)).join("") || '<p class="none">비어 있습니다. 사냥해서 모아 보세요.</p>'}</div><p class="none">${T.bag.length}/80칸</p>`
         } else if (advTab === "stat") {
-            let S = ne.set, B = advStat({}); P.innerHTML = `<p class="none">${CLS[T.cls].n} · 레벨 ${T.lv} · 아래로 내리면 전투력 계산법과 능력치 설명이 있습니다.</p><div class="sts">${Object.keys(lm).filter(a => a !== "ra").map(a => { let v = Math.round(ne[a]), b = Math.round(B[a]), g = v - b; return `<p>${lm[a][0]}<b>${v.toLocaleString()}${lm[a][1]}<small>${g ? ` ${b.toLocaleString()} + 장비 ${g.toLocaleString()}` : ""}</small></b></p>` }).join("")}<p>받는 피해<b>${Math.round(ne.dr * Kdef(T.lv) / (Kdef(T.lv) + ne.def) * 100)}%<small> 방어력·효과</small></b></p></div>${SETS.map((s, i) => S[i] ? `<div class="st" style="--q:${s.c}"><b>${s.n} 세트 (${S[i]}/6)</b>${s.b.map(([c, t]) => `<p class="${S[i] >= c ? "on" : ""}">${c}개: ${t}</p>`).join("")}</div>` : "").join("")}<p class="none">쓰러뜨린 적 ${AD.tot.k.toLocaleString()} · 보스 ${AD.tot.b} · 에픽 ${AD.tot.e} · 세트 ${AD.tot.s}</p>${pwHelp()}`
+            let S = ne.set, B = advStat({}); P.innerHTML = `<p class="none">${CLS[T.cls].n} · 레벨 ${T.lv} · 아래로 내리면 전투력 계산법과 능력치 설명이 있습니다.</p>${T.cls === "m" ? '<p class="none">마법사 보호막: 생명력이 40% 아래로 떨어지면 저절로 켜져 최대 생명력의 30%만큼 막습니다. 6초 동안 이어지고 25초마다 한 번입니다.</p>' : ""}<div class="sts">${Object.keys(lm).filter(a => a !== "ra").map(a => { let v = Math.round(ne[a]), b = Math.round(B[a]), g = v - b; return `<p>${lm[a][0]}<b>${v.toLocaleString()}${lm[a][1]}<small>${g ? ` ${b.toLocaleString()} + 장비 ${g.toLocaleString()}` : ""}</small></b></p>` }).join("")}<p>받는 피해<b>${Math.round(ne.dr * Kdef(T.lv) / (Kdef(T.lv) + ne.def) * 100)}%<small> 방어력·효과</small></b></p></div>${SETS.map((s, i) => S[i] ? `<div class="st" style="--q:${s.c}"><b>${s.n} 세트 (${S[i]}/6)</b>${s.b.map(([c, t]) => `<p class="${S[i] >= c ? "on" : ""}">${c}개: ${t}</p>`).join("")}</div>` : "").join("")}<p class="none">쓰러뜨린 적 ${AD.tot.k.toLocaleString()} · 보스 ${AD.tot.b} · 에픽 ${AD.tot.e} · 세트 ${AD.tot.s}</p>${pwHelp()}`
         } else if (advTab === "skill") {
             let sl = AD.sl[T.cls]; P.innerHTML = `<p class="none">스킬을 누르면 세 칸 가운데 어디에 끼울지 고릅니다. 이미 낀 것을 누르면 빠집니다.</p>${SK[T.cls].map((s, i) => { let lk = T.lv < s.lv, at = sl.indexOf(i); return `<button class="skl${lk ? " lk" : ""}${at >= 0 ? " on" : ""}" data-sk="${i}"${lk ? " disabled" : ""}><span class="si">${skI(i)}</span><span><b>${s.n}</b><small>${lk ? `레벨 ${s.lv}에 열립니다` : `재사용 ${advCd(s).toFixed(1)}초${at >= 0 ? ` · ${at + 1}번 버튼` : ""}`}</small><p>${s.d}</p>${ne.sk && s.d.includes("공격력") ? `<small>내 스킬 피해 ${ne.sk}% 증가가 더해집니다</small>` : ""}</span></button>` }).join("")}`
         } else if (advTab === "gem") {
@@ -23649,23 +23654,23 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     });
     Dt("mbox").addEventListener("input", e => { if (e.target.id === "mIn") { let p = mDec(e.target.value); Dt("mSel").innerHTML = p ? `${p.f} → ${p.t}<br>${mList(p)}` : ""; Dt("ner").textContent = ""; mArm = 0 } });
 
-    /* ===== 관리자(아빠) 모드: 화면 위쪽 가운데를 이어서 열 번 누르면 열린다. 비밀번호는 기기마다 처음에 정하고, 암호로 바꿔 이 기기에만 저장 ===== */
-    var admEl = null, admPrev = "", admTap = [0, 0], ADK = "adv1_admin";
-    var admHash = async (p, salt) => { let u = new TextEncoder(), key = await crypto.subtle.importKey("raw", u.encode(p), "PBKDF2", !1, ["deriveBits"]), b = await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: u.encode(salt), iterations: 150000}, key, 256); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("") };
+    /* ===== 관리자(아빠) 모드: 화면 위쪽 가운데를 이어서 열 번 누르면 열린다. 초기 비밀번호는 모든 기기에서 같고, 코드에는 지문만 있음 ===== */
+    var admEl = null, admPrev = "", admTap = [0, 0], ADK = "adv1_admin2", ADC = {s: "7c53c7e36f3f2c95", h: "b8fa111473cf101489b7f0b82a9b11df7f64778c71bd10567e5dfe49eb13f92a"};      // ADC: 초기 관리자 비밀번호의 지문 (비밀번호 자체는 코드에 없음)
+    var admHash = async (p, salt, it = 150000) => { let u = new TextEncoder(), key = await crypto.subtle.importKey("raw", u.encode(p), "PBKDF2", !1, ["deriveBits"]), b = await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: u.encode(salt), iterations: it}, key, 256); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("") };
     var admGet = () => { try { let a = JSON.parse(advLS.get(ADK)); return a && a.s && a.h ? a : null } catch { return null } };
     addEventListener("pointerdown", e => {
         if (admEl || !AD.name || !["play", "menu"].includes(k.mode) || k.mode === "menu" && AD.view !== "home") return;
         if (Math.abs(e.clientX - innerWidth / 2) > Math.max(48, innerWidth * .11) || e.clientY > Math.max(76, innerHeight * .2)) { admTap[0] = 0; return }
-        let t = performance.now(); admTap[0] = t - admTap[1] < 800 ? admTap[0] + 1 : 1; admTap[1] = t; if (admTap[0] >= 10) { admTap[0] = 0; setTimeout(admOpen, 60) }
+        let t = performance.now(); admTap[0] = t - admTap[1] < 1500 ? admTap[0] + 1 : 1; admTap[1] = t; if (admTap[0] >= 10) { admTap[0] = 0; setTimeout(admOpen, 60) }
     }, !0);
     function admOpen() { if (admEl) return; es(); admPrev = k.mode; k.mode = "adm"; ae.x = ae.y = 0; ae.atk = !1; admEl = document.createElement("div"); admEl.id = "adm"; document.body.appendChild(admEl); admEl.addEventListener("click", admClick); ee("legend"); admGate() }
     function admClose() { if (!admEl) return; admEl.remove(); admEl = null; k.mode = admPrev; ne = advStat(T.eq); uo(); advSave(); if (admPrev === "menu") advMenu("home") }
     function admGate(change) {
-        let a = admGet(), nw = change || !a; admEl.innerHTML = `<form class="ap"><h2>관리자 모드입니다</h2><p>${nw ? "관리자 비밀번호를 정해 주세요. 숫자나 글자 4자리 이상이고, 게임 비밀번호와 다르게 하세요. 이 기기에만 저장됩니다." : "관리자 비밀번호를 넣으세요"}</p><input id="aP" type="password" autocomplete="off" maxlength="20" aria-label="관리자 비밀번호">${nw ? '<input id="aP2" type="password" autocomplete="off" maxlength="20" placeholder="한 번 더" aria-label="관리자 비밀번호 한 번 더">' : ""}<p class="er" id="aE" role="alert"></p><div class="r2"><button class="btn">${nw ? "정하기" : "들어가기"}</button><button type="button" class="btn q" data-x="close">닫기</button></div></form>`;
-        Dt("aP").focus(); admEl.querySelector("form").onsubmit = async e => {
-            e.preventDefault(); let p = Dt("aP").value.trim(), er = t => { Dt("aE").textContent = t };
-            if (nw) { if (p.length < 4) return er("4자리 이상으로 넣어 주세요"); if (p === "1024") return er("게임 비밀번호와 다르게 정해 주세요"); if (p !== Dt("aP2").value.trim()) return er("두 번 넣은 비밀번호가 다릅니다"); let s = advId() + Math.random().toString(36).slice(2), h = await admHash(p, s); if (!advLS.set(ADK, JSON.stringify({s, h}))) return er("이 기기에 저장하지 못했습니다"); return admEl && admMain() }
-            let h = await admHash(p, a.s); if (!admEl) return; if (h === a.h) admMain(); else er("비밀번호가 다릅니다"), Dt("aP").value = ""
+        admEl.innerHTML = `<form class="ap"><h2>관리자 모드입니다</h2><p>${change ? "새 비밀번호를 정하세요. 4자리 이상이고, 이 기기에서만 바뀝니다." : "관리자 비밀번호를 넣으세요"}</p><input id="aP" type="password" autocomplete="off" maxlength="20" placeholder="${change ? "새 비밀번호" : "비밀번호"}" aria-label="관리자 비밀번호">${change ? '<input id="aP2" type="password" autocomplete="off" maxlength="20" placeholder="한 번 더" aria-label="관리자 비밀번호 한 번 더">' : ""}<p class="er" id="aE" role="alert"></p><div class="r2"><button class="btn">${change ? "바꾸기" : "들어가기"}</button><button type="button" class="btn q" data-x="close">닫기</button></div></form>`;
+        Dt("aP").focus(); let busy = 0; admEl.querySelector("form").onsubmit = async e => {
+            e.preventDefault(); if (busy) return; let p = Dt("aP").value.trim(), er = t => { if (admEl && Dt("aE")) Dt("aE").textContent = t };
+            if (change) { if (p.length < 4) return er("4자리 이상으로 넣어 주세요"); if (p === "1024") return er("게임 비밀번호와 다르게 정해 주세요"); if (p !== Dt("aP2").value.trim()) return er("두 번 넣은 비밀번호가 다릅니다"); let s = advId() + Math.random().toString(36).slice(2), h = await admHash(p, s); if (!advLS.set(ADK, JSON.stringify({s, h}))) return er("이 기기에 저장하지 못했습니다"); return admEl && admMain() }
+            busy = 1; er("확인하는 중"); let a = admGet(), ok = a && await admHash(p, a.s) === a.h || await admHash(p, ADC.s, 600000) === ADC.h; busy = 0; if (!admEl) return; if (ok) admMain(); else er("비밀번호가 다릅니다"), Dt("aP").value = ""
         }
     }
     function admMain() {
