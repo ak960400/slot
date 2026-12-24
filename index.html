@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<style>html.locked body>*:not(#gate){visibility:hidden!important}
+#gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#141210;color:#fff;font:18px system-ui,"Noto Sans KR",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+#gate form{display:grid;gap:12px;width:min(320px,86vw);text-align:center}
+#gate input{font-size:24px;padding:12px;border-radius:10px;border:0;text-align:center;letter-spacing:4px;color:#111;background:#fff}
+#gate button{font-size:18px;padding:12px;border-radius:10px;border:0;background:#f5c542;color:#111;font-weight:700;cursor:pointer}
+#gate p{margin:0;min-height:1.3em;color:#ff9a8a;font-size:15px}</style>
+<script>/* 비밀번호 화면: 한 번 맞히면 이 기기에서는 다시 묻지 않음 (비밀번호 자체는 코드에 없고 지문만 있음) */
+(function(){var H='e39eef82f61b21e2e7f762fcc4307358f165757f2e77ec855d6992f7e0191932',K='gate-ok';
+  try{if(localStorage.getItem(K)===H)return}catch(e){}
+  document.documentElement.classList.add('locked');
+  function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+  function show(){if(document.getElementById('gate'))return;var g=document.createElement('div');g.id='gate';
+    g.innerHTML='<form><b>비밀번호를 입력하세요</b><input type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호"><button type="submit">들어가기</button><p role="alert"></p></form>';
+    document.body.appendChild(g);var f=g.querySelector('form'),i=g.querySelector('input'),p=g.querySelector('p');setTimeout(function(){i.focus()},50);
+    f.onsubmit=function(e){e.preventDefault();sha(i.value.replace(/\s/g,'')).then(function(h){
+      if(h===H){try{localStorage.setItem(K,H)}catch(x){}g.remove();document.documentElement.classList.remove('locked');dispatchEvent(new Event('resize'))}
+      else{p.textContent='비밀번호가 틀렸어요';i.value='';i.focus()}})}}
+  if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b0d07"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>프레리 썬더 슬롯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 서부 카지노 캐비닛 — 요란하고 따뜻하게
+   IDEA: 황혼의 대평원을 담은 나무·황동 슬롯 캐비닛
+   PICTURE: 5×4 릴 자체가 그림, 뒤로 메사와 석양
+   COLOUR and TYPE: 적갈색 밤 + 석양 주황 + 금화 금색 / Rye + Barlow Condensed
+   LAYOUT: 제목 → 릴 → 컨트롤 한 덩어리, 폰에서도 그대로 세로 */
+:root{color-scheme:dark;--bg:#1b0d07;--ink:#fbead2;--gold:#f2b632;--sun:#e8642a;--wood:#5a2d14;--wood2:#3a1a0b;--c:96px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Barlow Condensed",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.sky{position:fixed;inset:0;z-index:0;background:linear-gradient(#170905 0%,#3b140a 45%,#a8401a 78%,#e8842f 100%);transition:background 1s}
+body.fs .sky{background:linear-gradient(#2a0b04 0%,#7a240c 40%,#e8642a 72%,#ffc04a 100%)}
+.sky svg{position:absolute;left:0;bottom:0;width:100%;height:46%}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:14px max(3vw,10px) 28px}
+h1{font:400 clamp(30px,7vw,50px)/1.05 Rye,serif;text-align:center;margin:4px 0 2px;color:var(--gold);text-shadow:0 3px 0 #6b2a0c,0 0 24px #f2b63266}
+.sub{text-align:center;margin:0 0 12px;color:#f6cf9a;font-size:16px}
+.cab{background:linear-gradient(#7a3d1a,var(--wood) 40%,var(--wood2));border-radius:22px;padding:12px;box-shadow:0 18px 40px #000a,inset 0 2px 0 #b8703c,inset 0 -3px 0 #2a1005;border:3px solid #c8902f}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 6px 10px;font-weight:700;letter-spacing:.02em}
+.fsbar{display:none;color:#1b0d07;background:var(--gold);border-radius:99px;padding:4px 14px;font-weight:700}
+body.fs .fsbar{display:inline-block}
+.ways{color:#f6cf9a;font-size:15px}
+.win-box{min-height:24px;text-align:center;color:var(--gold);font-weight:700;font-size:20px}
+.reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:#120804;border-radius:14px;padding:6px;box-shadow:inset 0 6px 16px #000}
+.reel{height:calc(var(--c)*4);overflow:hidden;border-radius:9px;background:linear-gradient(#2b1409,#1a0b05 50%,#2b1409);position:relative}
+.reel.hot{box-shadow:0 0 0 3px var(--gold),0 0 22px var(--gold)}
+.strip{will-change:transform}
+.cell{height:var(--c);padding:4px;position:relative;transition:opacity .3s,filter .3s}
+.cell svg{width:100%;height:100%;display:block}
+.dim .cell:not(.w){opacity:.35;filter:grayscale(.6)}
+.cell.w svg{animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08);filter:drop-shadow(0 0 8px #ffd35a)}}
+.mx{position:absolute;right:4px;top:4px;background:#d41f1f;color:#fff;font:700 clamp(12px,3vw,17px)/1 "Barlow Condensed";padding:3px 6px;border-radius:7px;border:2px solid #ffd35a}
+.msg{min-height:22px;text-align:center;font-size:15px;color:#f6cf9a;margin-top:8px}
+.ctl{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:10px}
+.meter{background:#120804;border:2px solid #8a5523;border-radius:12px;padding:6px 10px;text-align:center}
+.meter b{display:block;font-size:clamp(19px,4.5vw,26px);color:var(--gold);white-space:nowrap}
+.meter span{font-size:14px;color:#f6cf9a}
+.bet{display:flex;align-items:center;justify-content:center;gap:6px}
+button{font:700 17px "Barlow Condensed",sans-serif;min-height:44px;min-width:44px;border-radius:12px;border:2px solid #c8902f;background:linear-gradient(#8a4a1f,#5a2d14);color:var(--ink);cursor:pointer;padding:0 12px}
+button:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.on{background:linear-gradient(#ffd35a,#d8931c);color:#2a1005}
+#spin{width:clamp(88px,22vw,112px);height:clamp(88px,22vw,112px);border-radius:50%;font:400 clamp(20px,5vw,26px) Rye,serif;background:radial-gradient(circle at 40% 30%,#ff9a4a,#d1401a 60%,#8a2208);border:4px solid var(--gold);box-shadow:0 6px 0 #5a1505,0 0 22px #e8642a88}
+#spin:active{transform:translateY(3px);box-shadow:0 3px 0 #5a1505}
+.row2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+#buy{background:linear-gradient(#ffd35a,#d8931c);color:#2a1005}
+label.btn{display:inline-flex;align-items:center;font-weight:700;min-height:44px;border-radius:12px;border:2px solid #c8902f;background:linear-gradient(#8a4a1f,#5a2d14);padding:0 12px;cursor:pointer}
+label.btn input{position:absolute;opacity:0;width:1px}
+.ov{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#0009;padding:16px}
+.ov.show{display:grid}
+.card{background:linear-gradient(#6a3416,#3a1a0b);border:3px solid var(--gold);border-radius:20px;padding:22px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 50px #000}
+.card h2{font:400 clamp(28px,7vw,44px)/1.05 Rye,serif;color:var(--gold);margin:0 0 10px}
+.card p{margin:6px 0 14px;font-size:18px}
+.big{font:400 clamp(34px,9vw,58px)/1 Rye,serif;color:#ffe08a;text-shadow:0 0 20px #f2b632}
+.pay{max-height:70vh;overflow:auto;text-align:left}
+.pay table{width:100%;border-collapse:collapse;font-size:16px}
+.pay td{padding:4px 6px;border-bottom:1px solid #8a552355;text-align:right;white-space:nowrap}
+.pay td:first-child{width:56px}.pay td svg{width:46px;height:46px}
+.coins{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.coins i{position:absolute;top:-40px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f2b632 50%,#a8680c);animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.stamp{position:fixed;left:50%;top:40%;z-index:11;transform:translate(-50%,-50%) scale(.3);font:400 clamp(40px,12vw,90px)/1 Rye,serif;color:#ffe08a;text-shadow:0 4px 0 #8a2208,0 0 30px #e8642a;opacity:0;pointer-events:none;white-space:nowrap}
+.stamp.go{animation:stamp 1.6s ease-out}
+@keyframes stamp{15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+.note{font-size:14px;color:#f6cf9acc;text-align:center;margin-top:14px}
+@media(max-width:520px){.reels{gap:3px;padding:4px}.cab{padding:8px;border-radius:16px}.ctl{gap:6px}.meter{padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){.cell.w svg,.coins i,.stamp.go{animation:none}.stamp.go{opacity:1;transform:translate(-50%,-50%)}}
+</style>
+<style>#fsB{position:fixed;z-index:50;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:42px;height:42px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:20px;line-height:1;cursor:pointer}html.fs #fsB,html.standalone #fsB{display:none}#fsTip{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;background:#222;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 6px 20px #0008;display:none}#fsTip.show{display:block}main{padding-top:max(14px,env(safe-area-inset-top))!important;padding-bottom:max(28px,env(safe-area-inset-bottom))!important}</style>
+</head>
+<body>
+<div class="sky"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="560" cy="210" r="70" fill="#ffc04a" opacity=".85"/>
+<path d="M0 220 L60 220 L80 170 L190 170 L210 220 L330 225 L350 190 L420 190 L440 228 L800 232 L800 300 L0 300Z" fill="#4a1a0a"/>
+<path d="M0 250 Q200 236 400 252 T800 246 L800 300 L0 300Z" fill="#2a0f06"/>
+</svg></div>
+<main>
+<h1>Prairie Thunder</h1>
+<p class="sub">1024가지 길 · 금화 3개면 프리 스핀 · 가상 코인 전용</p>
+<div class="cab">
+ <div class="top"><span class="ways">왼쪽부터 이어지면 당첨</span><span class="fsbar" id="fsbar">FREE SPINS 0</span><span class="ways" id="fswin"></span></div>
+ <div class="reels" id="reels"></div>
+ <div class="msg" id="msg">스페이스바나 SPIN을 눌러 시작하세요</div>
+ <div class="ctl">
+  <div class="meter"><span>코인</span><b id="bal">0</b></div>
+  <button id="spin" aria-label="스핀">SPIN</button>
+  <div class="meter"><span>당첨</span><b id="win">0</b></div>
+ </div>
+ <div class="row2">
+  <div class="bet"><button id="bdn" aria-label="베팅 줄이기">−</button><div class="meter" style="min-width:92px"><span>베팅</span><b id="bet">50</b></div><button id="bup" aria-label="베팅 늘리기">+</button></div>
+  <button id="buy">보너스 바로가기</button>
+ </div>
+ <div class="row2">
+  <button id="auto">자동</button><button id="turbo">터보</button><button id="snd" class="on">소리 켜짐</button>
+  <label class="btn" title="들소가 크게 걸리면 이 소리를 틀어요">내 외침 소리 넣기<input type="file" id="voice" accept="audio/*"></label>
+  <button id="ptb">배당표</button>
+ </div>
+</div>
+<p class="note">재미용 가상 코인 게임이에요. 실제 돈은 오가지 않고, 코인이 떨어지면 다시 채울 수 있어요.</p>
+</main>
+<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+<div class="coins" id="coins"></div>
+<div class="stamp" id="stamp"></div>
+<script>
+const PAYK=1.5;
+const SYMS=[
+ {id:'bull',pay:[0,0,0,.5,1.5,5]},
+ {id:'eagle',pay:[0,0,0,.4,1,3]},
+ {id:'wolf',pay:[0,0,0,.3,.8,2.5]},
+ {id:'cougar',pay:[0,0,0,.25,.6,2]},
+ {id:'elk',pay:[0,0,0,.2,.5,1.5]},
+ {id:'A',pay:[0,0,0,.1,.25,.8]},
+ {id:'K',pay:[0,0,0,.1,.25,.8]},
+ {id:'Q',pay:[0,0,0,.08,.2,.6]},
+ {id:'J',pay:[0,0,0,.08,.2,.6]},
+ {id:'T',pay:[0,0,0,.06,.15,.5]}];
+const W_BASE={bull:4,eagle:5,wolf:6,cougar:6,elk:7,A:10,K:10,Q:11,J:12,T:12,wild:2.2,coin:1.7};
+const W_FREE={...W_BASE,bull:9,wild:5,coin:1.5};
+const SCAT_PAY={3:2,4:10,5:50};
+const FS_AWARD={3:8,4:15,5:20};
+const FS_RETRIG={2:5,3:8,4:15,5:20};
+function pick(r,free){
+  const w=free?W_FREE:W_BASE;let tot=0;const ks=[];
+  for(const k in w){if(k==='wild'&&(r===0||r===4))continue;ks.push(k);tot+=w[k]}
+  let x=Math.random()*tot;for(const k of ks){x-=w[k];if(x<0)return k}return ks[ks.length-1];
+}
+function makeGrid(free){
+  const g=[];for(let r=0;r<5;r++){const col=[];for(let i=0;i<4;i++){const s=pick(r,free);col.push({s,m:s==='wild'&&free?(Math.random()<.55?2:3):1})}g.push(col)}
+  return g;
+}
+function evaluate(g,bet,free){
+  let win=0;const hits=[];const cells=new Set();
+  for(const sy of SYMS){
+    let L=0,tot=1;const used=[];
+    for(let r=0;r<5;r++){
+      let w=0;const u=[];
+      g[r].forEach((c,i)=>{if(c.s===sy.id){w+=1;u.push(r*4+i)}else if(c.s==='wild'){w+=free?c.m:1;u.push(r*4+i)}});
+      if(!w)break;tot*=w;L++;used.push(...u);
+    }
+    if(L>=3){const p=Math.round(sy.pay[L]*PAYK*bet*tot);if(p>0){win+=p;hits.push({id:sy.id,L,ways:tot,p});used.forEach(x=>cells.add(x))}}
+  }
+  let coins=0;g.forEach((col,r)=>col.forEach((c,i)=>{if(c.s==='coin'){coins++;}}));
+  const cp=Math.min(coins,5);
+  if(SCAT_PAY[cp]){win+=SCAT_PAY[cp]*bet;g.forEach((col,r)=>col.forEach((c,i)=>{if(c.s==='coin')cells.add(r*4+i)}))}
+  return {win,hits,cells,coins:cp};
+}
+if(typeof module!=='undefined')module.exports={makeGrid,evaluate,FS_AWARD,FS_RETRIG};
+
+{
+const $=id=>document.getElementById(id);
+const BETS=[10,20,50,100,200,500],BUYX=45;
+let bi=2,bal=10000,busy=false,auto=false,turbo=false,sound=true,fs=0,fsWin=0,fsTotal=0,voiceUrl=null,ac=null;
+try{const v=+localStorage.getItem('pt_bal');if(v>0)bal=v;const b=+localStorage.getItem('pt_bi');if(b>=0&&b<BETS.length)bi=b}catch(e){}
+const bet=()=>BETS[bi];
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const save=()=>{try{localStorage.setItem('pt_bal',bal);localStorage.setItem('pt_bi',bi)}catch(e){}};
+
+/* ---------- 심볼 그림 ---------- */
+const badge=(a,b,inner)=>`<svg viewBox="0 0 100 100"><defs><radialGradient id="g${a.slice(1)}${b.slice(1)}" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect x="3" y="3" width="94" height="94" rx="16" fill="url(#g${a.slice(1)}${b.slice(1)})" stroke="#f2b632" stroke-width="2.5"/>${inner}</svg>`;
+const card=(t,c1,c2)=>badge('#3b1d0e','#1d0c05',`<defs><linearGradient id="t${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><text x="50" y="${t==='10'?67:70}" text-anchor="middle" font-family="Rye,serif" font-size="${t==='10'?44:56}" fill="url(#t${t})" stroke="#1a0904" stroke-width="2.5" paint-order="stroke">${t}</text>`);
+const ART={
+ bull:badge('#f08a3c','#7a2a0c',`<ellipse cx="54" cy="84" rx="36" ry="5" fill="#0005"/>
+  <path d="M30 78 Q22 52 38 40 Q50 22 70 30 Q86 38 88 58 Q90 74 84 80 Z" fill="#3b2012"/>
+  <path d="M40 42 Q52 26 70 31 Q60 30 52 40Z" fill="#6b3a1c"/>
+  <rect x="40" y="70" width="7" height="16" rx="3" fill="#2a160b"/><rect x="74" y="70" width="7" height="16" rx="3" fill="#2a160b"/>
+  <ellipse cx="28" cy="58" rx="15" ry="17" fill="#241208"/>
+  <path d="M18 66 Q20 82 30 80 Q36 74 34 66Z" fill="#1a0c05"/>
+  <path d="M16 48 Q6 42 12 32" stroke="#f3e2c0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M38 46 Q46 40 42 31" stroke="#f3e2c0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="23" cy="56" r="2.4" fill="#ffcf6a"/><circle cx="33" cy="56" r="2.4" fill="#ffcf6a"/>`),
+ eagle:badge('#7fc6e8','#1f5d86',`<path d="M50 50 L6 26 Q14 46 30 52 L14 62 Q34 64 46 60Z" fill="#4a2a14"/>
+  <path d="M50 50 L94 26 Q86 46 70 52 L86 62 Q66 64 54 60Z" fill="#4a2a14"/>
+  <path d="M10 30 L30 40 M14 40 L32 47" stroke="#6b4022" stroke-width="3"/>
+  <ellipse cx="50" cy="62" rx="10" ry="18" fill="#5a3218"/>
+  <path d="M44 78 L50 90 L56 78Z" fill="#f3f0e6"/>
+  <circle cx="50" cy="42" r="10" fill="#f8f6ee"/>
+  <path d="M50 44 L58 47 L50 50Z" fill="#f2b632"/><circle cx="47" cy="40" r="1.8" fill="#111"/>`),
+ wolf:badge('#36546e','#0f1c2a',`<circle cx="72" cy="28" r="14" fill="#f5ecd0"/>
+  <path d="M28 88 L34 60 L30 44 L40 50 L44 40 L48 52 L66 22 L72 28 L60 54 L66 66 L58 88Z" fill="#9aa4ad"/>
+  <path d="M46 56 L60 30 L64 34 L56 58Z" fill="#c9d0d6"/>
+  <path d="M40 66 L52 70 L46 88 L36 88Z" fill="#6f7a84"/>
+  <circle cx="52" cy="50" r="2" fill="#111"/>`),
+ cougar:badge('#e8a35a','#8a3a12',`<path d="M24 34 L30 14 L42 30Z" fill="#b8742e"/><path d="M76 34 L70 14 L58 30Z" fill="#b8742e"/>
+  <path d="M28 30 L31 20 L37 29Z" fill="#f0c9a0"/><path d="M72 30 L69 20 L63 29Z" fill="#f0c9a0"/>
+  <ellipse cx="50" cy="52" rx="28" ry="30" fill="#c98a42"/>
+  <ellipse cx="50" cy="66" rx="16" ry="13" fill="#f6e6cc"/>
+  <path d="M44 58 L56 58 L50 65Z" fill="#7a3a24"/>
+  <ellipse cx="39" cy="46" rx="5" ry="4" fill="#ffd35a"/><ellipse cx="61" cy="46" rx="5" ry="4" fill="#ffd35a"/>
+  <ellipse cx="39" cy="46" rx="1.6" ry="3.4" fill="#111"/><ellipse cx="61" cy="46" rx="1.6" ry="3.4" fill="#111"/>
+  <path d="M50 65 L50 70 M50 70 Q44 74 40 70 M50 70 Q56 74 60 70" stroke="#7a3a24" stroke-width="2" fill="none"/>`),
+ elk:badge('#9a8a52','#3c3416',`<g stroke="#e6d4a8" stroke-width="4" fill="none" stroke-linecap="round">
+  <path d="M42 40 Q30 28 22 10 M30 25 L16 22 M26 17 L32 6"/><path d="M58 40 Q70 28 78 10 M70 25 L84 22 M74 17 L68 6"/></g>
+  <path d="M38 42 Q50 34 62 42 L58 74 Q50 86 42 74Z" fill="#7a4a22"/>
+  <path d="M34 44 L40 42 L40 50Z M66 44 L60 42 L60 50Z" fill="#5a3214"/>
+  <ellipse cx="50" cy="76" rx="8" ry="6" fill="#3a2010"/>
+  <circle cx="44" cy="54" r="2.2" fill="#111"/><circle cx="56" cy="54" r="2.2" fill="#111"/>`),
+ A:card('A','#ff6b4a','#a01d10'),K:card('K','#5ad1ff','#1a5fa0'),Q:card('Q','#ffd35a','#c06a0a'),J:card('J','#8ff06a','#2f7d1a'),T:card('10','#f7a8ff','#8a3aa0'),
+ wild:badge('#ffcf6a','#d1401a',`<rect x="3" y="58" width="94" height="39" rx="0" fill="#3a1408"/>
+  <path d="M3 58 L97 58" stroke="#ffe08a" stroke-width="2"/>
+  <circle cx="50" cy="58" r="26" fill="#fff0b0"/><rect x="3" y="58" width="94" height="10" fill="#3a1408"/>
+  <path d="M10 70 L22 62 L34 70Z M66 70 L80 60 L92 70Z" fill="#200a04"/>
+  <text x="50" y="91" text-anchor="middle" font-family="Rye,serif" font-size="22" fill="#ffd35a" stroke="#1a0904" stroke-width="1.5" paint-order="stroke">WILD</text>`),
+ coin:`<svg viewBox="0 0 100 100"><defs><radialGradient id="cg" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff4b8"/><stop offset=".45" stop-color="#f2b632"/><stop offset="1" stop-color="#8a5208"/></radialGradient></defs>
+  <circle cx="50" cy="50" r="44" fill="url(#cg)" stroke="#6b3a04" stroke-width="3"/><circle cx="50" cy="50" r="34" fill="none" stroke="#a8680c" stroke-width="3" stroke-dasharray="4 4"/>
+  <path d="M50 22 L56 38 L73 38 L59 48 L64 64 L50 54 L36 64 L41 48 L27 38 L44 38Z" fill="#fff0a0" stroke="#a8680c" stroke-width="2"/>
+  <text x="50" y="82" text-anchor="middle" font-family="Rye,serif" font-size="13" fill="#5a2a04">BONUS</text></svg>`
+};
+const NAME={bull:'들소',eagle:'독수리',wolf:'늑대',cougar:'퓨마',elk:'엘크',A:'A',K:'K',Q:'Q',J:'J',T:'10'};
+
+/* ---------- 릴 ---------- */
+const reelsEl=$('reels');
+reelsEl.innerHTML=[0,1,2,3,4].map(r=>`<div class="reel" id="r${r}"><div class="strip"></div></div>`).join('');
+const reels=[...reelsEl.children];
+const cellHTML=(c,i)=>`<div class="cell" data-i="${i}">${ART[c.s]}${c.s==='wild'&&c.m>1?`<span class="mx">x${c.m}</span>`:''}</div>`;
+let grid=makeGrid(false);
+function fit(){document.documentElement.style.setProperty('--c',reels[0].clientWidth+'px')}
+function drawStatic(){reels.forEach((el,r)=>{const s=el.firstChild;s.style.transition='none';s.style.transform='none';s.innerHTML=grid[r].map((c,i)=>cellHTML(c,r*4+i)).join('')})}
+const ro=new ResizeObserver(fit);ro.observe(reelsEl);fit();drawStatic();
+
+/* ---------- 소리 ---------- */
+function A(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,d,type='square',v=.06,when=0,slide){const a=A();if(!a||!sound)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sTick=()=>tone(1400+Math.random()*300,.03,'square',.02);
+const sStop=r=>{tone(120,.12,'triangle',.25);tone(90-r*4,.15,'sine',.2)};
+const sCoin=n=>tone(1300+n*180,.25,'triangle',.12);
+const sWin=k=>{const n=[523,659,784,1046,1318];for(let i=0;i<Math.min(2+k,5);i++)tone(n[i],.18,'triangle',.09,i*.09)};
+const sTease=d=>tone(220,d/1000,'sawtooth',.05,0,880);
+const sFanfare=()=>{[392,523,659,784,659,784,1046].forEach((f,i)=>tone(f,.22,'square',.06,i*.13));tone(98,1.2,'sawtooth',.05)};
+let voiceEl=null;
+function sShout(){if(!sound)return;if(voiceEl){try{voiceEl.currentTime=0;voiceEl.play().catch(()=>{})}catch(e){}return}tone(160,.5,'sawtooth',.12,0,90);tone(240,.5,'sawtooth',.06,0,130);tone(60,.6,'sine',.3)}
+$('voice').onchange=e=>{const f=e.target.files[0];if(!f)return;if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=URL.createObjectURL(f);voiceEl=new Audio(voiceUrl);say(`외침 소리 등록: ${f.name}`);sShout()};
+
+/* ---------- 화면 ---------- */
+const say=t=>$('msg').textContent=t;
+function ui(){$('bal').textContent=fmt(bal);$('bet').textContent=fmt(bet());$('buy').textContent=`보너스 바로가기 (${fmt(bet()*BUYX)})`;
+ const lock=busy||fs>0;$('bdn').disabled=lock||bi===0;$('bup').disabled=lock||bi===BETS.length-1;$('buy').disabled=lock||bal<bet()*BUYX;$('spin').disabled=busy||fs>0;
+ $('fsbar').textContent=`FREE SPINS ${fs}`;$('fswin').textContent=fs>0||document.body.classList.contains('fs')?`보너스 누적 ${fmt(fsWin)}`:'';save()}
+function countUp(el,to,ms){return new Promise(res=>{const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=fmt(to*k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+function rain(n){const box=$('coins');for(let i=0;i<n;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'vw';c.style.animationDuration=(1.4+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.8+'s';box.appendChild(c);setTimeout(()=>c.remove(),4000)}}
+function stamp(t){const s=$('stamp');s.textContent=t;s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
+function dialog(html,btns){return new Promise(res=>{$('ovc').innerHTML=html+`<div class="row2">${btns.map((b,i)=>`<button data-k="${i}" ${i===0?'class="on"':''}>${b}</button>`).join('')}</div>`;$('ov').classList.add('show');
+ $('ovc').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{$('ov').classList.remove('show');res(+b.dataset.k)});$('ovc').querySelector('button').focus()})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- 스핀 ---------- */
+function animate(g){
+ const sp=turbo?.45:1;let coinsSoFar=0;let extra=0;const durs=[];
+ for(let r=0;r<5;r++){if(coinsSoFar>=2)extra+=900;durs.push((650+r*230)*sp+extra);coinsSoFar+=g[r].filter(c=>c.s==='coin').length}
+ const ticker=setInterval(sTick,75);
+ const jobs=reels.map((el,r)=>new Promise(res=>{
+  const s=el.firstChild,K=12+r*4+Math.round((durs[r]-(650+r*230)*sp)/60);
+  const rnd=Array.from({length:K},()=>({s:makeGrid(fs>0)[r][0].s,m:1}));
+  s.style.transition='none';s.innerHTML=g[r].map((c,i)=>cellHTML(c,r*4+i)).join('')+rnd.map(c=>`<div class="cell">${ART[c.s]}</div>`).join('');
+  const C=reels[0].clientWidth;s.style.transform=`translateY(${-K*C}px)`;void s.offsetHeight;
+  s.style.transition=`transform ${durs[r]}ms cubic-bezier(.25,.6,.3,1.04)`;s.style.transform='translateY(0)';
+  if(r>0&&durs[r]-durs[r-1]>600){setTimeout(()=>{el.classList.add('hot');sTease(durs[r]-durs[r-1])},durs[r-1])}
+  setTimeout(()=>{el.classList.remove('hot');s.style.transition='none';s.innerHTML=g[r].map((c,i)=>cellHTML(c,r*4+i)).join('');sStop(r);const n=g[r].filter(c=>c.s==='coin').length;if(n)sCoin(r);res()},durs[r]+20);
+ }));
+ return Promise.all(jobs).then(()=>clearInterval(ticker));
+}
+async function spin(){
+ if(busy)return;A();
+ if(!fs){if(bal<bet()){auto=false;$('auto').classList.remove('on');const k=await dialog(`<h2>코인이 부족해요</h2><p>가상 코인 10,000개로 다시 채울까요?</p>`,['채우기','닫기']);if(k===0){bal=10000;ui()}return}bal-=bet()}
+ busy=true;reelsEl.classList.remove('dim');reelsEl.querySelectorAll('.w').forEach(c=>c.classList.remove('w'));$('win').textContent='0';ui();
+ const free=fs>0;if(free){fs--;ui()}
+ grid=makeGrid(free);await animate(grid);
+ const e=evaluate(grid,bet(),free);
+ if(e.win>0){
+  reelsEl.classList.add('dim');e.cells.forEach(i=>reelsEl.querySelector(`.cell[data-i="${i}"]`)?.classList.add('w'));
+  const top=e.hits.sort((a,b)=>b.p-a.p)[0];
+  say(top?`${NAME[top.id]} ${top.L}릴 × ${top.ways}길 = ${fmt(top.p)}${e.hits.length>1?` 외 ${e.hits.length-1}건`:''}${e.coins>=3?` · 금화 ${e.coins}개`:''}`:`금화 ${e.coins}개 보너스 배당`);
+  const x=e.win/bet();
+  if(e.hits.some(h=>h.id==='bull'&&h.L>=4)){sShout();if(e.hits.some(h=>h.id==='bull'&&h.L===5))stamp('STAMPEDE!')}
+  sWin(x>=5?3:x>=1?2:1);
+  if(free)fsWin+=e.win;bal+=e.win;
+  if(x>=15){rain(Math.min(80,20+x));const p=dialog(`<h2>${x>=50?'메가 윈!':'빅 윈!'}</h2><div class="big" id="bw">0</div><p>베팅의 ${x.toFixed(1)}배</p>`,['좋아요']);countUp($('bw'),e.win,1500);await p}
+  else await countUp($('win'),e.win,turbo?250:600);
+  $('win').textContent=fmt(e.win);
+ }else say(free?`남은 프리 스핀 ${fs}회`:'다시 한 번!');
+ ui();
+ if(!free&&FS_AWARD[e.coins]){busy=false;await startFS(FS_AWARD[e.coins],`금화 ${e.coins}개!`);return}
+ if(free&&FS_RETRIG[e.coins]){fs+=FS_RETRIG[e.coins];stamp(`+${FS_RETRIG[e.coins]} SPINS`);sFanfare();await wait(1200);ui()}
+ busy=false;ui();
+ if(free){if(fs>0){await wait(turbo?350:800);spin()}else endFS();return}
+ if(auto){await wait(turbo?200:500);if(auto)spin()}
+}
+async function startFS(n,why){
+ sFanfare();sShout();rain(40);document.body.classList.add('fs');
+ await dialog(`<h2>프리 스핀 ${n}회</h2><p>${why}<br>보너스 중엔 들소가 더 자주 나오고, WILD에 x2·x3 배수가 붙어 서로 곱해져요.</p>`,['시작!']);
+ fs=n;fsWin=0;fsTotal=n;ui();spin();
+}
+async function endFS(){
+ const x=fsWin/bet();rain(x>=20?70:25);sWin(3);
+ await dialog(`<h2>보너스 종료</h2><div class="big">${fmt(fsWin)}</div><p>베팅의 ${x.toFixed(1)}배를 땄어요</p>`,['계속하기']);
+ document.body.classList.remove('fs');fsWin=0;ui();say('기본 게임으로 돌아왔어요');
+ if(auto){await wait(500);if(auto)spin()}
+}
+
+/* ---------- 버튼 ---------- */
+$('spin').onclick=spin;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('ov').classList.contains('show')&&e.target.tagName!=='BUTTON'){e.preventDefault();spin()}});
+$('bdn').onclick=()=>{if(bi>0)bi--;ui()};$('bup').onclick=()=>{if(bi<BETS.length-1)bi++;ui()};
+$('auto').onclick=()=>{auto=!auto;$('auto').classList.toggle('on',auto);if(auto&&!busy&&!fs)spin()};
+$('turbo').onclick=()=>{turbo=!turbo;$('turbo').classList.toggle('on',turbo)};
+$('snd').onclick=()=>{sound=!sound;$('snd').classList.toggle('on',sound);$('snd').textContent=sound?'소리 켜짐':'소리 꺼짐'};
+$('buy').onclick=async()=>{A();const cost=bet()*BUYX;if(busy||fs||bal<cost)return;auto=false;$('auto').classList.remove('on');
+ const k=await dialog(`<h2>보너스 바로가기</h2><p>베팅 ${fmt(bet())}의 ${BUYX}배인 <b>${fmt(cost)}</b> 코인을 내고<br>프리 스핀 8회로 바로 들어갈까요?</p>`,['구매','취소']);
+ if(k!==0)return;bal-=cost;ui();await startFS(8,`${fmt(cost)} 코인으로 보너스 구매`)};
+$('ptb').onclick=()=>{const b=bet();const rows=SYMS.map(s=>`<tr><td>${ART[s.id]}</td><td>${NAME[s.id]}</td><td>${fmt(s.pay[3]*PAYK*b)}</td><td>${fmt(s.pay[4]*PAYK*b)}</td><td>${fmt(s.pay[5]*PAYK*b)}</td></tr>`).join('');
+ dialog(`<h2>배당표</h2><div class="pay"><p>베팅 ${fmt(b)} 기준, 한 길당 금액이에요. 왼쪽 첫 릴부터 이어지는 칸마다 길 수가 곱해져요.</p>
+ <table><tr><td></td><td style="text-align:left">심볼</td><td>3릴</td><td>4릴</td><td>5릴</td></tr>${rows}
+ <tr><td>${ART.wild}</td><td colspan="4" style="text-align:left;white-space:normal">WILD: 2~4번 릴에만 나오고 금화 외 모든 심볼을 대신해요. 프리 스핀 중엔 x2·x3이 붙어 곱해져요.</td></tr>
+ <tr><td>${ART.coin}</td><td colspan="4" style="text-align:left;white-space:normal">금화 3·4·5개: 베팅의 2·10·50배 + 프리 스핀 8·15·20회. 프리 스핀 중 2개 이상이면 스핀 추가.</td></tr></table>
+ <p>보너스 바로가기: 베팅의 ${BUYX}배로 프리 스핀 8회. 이론상 환수율은 약 96%예요.</p></div>`,['닫기'])};
+ui();
+}
+</script>
+<button id="fsB" aria-label="전체 화면">⛶</button>
+<div id="fsTip" role="status"></div>
+<script>/* 전체 화면: 처음 한 번 탭하면 자동으로, 버튼(⛶)은 언제나. 아이폰은 '홈 화면에 추가' 안내 */
+(function(){
+  var d=document,h=d.documentElement,u=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var sa=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(sa)h.classList.add('standalone');
+  var can=!!(h.requestFullscreen||h.webkitRequestFullscreen);
+  function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+  function mark(){h.classList.toggle('fs',isFs());if(isFs()&&window.onFullscreenEnter){try{window.onFullscreenEnter()}catch(e){}}}
+  d.addEventListener('fullscreenchange',mark);d.addEventListener('webkitfullscreenchange',mark);
+  var tipT;
+  function tip(t){var e=d.getElementById('fsTip');if(!e)return;e.textContent=t;e.classList.add('show');clearTimeout(tipT);tipT=setTimeout(function(){e.classList.remove('show')},7000)}
+  var IOS_TIP='아이폰·아이패드는 아래쪽 공유 버튼 → "홈 화면에 추가"로 열면 주소창 없이 전체 화면이 돼요.';
+  function go(){
+    if(isFs())return;
+    if(!can){tip(ios?IOS_TIP:'이 브라우저는 전체 화면 버튼을 지원하지 않아요. 메뉴의 "홈 화면에 추가"로 열어 보세요.');return}
+    try{var p=h.requestFullscreen?h.requestFullscreen({navigationUI:'hide'}):h.webkitRequestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
+  }
+  window.goFullscreen=go;
+  var first=!sa;
+  d.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.closest&&t.closest('#fsB')){go();return}
+    if(!first)return;first=false;
+    if(!can){if(ios){var seen=false;try{seen=!!localStorage.getItem('fsTipSeen');localStorage.setItem('fsTipSeen','1')}catch(x){}if(!seen)tip(IOS_TIP)}return}
+    go();
+    /* 판을 처음 누른 탭은 전체 화면 전환에만 쓰고 수로 두지 않음 (화면 크기가 바뀌면서 다른 칸이 눌리는 것 방지) */
+    if(t.closest&&t.closest('svg')){e.stopPropagation();e.preventDefault()}
+  },true);
+})();
+</script>
+</body>
+</html>
