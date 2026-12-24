@@ -21927,7 +21927,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let [r, u] = pa(T.x, T.z); g.fillStyle = "#fff"; g.strokeStyle = "#000"; g.lineWidth = 1.5; g.beginPath(); g.arc(X(r), Y(u), 3.6, 0, 7); g.fill(); g.stroke()
     }
 
-    var fg = n => fetch("m/" + n + ".glb?v=36596513").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e))),
+    var fg = n => fetch("m/" + n + ".glb?v=c1fd9b1e").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e))),
         sm = (i, t, e) => (i.onBeforeCompile = n => {
             n.fragmentShader = n.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
   {float f=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);totalEmissiveRadiance+=vec3(${t})*f*(.35+.65*saturate(.5-normal.x*.7+normal.y*.3));}`)
@@ -22424,7 +22424,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
             {n: "에픽", c: "#ff8a1c", h: 0xff6a08, m: 4.6},
             {n: "세트", c: "#2fe05a", h: 0x18e050, m: 3}
         ],
-        RANK = [0, 1, 2, 4, 3],        // 귀한 순서: 노멀 < 매직 < 유니크 < 세트 < 에픽
+        RANK = [0, 1, 2, 3, 4],        // 귀한 순서: 노멀 < 매직 < 유니크 < 에픽 < 세트
         um = i => i[Math.random() * i.length | 0],
         ci = (i, t) => i + Math.random() * (t - i),
         zf = {w: "무기", h: "투구", s: "어깨", a: "갑옷", g: "장갑", n: "목걸이", r: "반지", b: "허리띠", p: "바지", f: "장화"},
@@ -22529,12 +22529,21 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         advOpts(it); return it
     }
     // 드랍 등급표 (에픽 %, 세트 %, 유니크 %, 매직 %)
-    var RATE = {mob: [.2, .8, 8, 36], elite: [1.6, 5, 34, 100], chest: [1.5, 5, 40, 100], gold: [9, 22, 100, 0], boss: [5, 14, 100, 0]};
+    // 에픽은 정예·보물 고블린·파수꾼·보스만, 세트는 보스만 (setRoll). 둘 다 4층부터
+    var RATE = {mob: [0, 0, 8, 36], golem: [0, 0, 30, 100], elite: [3.5, 0, 36, 100], chest: [0, 0, 42, 100], gold: [0, 0, 100, 0], boss: [0, 0, 100, 0]}, RARE = 4, SETPITY = 12;
+    var rareUp = () => (1 + ne.mf / 100) * (BUF.luck > 0 ? 1.5 : 1);
+    var bossEpic = d => d < RARE ? 0 : 10 + (d - RARE) * .6, bossSet = d => d < RARE ? 0 : 10 + (d - RARE) * .9;
+    function bossRare() {          // 보스: 안 나올 때가 많고, 아주 운이 좋으면 두 개
+        let d = k.depth, lv = d * 2 + 1, L = [], hit = p => Math.random() * 100 < p * rareUp(); if (d < RARE) return L;
+        if (hit(bossEpic(d))) { L.push(advMake(lv, 3)); Math.random() < .1 && L.push(advMake(lv, 3)) }
+        if (++AD.pity >= SETPITY || hit(bossSet(d))) { AD.pity = 0; L.push(advMake(lv, 4)); Math.random() < .12 && L.push(advMake(lv, 4)) }
+        return L
+    }
     function advDrop(kind, minq = 0) {
         let lv = k.depth * 2 + (Math.random() * 3 | 0) - 1, up = (1 + ne.mf / 100) * (1 + (k.depth - 1) * .03) * (BUF.luck > 0 ? 1.5 : 1), [e, s, u, m] = RATE[kind], r = Math.random() * 100, q = 0;
-        if (kind === "boss" && ++AD.pity >= 20) q = 3;
-        else if ((r -= e * up) < 0) q = 3; else if ((r -= s * up) < 0) q = 4; else if ((r -= u) < 0) q = 2; else if ((r -= m) < 0) q = 1;
-        if (q < minq) q = minq; if (q === 3) AD.pity = 0;
+        if (k.depth < RARE) e = 0;
+        if ((r -= e * up) < 0) q = 3; else if ((r -= s * up) < 0) q = 4; else if ((r -= u) < 0) q = 2; else if ((r -= m) < 0) q = 1;
+        if (q < minq) q = minq;
         return advMake(lv, q)
     }
     var ANC = "#ffb52a", advCol = i => i.an ? ANC : rn[i.q].c;
@@ -22667,7 +22676,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
 
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "36596513", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "c1fd9b1e", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     var icItem = it => icAt(it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]);
     // 덤 그림(각 장의 13~16번 칸)
@@ -22744,11 +22753,11 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     /* ===== 상태 ===== */
     var Nt, Xe, Yo, wm, $f = new D, LASTF = 25,
         BUF = {atk: 0, luck: 0, gold: 0},
-        AD = {pity: 0, name: "", auto: !1, hold: 0, sell: 0, pick: 0, equip: 1, route: 0, vib: 1, max: 1, died: 0, block: null, bolts: [], fire: [], stk: 0, dir: 0, sx: 0, sz: 0, sT: 0, tot: {k: 0, e: 0, s: 0, b: 0}, stone: 0, gem: {}, pets: [], pet: -1, eggs: [], sl: {k: [0, 1, -1], m: [0, 1, -1], r: [0, 1, -1]}, mail: {r: [], s: []}},
+        AD = {pity: 0, name: "", auto: !1, hold: 0, sell: 0, pick: 0, equip: 1, route: 0, vib: 1, max: 1, died: 0, block: null, bolts: [], fire: [], stk: 0, dir: 0, sx: 0, sz: 0, sT: 0, tot: {k: 0, e: 0, s: 0, b: 0}, stone: 0, gem: {}, pets: [], pet: -1, eggs: [], sl: {k: [0, 1, -1], m: [0, 1, -1], r: [0, 1, -1]}, mail: {r: [], s: []}, alt: {}, sw: null},
         k = {mode: "load", depth: 1, room: 0, gold: 0, kills: 0, play: 0, slow: 1, stop: 0, shake: 0, queue: [], boss: null, won: 0},
         T = {x: 0, z: 0, r: .45, face: 0, cls: "k", lv: 1, xp: 0, hp: 100, pot: 3, eq: Object.fromEntries(SLOTS.map(x => [x, null])), bag: [], cd: {s0: 0, s1: 0, s2: 0, roll: 0, pot: 0}, cm: {}, st: "idle", t: 0, combo: 0, inv: 0, buf: 0, y: 0, cry: 0, rapid: 0, calm: 9};
     // 권장 전투력: 2층까지는 편하고 3층부터 확 오른다
-    var REQ = [0, 90, 150, 900, 1300, 1750, 2300, 2900, 3700, 4700, 5700, 6800, 8000, 9800, 11900, 14000, 16000, 18000, 20000, 22500, 25000, 28000, 31500, 35000, 38500, 42000]; for (let d = 26; d <= 100; d++) REQ[d] = Math.round(REQ[d - 1] * 1.07 / 500) * 500;
+    var REQ = [0, 90, 220, 750, 1100, 1550, 2150, 2850, 3700, 4700, 5700, 6800, 8000, 9800, 11900, 14000, 16000, 18000, 20000, 22500, 25000, 28000, 31500, 35000, 38500, 42000]; for (let d = 26; d <= 100; d++) REQ[d] = Math.round(REQ[d - 1] * 1.07 / 500) * 500;
     var fxp = d => 1 + .45 * (d - 1), xc = () => Math.round(1500 * fxp(Math.max(1, T.lv / 2)) * (.22 + T.lv * T.lv / 700)), canAuto = d => ne.pw >= REQ[d];
     var ne = advStat({}); T.hp = ne.hp;
     var Me = [], Zn = [], so = [], PS = [], ZN = [], CH = [], jf = [], Gf = [], Jo = [], RINGS = [], ha, Sm = [], AR = [], OB = [], chM = [], petO = null;
@@ -22782,7 +22791,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     function Qf(i, t, e) {
         let el = i.endsWith("*"); if (el) i = i.slice(0, -1);
         let o = Xo[i].find(p => !p.on); if (!o) { if (i === "boss" || i === "guard" || i === "goblin") return null; o = Xo.miner.find(p => !p.on) || Xo.shaman.find(p => !p.on); if (!o) return null; i = o.a0 }
-        let r = Tg[i], R = REQ[k.depth] / 100, hp = r.hp * R ** 1.08 * (el ? 4.2 : 1), a = o.a.obj, E = "f", s = Object.values(k.elw).reduce((x, y) => x + y) * Math.random(); for (let x in k.elw) if ((s -= k.elw[x]) < 0) { E = x; break }
+        let r = Tg[i], R = REQ[k.depth] / 100, hp = r.hp * R ** 1.08 * (k.depth === 1 ? .8 : k.depth === 2 ? 1.3 : 1 + .035 * Math.min(6, k.depth - 1)) * (el ? 4.2 : 1), a = o.a.obj, E = "f", s = Object.values(k.elw).reduce((x, y) => x + y) * Math.random(); for (let x in k.elw) if ((s -= k.elw[x]) < 0) { E = x; break }
         if (o.mark) o.mark = null;
         Object.assign(o, {on: !0, kind: i, k: r, x: t, z: e, hp, max: hp, dmg: r.dmg * R ** .92 * (el ? 1.3 : 1), sp: r.sp, r: r.r * (el ? 1.2 : 1), sc: r.scale * (el ? 1.25 : 1), el, af: el ? um(Object.keys(AFX)) : null, E, st: "spawn", t: 0, face: Math.atan2(T.x - t, T.z - e), kx: 0, kz: 0, stun: 0, slow: 0, cool: Ot(.2, 1), fireT: 0, hitT: 0, side: Math.random() < .5 ? 1 : -1, n: 0, rage: !1, sh: 0, aT: 2, life: 0, fired: !1});
         if (o.af === "fast") o.sp *= 1.5; if (o.af === "shield") o.sh = hp * .35;
@@ -22821,7 +22830,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         else if (i.kind === "guard") { drop(() => ({it: advDrop("elite", 1)})); drop(() => ({stone: 4})); drop(() => ({gold: gold(40)}), 3); drop(() => ({pot: 1})); q() < .15 && drop(rgem) }
         else if (i.el) { q() < .7 && Jr(advDrop("elite"), i.x, i.z); drop(() => ({gold: gold(35)}), 2); q() < .6 && drop(() => ({stone: 2})); q() < .12 && drop(rgem); q() < .02 && drop(() => ({egg: 1})); q() < .15 && drop(() => ({pot: 1})) }
         else if (AD.tot.k <= 3 && !T.eq.w) Jr(advMake(1, 1, "w"), i.x, i.z);
-        else { q() < (t ? .9 : .5) && drop(() => ({gold: gold(t ? 40 : 11)})); q() < (t ? .3 : .06) && Jr(advDrop(t ? "elite" : "mob"), i.x, i.z); q() < (t ? .5 : .05) && drop(() => ({stone: t ? 2 : 1})); q() < (t ? .04 : .006) && drop(rgem); q() < .002 && drop(() => ({egg: 1})); q() < (t ? .15 : .035) && drop(() => ({pot: 1})) }
+        else { q() < (t ? .9 : .5) && drop(() => ({gold: gold(t ? 40 : 11)})); q() < (t ? .3 : .06) && Jr(advDrop(t ? "golem" : "mob"), i.x, i.z); q() < (t ? .5 : .05) && drop(() => ({stone: t ? 2 : 1})); q() < (t ? .04 : .006) && drop(rgem); q() < .002 && drop(() => ({egg: 1})); q() < (t ? .15 : .035) && drop(() => ({pot: 1})) }
         t ? (ee("boom"), Rn(.5)) : Kf(.03)
     }
     var gold = b => Math.round(b * Ot(.7, 1.3) * (1 + (k.depth - 1) * .3)), rgem = () => ({gem: um(Object.keys(GEM)) + (Math.random() < .12 + k.depth * .02 ? 2 : 1)});
@@ -22837,7 +22846,9 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     function xm(i, t) { let e = T.hp; T.hp = Math.min(ne.hp, T.hp + i), !t && T.hp > e && ro(T.x, 2.3, T.z, "+" + Math.round(T.hp - e), "#7dff9a", 1.1) }
     function ts(i, E = "f", pure) {
         if (T.inv > 0 || T.st === "dead" || k.mode !== "play") return !1;
-        let K = Kdef(T.lv); i = pure ? i : Math.max(1, Math.round(i * Ot(.9, 1.1) * K / (K + ne.def) * ne.dr * (1 - ne[EL[E].r] / 100) * (T.cry > 0 ? .75 : 1) * (T.cls === "k" ? .72 : 1) * gap() ** .9));
+        let K = Kdef(T.lv), i0 = i / (12 * (REQ[k.depth] / 100) ** .92); i = pure ? i : Math.max(1, Math.round(i * Ot(.9, 1.1) * K / (K + ne.def) * ne.dr * (1 - ne[EL[E].r] / 100) * (T.cry > 0 ? .75 : 1) * (T.cls === "k" ? .72 : 1) * gap() ** .9));
+        // 장비가 좋아도 한 대에 생명력의 몇 %는 단다. 권장 전투력을 크게 넘으면 줄어든다
+        if (!pure) i = Math.max(i, Math.round(ne.hp * .04 * i0 * ne.dr * (T.cry > 0 ? .75 : 1) * po(1.5 * REQ[k.depth] / ne.pw, .25, 1)));
         T.hp -= i, T.inv = .35, T.calm = 0, ro(T.x, 2.3, T.z, "-" + Math.round(i), "#" + EL[E].h.toString(16).padStart(6, "0"), 1.2), ee("hurt"), Rn(.3), Xe.k.flash = .8, Dt("dmg").classList.remove("on"), Dt("dmg").offsetWidth, Dt("dmg").classList.add("on"), Nt.burst(T.x, 1, T.z, 8, {sp: 5, l: .4, s: .2, c: EL[E].c});
         if (ne.fx.thorn) { Nt.blast(T.x, T.z, 3.4); for (let e of [...Me]) qn(e, T) < 3.4 + e.r && ya(e, ne.atk * 5, {kb: 5, pr: 1, noLs: 1}) }
         T.hp <= 0 && !advRevive() && (T.hp = 0, T.st = "dead", T.t = 0, T.y = 0, Xe.k.play("Death_A", {loop: !1, dur: 1.1}), ee("die"), k.slow = .35, Cn.mood(0), da(1.5, () => { k.slow = 1, k.mode = "dead", fo("dead"), advDead() })), uo(); return !0
@@ -22997,11 +23008,16 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     }
     function Gg(i = .016) { k.mode === "bag" ? advDollDraw(i) : wc ? Ui.render() : Pi.render(Qe, sn), Fg(i) }
     // 첫 화면: 내 직업이 가운데, 나머지 두 직업이 양옆 한 발 뒤에 선다
-    var cast = null, menuR = () => { let a = Oi / di; return a < 1 ? Math.max(7.5, 2 / (.325 * a)) : Math.max(7, 4.3 / (.325 * a)) };
+    var clipG = null, clipP = {normal: new D(-Math.sin(.78), 0, -Math.cos(.78)), constant: 1e6}, cast = null, menuR = () => { let a = Oi / di; return a < 1 ? Math.max(7.5, 2 / (.325 * a)) : Math.max(7, 4.3 / (.325 * a)) };
     function menuCast(i) {
+        // 첫 화면에서만: 캐릭터보다 카메라 쪽에 있는 바위·소품을 잘라 가리지 않게
+        if (WORLD.grp && clipG !== WORLD.grp) { clipG = WORLD.grp; Pi.localClippingEnabled = !0; clipG.traverse(o => { if (o.isMesh && o.material !== WORLD.ground) for (let m of [].concat(o.material)) m.clippingPlanes = [clipP] }) }
+        clipP.constant = k.mode === "menu" ? 1.5 + T.x * Math.sin(.78) + T.z * Math.cos(.78) : 1e6;
         let on = k.mode === "menu"; if (!on) { if (cast) for (let c in cast) cast[c].obj.visible = !1; return }
         if (!cast) { cast = {}; for (let c in CLS) { let a = cast[c] = Yo.hero(c); Qe.add(a.obj); a.play(c === "k" ? "2H_Melee_Idle" : "Idle"); a.update(c === "m" ? .5 : .9) } }
-        let n = 0; for (let c of ["m", "k", "r"]) { let a = cast[c], me = c === T.cls; a.obj.visible = !me; if (me) continue; let s = n++ ? 1 : -1; a.obj.position.set(T.x + Math.cos(.78) * (Oi / di < 1 ? 1.2 : 1.6) * s - Math.sin(.78) * .7, 0, T.z - Math.sin(.78) * (Oi / di < 1 ? 1.2 : 1.6) * s - Math.cos(.78) * .7); a.obj.rotation.set(0, .78 - s * .16, 0); a.update(i) }
+        if (castEq) { castEq = 0; for (let c in cast) { let e = AD.alt[c] && AD.alt[c].eq || {}, q = {}; for (let s of SLOTS) q[s] = e[s] ? advFix(e[s]) : null; try { advDress(cast[c], q) } catch (t) { console.error(t) } } }
+        let of = 0; if (AD.sw) { AD.sw.t = Math.max(0, AD.sw.t - i * 3.6); of = AD.sw.d * AD.sw.t * AD.sw.t * (Oi / di < 1 ? 1.2 : 1.6); if (!AD.sw.t) AD.sw = null; Xe.k.obj.position.set(T.x + Math.cos(.78) * of, 0, T.z - Math.sin(.78) * of) }
+        let ix = RING.indexOf(T.cls); for (let c of RING) { let a = cast[c], me = c === T.cls; a.obj.visible = !me; if (me) continue; let s = RING[(ix + 1) % 3] === c ? 1 : -1; a.obj.position.set(T.x + Math.cos(.78) * of + Math.cos(.78) * (Oi / di < 1 ? 1.2 : 1.6) * s - Math.sin(.78) * .7, 0, T.z - Math.sin(.78) * of - Math.sin(.78) * (Oi / di < 1 ? 1.2 : 1.6) * s - Math.cos(.78) * .7); a.obj.rotation.set(0, .78 - s * .16, 0); a.update(i) }
     }
     function fo(i) { for (let t of ["menu", "dead", "win", "bag"]) Dt(t).hidden = t !== i; document.body.classList.toggle("playing", i === null) }
 
@@ -23276,7 +23292,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         for (let n of [...Me]) n !== i && alive(n) && (n.hp = 0, Em(n)); Jo.length = 0; let t = 0;
         let e = () => {
             let n = i.x + Ot(-2, 2), o = i.z + Ot(-2, 2); Nt.blast(n, o, 3), Nt.burst(n, Ot(1, 4), o, 40, {sp: 9, up: 1, l: .9, s: .4}), Nt.chips(n, 2, o, 10, 5522495, 9, .35), ee("boom"), Rn(.7); if (++t <= 5) return da(.26, e);
-            k.slow = 1; Jr(advDrop("boss"), i.x, i.z), Jr(advDrop("elite", 1), i.x, i.z), Jr(advDrop("elite", 1), i.x, i.z); for (let s = 0; s < 7; s++) Zn.push(ga({gold: gold(55)}, i.x, i.z)); Zn.push(ga({stone: 8}, i.x, i.z)); Math.random() < .5 && Zn.push(ga(rgem(), i.x, i.z)); Math.random() < (AD.pets.length || AD.eggs.length ? .1 : .5) && Zn.push(ga({egg: 1}, i.x, i.z));
+            k.slow = 1; { for (let s = 1 + (Math.random() < .5) + (Math.random() < .25); s > 0; s--) Jr(advDrop("boss", 1), i.x, i.z); let L = bossRare(), S = L.filter(x => x.q === 4).length; for (let x of L) Jr(x, i.x, i.z); S && da(1.2, () => { oo(S > 1 ? "세트 장비가 두 개!" : "세트 장비가 나왔습니다!", L.find(x => x.q === 4).n, 3400); ee("legend"); buzz(120) }) } for (let s = 0; s < 7; s++) Zn.push(ga({gold: gold(55)}, i.x, i.z)); Zn.push(ga({stone: 8}, i.x, i.z)); Math.random() < .5 && Zn.push(ga(rgem(), i.x, i.z)); Math.random() < (AD.pets.length || AD.eggs.length ? .1 : .5) && Zn.push(ga({egg: 1}, i.x, i.z));
             AD.max = Math.max(AD.max, Math.min(LASTF, k.depth + 1)); io("전리품을 챙기세요"), oo(i.nm + "를 쓰러뜨렸습니다", "전리품을 챙기세요", 3e3), k.won = 6; advSave()
         }; da(.26, e)
     }
@@ -23376,7 +23392,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     var advLS = {get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v); return !0 } catch { return !1 } }};
     var advNames = () => { try { let a = JSON.parse(advLS.get("adv1_names") || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : [] } catch { return [] } };
     var packIt = i => i && {s: i.s, q: i.q, lv: i.lv, n: i.n, base: i.base, o: i.o, e: i.e, g: i.g, ...(i.wt ? {wt: i.wt} : {}), ...(i.ep ? {ep: i.ep} : {}), ...(i.an ? {an: 1} : {}), ...(i.q === 4 ? {set: i.set} : {}), ...(i.lk ? {lk: 1} : {})};
-    var advData = () => ({v: 2, cls: T.cls, lv: T.lv, xp: Math.round(T.xp), gold: k.gold, depth: k.depth, max: AD.max, pot: T.pot, eq: Object.fromEntries(SLOTS.map(s => [s, packIt(T.eq[s])])), bag: T.bag.map(packIt), pity: AD.pity, tot: AD.tot, stone: AD.stone, gem: AD.gem, pets: AD.pets, pet: AD.pet, eggs: AD.eggs, sl: AD.sl, buf: BUF, set: [AD.sell, AD.pick, AD.equip, AD.route, AD.vib], pin: AD.pin || "", pw: ne.pw, mail: AD.mail});
+    var advData = () => ({v: 2, cls: T.cls, lv: T.lv, xp: Math.round(T.xp), gold: k.gold, depth: k.depth, max: AD.max, pot: T.pot, eq: Object.fromEntries(SLOTS.map(s => [s, packIt(T.eq[s])])), bag: T.bag.map(packIt), pity: AD.pity, tot: AD.tot, stone: AD.stone, gem: AD.gem, pets: AD.pets, pet: AD.pet, eggs: AD.eggs, sl: AD.sl, buf: BUF, set: [AD.sell, AD.pick, AD.equip, AD.route, AD.vib], pin: AD.pin || "", pw: ne.pw, mail: AD.mail, alt: AD.alt});
     function advSave() { if (AD.name) advLS.set("adv1:" + AD.name, JSON.stringify(advData())) }
     var advNum = (v, a, b, d) => { v = +v; return v >= a && v <= b ? v : d };
     function advFix(i) {
@@ -23393,12 +23409,29 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         AD.pity = advNum(d.pity, 0, 99, 0); AD.tot = {k: 0, e: 0, s: 0, b: 0}; for (let x in AD.tot) AD.tot[x] = advNum((d.tot || {})[x], 0, 1e9, 0); AD.stone = advNum(d.stone, 0, 1e9, old ? 50 : 0) | 0; AD.gem = {}; for (let g in d.gem || {}) if (GEM[g[0]] && +g.slice(1) >= 1 && +g.slice(1) <= GEMMAX) AD.gem[g] = advNum(d.gem[g], 0, 1e6, 0) | 0;
         AD.pets = (d.pets || []).filter(p => p && PET[p.sp] && PQ[p.q]).map(p => ({sp: p.sp, q: p.q})); AD.pet = AD.pets[d.pet] ? d.pet : AD.pets.length ? 0 : -1; AD.eggs = (d.eggs || []).filter(e => e && PQ[e.q]).map(e => ({q: e.q, n: advNum(e.n, 1, 999, 150)})).slice(0, 50);
         for (let c in CLS) { let s = d.sl && d.sl[c]; AD.sl[c] = [0, 1, 2].map(i => { let v = s ? s[i] : i < 2 ? i : -1; return SK[c][v] ? v : -1 }); if (!s && T.lv >= 6) AD.sl[c][2] = 2 }
+        AD.alt = {}; for (let c in CLS) if (c !== T.cls && d.alt && d.alt[c] && typeof d.alt[c] === "object") AD.alt[c] = d.alt[c]; castEq = 1;
         { let m = d.mail || {}; AD.mail = {r: (Array.isArray(m.r) ? m.r : []).filter(x => typeof x === "string").slice(-300), s: (Array.isArray(m.s) ? m.s : []).slice(0, 20).map(q => { let p = q && mDec(q.c); return p && {t: p.t, d: mList(p), c: q.c, x: mText(p, q.c)} }).filter(Boolean)} }
         let s = d.set || []; AD.sell = advNum(s[0], 0, 3, 0); AD.pick = advNum(s[1], 0, 3, 0); AD.equip = (s[2] ?? 1) ? 1 : 0; AD.route = old ? 0 : s[3] ? 1 : 0; AD.vib = (s[4] ?? 1) ? 1 : 0; AD.pin = /^\d{4}$/.test(d.pin) ? d.pin : ""; for (let b in BUF) BUF[b] = advNum((d.buf || {})[b], 0, 7200, 0); AD.block = null; AD.died = 0;
         let fx = old ? x => oldIt(x, T.lv) : advFix; for (let x of SLOTS) { let it = d.eq && fx(d.eq[x]); T.eq[x] = it && it.s === x ? it : null } T.bag = (Array.isArray(d.bag) ? d.bag : []).slice(0, 80).map(fx).filter(Boolean);
         ne = advStat(T.eq); let fit = 1; while (fit < LASTF && ne.pw >= REQ[fit + 1]) fit++;
         AD.max = po(advNum(d.max, 1, 9999, 1) | 0, 1, old ? fit : LASTF); k.depth = po(advNum(d.depth, 1, 9999, 1) | 0, 1, AD.max); setHero(); T.hp = ne.hp; bagDirty = 1; uo(); petMesh(); skBtns()
     }
+    // 한 이름으로 세 직업: 레벨·장비·가방·층은 직업마다 따로, 금화·강화석·보석·펫은 같이
+    var OWN = ["lv", "xp", "pot", "eq", "bag", "depth", "max", "pity", "pw"], RING = ["m", "k", "r"], castEq = 1;
+    function swapCls(c, dir) {
+        if (c === T.cls || !CLS[c] || !AD.name || k.mode !== "menu") return; let d = advData(), me = {}, alt = {...AD.alt}, n = AD.name; for (let x of OWN) me[x] = d[x], delete d[x]; alt[T.cls] = me; let nx = alt[c] || {}; delete alt[c];
+        AD.name = ""; advLoad({...d, ...nx, cls: c, alt}); AD.name = n; advSave(); ee("item"); AD.sw = {t: 1, d: dir || (RING[(RING.indexOf(d.cls) + 1) % 3] === c ? 1 : -1)}; advMenu("home")
+    }
+    var clsLv = c => c === T.cls ? T.lv : AD.alt[c] ? advNum(AD.alt[c].lv, 1, 100, 1) : 0;
+    { let el = Dt("menu"), sx = null, sy = 0;
+        el.addEventListener("pointerdown", e => { sx = e.target.closest("button,input,textarea,a,.fls,.nms,.mls,#mInv") ? null : e.clientX; sy = e.clientY });
+        el.addEventListener("pointercancel", () => sx = null);
+        el.addEventListener("pointerup", e => {
+            if (sx === null) return; let dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (AD.view !== "home" && AD.view !== "cls") return;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { if (AD.view === "home") { let s = dx < 0 ? 1 : -1; swapCls(RING[(RING.indexOf(T.cls) + s + 3) % 3], s) } return } if (Math.hypot(dx, dy) > 14) return;
+            let best = null, bd = 1e9; for (let c in CLS) { let O = c === T.cls ? Xe.k.obj : cast && cast[c].obj; if (!O) continue; let v = O.position.clone(); v.y += .15; v.project(sn); let u = O.position.clone(); u.y += 2.4; u.project(sn); let X = (v.x + 1) / 2 * Oi, y0 = (1 - u.y) / 2 * di, y1 = (1 - v.y) / 2 * di, w = (y1 - y0) * .42, d = Math.abs(e.clientX - X); if (d < w && e.clientY > y0 - 10 && e.clientY < y1 + 14 && d < bd) bd = d, best = c }
+            if (best) AD.view === "cls" ? advPickName(pend, best) : swapCls(best)
+        }) }
     function setHero() { if (Xe.cls !== T.cls) { Qe.remove(Xe.k.obj); Xe.k = Yo.hero(T.cls); Xe.cls = T.cls; Qe.add(Xe.k.obj); Xe.k.obj.position.set(T.x, 0, T.z); Xe.k.obj.rotation.y = T.face; Xe.k.play(idleA()) } advDress(Xe.k, T.eq) }
     var advRead = n => { try { return JSON.parse(advLS.get("adv1:" + n) || "null") } catch { return null } };
     function advPickName(n, cls) {
@@ -23411,7 +23444,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         if (v === "names") { let L = advNames(); H = `<p class="mt">${L.length ? "누가 할까요?" : "이름을 넣으면 시작합니다"}</p><div class="nms">${L.map((n, i) => { let d = advRead(n) || {}; return `<button data-n="${i}"><b>${advEsc(n)}</b><small>${CLS[d.cls] ? CLS[d.cls].n : "전사"} · 레벨 ${Math.min(100, advNum(d.lv, 1, 9999, 1))}${d.pin ? " · 비번" : ""}</small></button>` }).join("")}</div><form id="nf"><input id="nn" maxlength="8" placeholder="새 이름" autocomplete="off" aria-label="새 이름"><button class="btn">만들기</button></form><p class="er" id="ner" role="alert"></p>` }
         if (v === "pin") H = `<p class="mt">${advEsc(x)}, 비번 4자리</p><form id="pf"><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비번 4자리"><button class="btn">들어가기</button></form><p class="er" id="ner" role="alert"></p><button class="ln" data-a="names">다른 이름으로</button>`;
         if (v === "cls") H = `<p class="mt"><b>${advEsc(pend)}</b>, 직업을 고르세요</p><div class="cls">${Object.keys(CLS).map(c => `<button data-cl="${c}">${icAt(3, {k: 0, m: 1, r: 2}[c])}<span><b>${CLS[c].n}</b><small>${CLS[c].d}</small></span></button>`).join("")}</div><button class="ln" data-a="names">뒤로</button>`;
-        if (v === "home") H = `<p class="mt"><b>${advEsc(AD.name)}</b> · ${CLS[T.cls].n} 레벨 ${T.lv} · 전투력 ${ne.pw.toLocaleString()}</p><button class="btn q flb" data-a="floors"><b>${k.depth}층 화염의 심연</b><small>권장 전투력 ${REQ[k.depth].toLocaleString()} · ${canAuto(k.depth) ? "자동 가능" : "직접 싸우는 층"} · 눌러서 층 고르기</small></button><button class="btn big" data-a="go">사냥 시작</button><div class="r2"><button class="btn q" data-a="eq">가방</button><button class="btn q" data-a="mail">우편함</button></div><button class="ln" data-a="names">이름 바꾸기</button>`;
+        if (v === "home") H = `<p class="mt"><b>${advEsc(AD.name)}</b> · ${CLS[T.cls].n} 레벨 ${T.lv} · 전투력 ${ne.pw.toLocaleString()}</p><div class="cs">${RING.map(c => `<button data-sw="${c}" class="${c === T.cls ? "on" : ""}" aria-pressed="${c === T.cls}"><b>${CLS[c].n}</b><small>${clsLv(c) ? "레벨 " + clsLv(c) : "새로 시작"}</small></button>`).join("")}</div><button class="btn q flb" data-a="floors"><b>${k.depth}층 화염의 심연</b><small>권장 전투력 ${REQ[k.depth].toLocaleString()} · ${canAuto(k.depth) ? "자동 가능" : "직접 싸우는 층"} · 눌러서 층 고르기</small></button><button class="btn big" data-a="go">사냥 시작</button><div class="r2"><button class="btn q" data-a="eq">가방</button><button class="btn q" data-a="mail">우편함</button></div><button class="ln" data-a="names">다른 사람으로 하기</button>`;
         if (v.startsWith("mail")) H = mailView(v, x);
         if (v === "floors") H = `<p class="mt">어느 층으로 갈까요? 내 전투력 <b>${ne.pw.toLocaleString()}</b></p><div class="fls">${Array.from({length: LASTF}, (_, i) => { let d = i + 1, lk = d > AD.max; return `<button data-fl="${d}" class="${lk ? "lk" : ""}${d === k.depth ? " on" : ""}"${lk ? " disabled" : ""}><b>${d}층</b><span>권장 ${REQ[d].toLocaleString()}</span><em class="${canAuto(d) ? "up" : "dn"}">${lk ? "잠김" : canAuto(d) ? "자동 가능" : "직접만"}</em></button>` }).join("")}</div><button class="ln" data-a="home">뒤로</button>`;
         b.innerHTML = H; let on = b.querySelector(".fls .on"); on && on.scrollIntoView({block: "center"});
@@ -23421,7 +23454,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     }
     var advTry = n => { let d = advRead(n) || {}; d.pin ? advMenu("pin", n) : advPickName(n) };
     Dt("mbox").addEventListener("click", e => {
-        let b = e.target.closest("button"); if (!b) return; let d = b.dataset; if (d.n) return advTry(advNames()[+d.n]); if (d.cl) return advPickName(pend, d.cl); if (d.fl) { k.depth = +d.fl; advSave(); return advMenu("home") }
+        let b = e.target.closest("button"); if (!b) return; let d = b.dataset; if (d.n) return advTry(advNames()[+d.n]); if (d.cl) return advPickName(pend, d.cl); if (d.sw) return swapCls(d.sw); if (d.fl) { k.depth = +d.fl; advSave(); return advMenu("home") }
         if (["names", "floors", "home"].includes(d.a)) advMenu(d.a); if (d.a === "eq") advOpen(); if (d.a === "go") { Cn.start(); Vm(); goFloor(k.depth) }
     });
     setInterval(() => { k.mode === "play" && advSave() }, 8000); addEventListener("pagehide", advSave);
@@ -23438,7 +23471,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     function advHtml(i, cmp, small) {
         let S = i.q === 4 ? SETS[i.set] : null, n = S ? advSets(T.eq)[i.set] : 0, on = advOn(i), p = on ? ne.pw : ip(i), e = p - ne.pw, show = cmp !== void 0 && !on && usable(i), en = i.e || 0;
         return `<div class="ih" style="--q:${advCol(i)}"><span class="cell q${i.q}${i.an ? " an" : ""}" style="--q:${advCol(i)}">${icItem(i)}</span><div><b>${i.n}${en ? " +" + en : ""}</b><small>${advGrade(i)} ${i.s === "w" ? ARMED[i.wt] : zf[i.s]} · 레벨 ${i.lv}${i.o.length ? ` · 옵션 품질 ${i.ql}` : ""}</small>${usable(i) ? show ? `<strong>입으면 전투력 ${p.toLocaleString()} <em class="${e >= 0 ? "up" : "dn"}">${e >= 0 ? "▲" : "▼"}${Math.abs(e).toLocaleString()}</em></strong>` : "" : `<strong class="dn">${CLS[i.wt].n}만 쓸 수 있습니다</strong>`}</div></div>
-        ${show ? `<div class="df">${advDiff(i)}</div>` : ""}${small ? "" : `<div class="bs">${Object.entries(i.base).map(([a, v]) => { let t = FLAT[a] ? Math.round(v * (1 + .1 * en)) : v + Math.floor(v * .04 * en); let R = baseRange(i.s, i.q, i.lv, emul(i)).find(x => x[0] === a), F = y => FLAT[a] ? Math.round(y * (1 + .1 * en)) : y + Math.floor(y * .04 * en); return `<p>${lm[a][0]} <b>+${t}${lm[a][1]}</b>${R ? `<small class="rg">${rg(F(R[1]), F(R[2]), lm[a][1])}</small>` : ""}</p>` }).join("")}</div>`}${i.o.map(o => `<p class="op${o.x2 ? " x2" : o.t >= 90 ? " hi" : ""}"><span>${stTxt(o.k, FLAT[o.k] ? Math.round(o.v * (1 + .05 * en)) : o.v)}${small ? "" : `<small class="rg">${rg(...realRange(o.k, i.q, i.lv, emul(i)).map(y => FLAT[o.k] ? Math.round(y * (1 + .05 * en)) : y), lm[o.k][1])}${o.x2 ? "의 두 배" : ""}</small>`}</span><i><b style="width:${o.x2 ? 100 : Math.max(5, o.t)}%"></b></i><small>${o.x2 ? "폭주 ×2" : o.t >= 97 ? "최고" : o.t}</small></p>`).join("")}
+        ${show ? `<div class="df">${advDiff(i)}</div>` : ""}${small ? "" : `<div class="bs">${Object.entries(i.base).map(([a, v]) => { let t = FLAT[a] ? Math.round(v * (1 + .1 * en)) : v + Math.floor(v * .04 * en); let R = baseRange(i.s, i.q, i.lv, emul(i)).find(x => x[0] === a), F = y => FLAT[a] ? Math.round(y * (1 + .1 * en)) : y + Math.floor(y * .04 * en); return `<p>${lm[a][0]} <b>+${t}${lm[a][1]}</b>${R ? `<small class="rg">(${rg(F(R[1]), F(R[2]), lm[a][1])})</small>` : ""}</p>` }).join("")}</div>`}${i.o.map(o => `<p class="op${o.x2 ? " x2" : o.t >= 90 ? " hi" : ""}"><span>${stTxt(o.k, FLAT[o.k] ? Math.round(o.v * (1 + .05 * en)) : o.v)}${small ? "" : `<small class="rg">(${rg(...realRange(o.k, i.q, i.lv, emul(i)).map(y => FLAT[o.k] ? Math.round(y * (1 + .05 * en)) : y), lm[o.k][1])}${o.x2 ? "의 두 배" : ""})</small>`}</span><i><b style="width:${o.x2 ? 100 : Math.max(5, o.t)}%"></b></i><small>${o.x2 ? "폭주 ×2" : o.t >= 97 ? "최고" : o.t}</small></p>`).join("")}
         ${i.ep ? `<p class="fx">${fxTxt(i)}</p>` : ""}${!small && i.sk ? `<div class="sok">${Array.from({length: i.sk}, (_, j) => { let g = i.g[j]; return `<span>${g ? icX("g" + g.t) + `<b style="color:${GEM[g.t].c}">${GEM[g.t].n} ${g.l}단계</b> ${stTxt(GEM[g.t].k, GEM[g.t].v(g.l))}` : '<i class="hole"></i>빈 보석 자리'}</span>` }).join("")}</div>` : ""}${S ? `<div class="st" style="--q:${S.c}"><b>${S.n} 세트 (${n}/6) · ${S.zone}</b>${S.b.map(([c, t]) => `<p class="${n >= c ? "on" : ""}">${c}개: ${t}</p>`).join("")}</div>` : ""}`
     }
     var ENP = [100, 100, 100, 90, 80, 70, 60, 50, 40, 35, 30, 25, 20, 15, 10], ENS = [1, 1, 2, 2, 3, 4, 5, 7, 9, 12, 16, 21, 27, 35, 45], enCost = i => [ENS[i.e] * [1, 1, 2, 3, 3][i.q], Math.round(40 * (i.e + 1) * advScale(i.lv))];
@@ -23476,7 +23509,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         if (cdx === "opt") H += `<table><tr><th>옵션</th>${[1, 2, 4, 3].map(q => `<th style="color:${rn[q].c}">${rn[q].n}</th>`).join("")}</tr>${Object.keys(OPT).map(a => `<tr><th>${lm[a][0]}</th>${[1, 2, 4, 3].map(q => `<td>${rg(...realRange(a, q, lv), lm[a][1])}</td>`).join("")}</tr>`).join("")}</table><p class="none">에픽 옵션은 열에 하나꼴로 「폭주」가 걸려 두 배가 됩니다. 올레지는 네 저항을 한꺼번에 올리는 대신 수치가 절반입니다. 저항은 75%까지, 화염의 심연은 화염 공격이 가장 많고 냉기·번개·독이 섞여 나옵니다.</p>`;
         if (cdx === "gem") H += `<table><tr><th>단계</th>${Object.values(GEM).map(g => `<th style="color:${g.c}">${g.n}</th>`).join("")}</tr>${Array.from({length: GEMMAX}, (_, i) => `<tr><th>${i + 1}</th>${Object.values(GEM).map(g => `<td>${lm[g.k][0]} +${g.v(i + 1)}${lm[g.k][1]}</td>`).join("")}</tr>`).join("")}</table><p class="none">같은 보석 셋을 합치면 한 단계 오릅니다. 보석 자리: 매직 1, 유니크 1, 세트 2, 에픽 2, 고대 에픽 3</p>`;
         if (cdx === "en") H += `<table><tr><th>강화</th><th>성공 확률</th><th>강화석</th></tr>${ENP.map((p, i) => `<tr><th>+${i + 1}</th><td>${p}%</td><td>${ENS[i]}</td></tr>`).join("")}</table><p class="none">한 단계마다 기본 능력 10%, 옵션의 공격력·생명력·방어력 5%가 오릅니다. 실패하면 한 단계 내려가고, 부서지지 않습니다. 강화석은 유니크 2배, 세트·에픽 3배가 듭니다.</p>`;
-        if (cdx === "rate") { let u = 1 + (k.depth - 1) * .03; H += `<table><tr><th>어디서</th><th style="color:${rn[3].c}">에픽</th><th style="color:${rn[4].c}">세트</th><th style="color:${rn[2].c}">유니크</th></tr>${[["mob", "일반 몬스터"], ["elite", "정예·골렘"], ["chest", "보물 상자"], ["gold", "황금 상자"], ["boss", "보스 첫 장비"]].map(([a, n]) => `<tr><th>${n}</th><td>${(RATE[a][0] * u).toFixed(1)}%</td><td>${(RATE[a][1] * u).toFixed(1)}%</td><td>${RATE[a][2] >= 100 ? "나머지" : RATE[a][2] + "%"}</td></tr>`).join("")}</table><p class="none">${k.depth}층 기준. 일반 몬스터는 100마리에 6개, 정예는 10마리에 7개꼴로 장비를 떨어뜨리고, 그 장비가 위 확률로 정해집니다. 보스 20번 안에 에픽이 하나도 없으면 다음은 꼭 에픽입니다. (지금 ${AD.pity}번째)</p>` }
+        if (cdx === "rate") { let d = k.depth, m = rareUp(), pc = v => v ? Math.min(100, v).toFixed(1) + "%" : "안 나옴", el = d < RARE ? 0 : RATE.elite[0] * (1 + (d - 1) * .03) * m; H += `<table><tr><th>어디서</th><th style="color:${rn[2].c}">유니크</th><th style="color:${rn[3].c}">에픽</th><th style="color:${rn[4].c}">세트</th></tr>${[["일반 몬스터", RATE.mob[2], 0, 0], ["골렘", RATE.golem[2], 0, 0], ["보물 상자", RATE.chest[2], 0, 0], ["황금 상자", 100, 0, 0], ["정예·파수꾼·보물 고블린", RATE.elite[2], el, 0], ["보스", RATE.boss[2], bossEpic(d) * m, bossSet(d) * m]].map(([n, u, e, s]) => `<tr><th>${n}</th><td>${pc(u)}</td><td>${pc(e)}</td><td>${pc(s)}</td></tr>`).join("")}</table><p class="none">${d}층 기준. 에픽과 세트는 ${RARE}층부터 나옵니다. 에픽은 정예와 보스에게서, 세트는 보스에게서만 나오고, 아주 드물게 한 번에 두 개가 나옵니다. 깊은 층일수록 잘 나옵니다. ${RARE}층부터 보스를 ${SETPITY}번 잡는 동안 세트가 없으면 ${SETPITY}번째에는 꼭 나옵니다. (지금 ${AD.pity}번)</p>` }
         return H
     }
     var DESC = {
@@ -23510,7 +23543,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let P = Dt("pane"), b0 = [];
         if (advTab === "bag") {
             let L = T.bag.filter(x => (!FL.s || x.s === FL.s) && (FL.q < 0 || x.q === FL.q)).sort((a, b) => RANK[b.q] - RANK[a.q] || b.lv - a.lv), nm = [FL.s && zf[FL.s], FL.q >= 0 && rn[FL.q].n].filter(Boolean).join(" · ") || "전체";
-            P.innerHTML = `<div class="r3"><button class="btn q" data-a="flt">거르기: ${nm}</button><button class="btn" data-a="best">좋은 걸로 입기</button><button class="btn q" data-a="junk">매직 이하 분해</button></div>${FL.open ? `<div class="flt"><div class="ft">${["", ...SLOTS].map(s => `<button data-fs="${s}" class="${FL.s === s ? "on" : ""}" style="--q:#f6e7d8">${s ? zf[s] : "모든 부위"}</button>`).join("")}</div><div class="ft">${[-1, 3, 4, 2, 1, 0].map(q => `<button data-f="${q}" class="${FL.q === q ? "on" : ""}" style="--q:${q < 0 ? "#f6e7d8" : rn[q].c}">${q < 0 ? "모든 등급" : rn[q].n}</button>`).join("")}</div></div>` : ""}<div id="inv">${L.map(x => advCell(x, x.s, 1)).join("") || '<p class="none">비어 있습니다. 사냥해서 모아 보세요.</p>'}</div><p class="none">${T.bag.length}/80칸</p>`
+            P.innerHTML = `<div class="r3"><button class="btn q" data-a="flt">거르기: ${nm}</button><button class="btn" data-a="best">좋은 걸로 입기</button><button class="btn q" data-a="junk">매직 이하 분해</button></div><div class="r2 rj"><button class="btn q" data-a="junk2">유니크 이하 분해</button><button class="btn q" data-a="ajunk">줍자마자 분해: ${["안 함", "노멀", "매직 이하", "유니크 이하"][AD.sell]}</button></div>${FL.open ? `<div class="flt"><div class="ft">${["", ...SLOTS].map(s => `<button data-fs="${s}" class="${FL.s === s ? "on" : ""}" style="--q:#f6e7d8">${s ? zf[s] : "모든 부위"}</button>`).join("")}</div><div class="ft">${[-1, 3, 4, 2, 1, 0].map(q => `<button data-f="${q}" class="${FL.q === q ? "on" : ""}" style="--q:${q < 0 ? "#f6e7d8" : rn[q].c}">${q < 0 ? "모든 등급" : rn[q].n}</button>`).join("")}</div></div>` : ""}<div id="inv">${L.map(x => advCell(x, x.s, 1)).join("") || '<p class="none">비어 있습니다. 사냥해서 모아 보세요.</p>'}</div><p class="none">${T.bag.length}/80칸</p>`
         } else if (advTab === "stat") {
             let S = ne.set, B = advStat({}); P.innerHTML = `<p class="none">${CLS[T.cls].n} · 레벨 ${T.lv} · 아래로 내리면 전투력 계산법과 능력치 설명이 있습니다.</p><div class="sts">${Object.keys(lm).filter(a => a !== "ra").map(a => { let v = Math.round(ne[a]), b = Math.round(B[a]), g = v - b; return `<p>${lm[a][0]}<b>${v.toLocaleString()}${lm[a][1]}<small>${g ? ` ${b.toLocaleString()} + 장비 ${g.toLocaleString()}` : ""}</small></b></p>` }).join("")}<p>받는 피해<b>${Math.round(ne.dr * Kdef(T.lv) / (Kdef(T.lv) + ne.def) * 100)}%<small> 방어력·효과</small></b></p></div>${SETS.map((s, i) => S[i] ? `<div class="st" style="--q:${s.c}"><b>${s.n} 세트 (${S[i]}/6)</b>${s.b.map(([c, t]) => `<p class="${S[i] >= c ? "on" : ""}">${c}개: ${t}</p>`).join("")}</div>` : "").join("")}<p class="none">쓰러뜨린 적 ${AD.tot.k.toLocaleString()} · 보스 ${AD.tot.b} · 에픽 ${AD.tot.e} · 세트 ${AD.tot.s}</p>${pwHelp()}`
         } else if (advTab === "skill") {
@@ -23549,7 +23582,9 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         if (a === "sell") { if (i.q >= 3 && advArm !== i.id) { advArm = i.id; b.firstChild.textContent = "정말 분해"; return } let [g, s] = salvage([i]); ee("gold"); advTip(null); Ic(); uo(); advSave(); advNote(`강화석 +${s}, 금화 +${g.toLocaleString()}`) }
         if (a === "re") { let g = advRe(i); if (k.gold < g) return advNote("금화가 모자랍니다"); k.gold -= g; advOpts(i); ee("level"); advRe2(); advTip(i) }
         if (a === "best") { let n = advBestEq(); n && ee("item"); advRe2(); advNote(n ? n + "곳을 바꿔 입었습니다" : "지금 장비가 가장 좋습니다") } if (a === "flt") { FL.open ^= 1; Ic() }
-        if (a === "junk") { let L = T.bag.filter(x => x.q < 2 && !x.lk && !advBest(x)), [g, s] = salvage(L); Ic(); uo(); advSave(); advNote(L.length ? `${L.length}개 분해, 강화석 +${s}, 금화 +${g.toLocaleString()}` : "분해할 것이 없습니다") }
+        if (a === "ajunk") { AD.sell = (AD.sell + 1) % 4; advSave(); Ic(); return advNote(["주운 장비를 모두 가방에 넣습니다", "노멀은 줍자마자 분해합니다", "매직 이하는 줍자마자 분해합니다", "유니크 이하는 줍자마자 분해합니다"][AD.sell]) }
+        if (a === "junk2" && advArm !== "j2") { advArm = "j2"; b.textContent = "노란색까지 정말 분해"; return }
+        if (a === "junk" || a === "junk2") { advArm = 0; let L = T.bag.filter(x => x.q < (a === "junk" ? 2 : 3) && !x.lk && !advBest(x)), [g, s] = salvage(L); Ic(); uo(); advSave(); advNote(L.length ? `${L.length}개 분해, 강화석 +${s}, 금화 +${g.toLocaleString()}` : "분해할 것이 없습니다") }
         if (a === "mg") { let n = gemMerge(1); n && ee("legend"); Ic(); uo(); advSave(); advNote(n ? n + "번 합쳤습니다" : "합칠 보석이 없습니다") } if (a === "quit") { advTip(null); goHome() }
         if (a === "brag") advBrag(i); if (a === "bragAll") advBrag(null);
         if (a === "exp") { let s = "ADV1." + btoa(unescape(encodeURIComponent(JSON.stringify(advData())))), ok = () => Dt("cfm").textContent = "복사했습니다. 카톡에 붙여 넣어 다른 폰으로 보내세요.", no = () => { let a = Dt("codeI"); a.hidden = !1; a.value = s; a.select(); Dt("cfm").textContent = "위 글을 길게 눌러 복사하세요" }; navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(s).then(ok, no) : no() }
@@ -23583,8 +23618,8 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let M = AD.mail, bk = a => `<button class="ln" data-a="${a}">뒤로</button>`;
         if (v === "mail") return `<p class="mt"><b>우편함</b> · 장비를 카톡으로 주고받습니다</p><div class="r2"><button class="btn" data-m="send">선물 보내기</button><button class="btn" data-m="get">선물 받기</button></div><div class="mls">${M.s.map((p, i) => `<div><span><b>${p.t}에게</b><small>${p.d}</small></span><button class="btn q" data-mc="${i}">코드 다시 복사</button></div>`).join("") || '<p class="mt">아직 보낸 선물이 없습니다.</p>'}</div>${bk("home")}`;
         if (v === "mailS") {
-            let L = T.bag.filter(i => !i.lk).sort((a, b) => RANK[b.q] - RANK[a.q] || b.lv - a.lv), near = advNames().filter(n => n !== AD.name);
-            return `<p class="mt"><b>누구에게 보낼까요?</b></p>${near.length ? `<div class="mto">${near.map((n, i) => `<button data-mt="${advNames().indexOf(n)}">${advEsc(n)}</button>`).join("")}</div>` : ""}<input id="mTo" maxlength="8" placeholder="받는 사람 이름" autocomplete="off" aria-label="받는 사람 이름" value="${MB.t}"><p class="mt">보낼 장비 <b id="mN">${MB.i.length}/${MAILMAX}</b></p><div id="mInv">${L.map(i => advCell(i, i.s)).join("") || '<p class="mt">가방이 비어 있습니다. 입고 있는 장비는 먼저 벗으세요.</p>'}</div><p id="mSel">${MB.i.length ? mList({i: MB.i}) : "장비를 눌러 고르세요. 잠근 장비는 나오지 않습니다."}</p><div class="r2"><label>금화<input id="mG" type="number" inputmode="numeric" min="0" max="${k.gold}" placeholder="0" value="${MB.g || ""}"><small>가진 것 ${k.gold.toLocaleString()}</small></label><label>강화석<input id="mS" type="number" inputmode="numeric" min="0" max="${AD.stone}" placeholder="0" value="${MB.s || ""}"><small>가진 것 ${AD.stone.toLocaleString()}</small></label></div><p class="er" id="ner" role="alert"></p><button class="btn big" data-m="go" id="mGo">선물 코드 만들기</button>${bk("mail")}`
+            let L = [...Object.values(T.eq).filter(Boolean), ...T.bag].filter(i => !i.lk).sort((a, b) => RANK[b.q] - RANK[a.q] || b.lv - a.lv), near = advNames().filter(n => n !== AD.name);
+            return `<p class="mt"><b>누구에게 보낼까요?</b></p>${near.length ? `<div class="mto">${near.map((n, i) => `<button data-mt="${advNames().indexOf(n)}">${advEsc(n)}</button>`).join("")}</div>` : ""}<input id="mTo" maxlength="8" placeholder="받는 사람 이름" autocomplete="off" aria-label="받는 사람 이름" value="${MB.t}"><p class="mt">보낼 장비 <b id="mN">${MB.i.length}/${MAILMAX}</b></p><div id="mInv">${L.map(i => advOn(i) ? advCell(i, i.s).replace("</button>", "<u>입음</u></button>") : advCell(i, i.s)).join("") || '<p class="mt">아직 장비가 없습니다. 사냥해서 주우면 여기에 나옵니다.</p>'}</div><p id="mSel">${MB.i.length ? mList({i: MB.i}) : "장비를 눌러 고르세요. 잠근 장비는 나오지 않습니다."}</p><div class="r2"><label>금화<input id="mG" type="number" inputmode="numeric" min="0" max="${k.gold}" placeholder="0" value="${MB.g || ""}"><small>가진 것 ${k.gold.toLocaleString()}</small></label><label>강화석<input id="mS" type="number" inputmode="numeric" min="0" max="${AD.stone}" placeholder="0" value="${MB.s || ""}"><small>가진 것 ${AD.stone.toLocaleString()}</small></label></div><p class="er" id="ner" role="alert"></p><button class="btn big" data-m="go" id="mGo">선물 코드 만들기</button>${bk("mail")}`
         }
         if (v === "mailD") return `<p class="mt"><b>${x.t}에게 보낼 선물이 준비됐습니다</b></p><p id="mSel">${x.d}</p><button class="btn big" data-mc="${M.s.indexOf(x)}">코드 복사</button><p class="mt" id="mMsg" role="status">복사한 뒤 카톡 대화방에 붙여 넣어 보내세요.</p><textarea id="mOut" readonly aria-label="선물 코드">${advEsc(x.c)}</textarea>${bk("mail")}`;
         return `<p class="mt"><b>선물 받기</b> · ${advEsc(AD.name)}</p><p class="mt">카톡으로 받은 글을 통째로 복사해 붙여 넣으세요.</p><textarea id="mIn" aria-label="받은 선물 코드" placeholder="여기를 길게 눌러 붙여 넣기"></textarea><div id="mSel"></div><p class="er" id="ner" role="alert"></p><div class="r2"><button class="btn q" data-m="paste">붙여넣기</button><button class="btn" data-m="take" id="mTk">선물 받기</button></div>${bk("mail")}`
@@ -23595,13 +23630,13 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         if (d.a === "mail") { advMenu("mail") }
         if (d.mc) { let p = AD.mail.s[+d.mc], ok = await mCopy(p.x); if (!ok && AD.view === "mail") advMenu("mailD", p); let n = Dt("mMsg"); if (n) n.textContent = ok ? "복사했습니다. 카톡 대화방에 붙여 넣어 보내세요." : "아래 글을 길게 눌러 복사하세요."; ok && advNote("복사했습니다. 카톡에 붙여 넣으세요") }
         if (d.mt) { mKeep(); MB.t = advNames()[+d.mt]; Dt("mTo").value = MB.t }
-        if (b.classList.contains("cell") && MB) { let i = T.bag.find(q => q.id === d.id), at = MB.i.indexOf(i); if (!i) return; if (at >= 0) MB.i.splice(at, 1); else if (MB.i.length >= MAILMAX) return advNote("한 번에 다섯 개까지 보냅니다"); else MB.i.push(i); b.classList.toggle("pk", at < 0); Dt("mN").textContent = MB.i.length + "/" + MAILMAX; Dt("mSel").innerHTML = MB.i.length ? mList({i: MB.i}) : "장비를 눌러 고르세요."; let g = Dt("mGo"); g.textContent = "선물 코드 만들기"; mArm = 0; return }
+        if (b.classList.contains("cell") && MB) { let i = advFind(d.id), at = MB.i.indexOf(i); if (!i) return; if (at >= 0) MB.i.splice(at, 1); else if (MB.i.length >= MAILMAX) return advNote("한 번에 다섯 개까지 보냅니다"); else MB.i.push(i); b.classList.toggle("pk", at < 0); Dt("mN").textContent = MB.i.length + "/" + MAILMAX; Dt("mSel").innerHTML = MB.i.length ? mList({i: MB.i}) : "장비를 눌러 고르세요."; let g = Dt("mGo"); g.textContent = "선물 코드 만들기"; mArm = 0; return }
         if (d.m === "send") { MB = {t: "", g: 0, s: 0, i: []}; advMenu("mailS") } if (d.m === "get") advMenu("mailG");
         if (d.m === "go") {
             mKeep(); er(""); if (!MB.t) return er("받는 사람 이름을 넣어 주세요"); if (!MB.i.length && !MB.g && !MB.s) return er("보낼 것을 골라 주세요"); if (MB.g > k.gold) return er("금화가 모자랍니다"); if (MB.s > AD.stone) return er("강화석이 모자랍니다");
-            let key = JSON.stringify([MB.t, MB.g, MB.s, MB.i.map(i => i.id)]); if (mArm !== key) { mArm = key; b.textContent = MB.t + "에게 보내기"; return er("보내면 내 가방에서 빠집니다. 맞으면 한 번 더 누르세요.") } mArm = 0;
+            let key = JSON.stringify([MB.t, MB.g, MB.s, MB.i.map(i => i.id)]); if (mArm !== key) { mArm = key; b.textContent = MB.t + "에게 보내기"; return er(MB.i.some(advOn) ? "입고 있는 장비도 벗겨서 보냅니다. 맞으면 한 번 더 누르세요." : "보내면 내 가방에서 빠집니다. 맞으면 한 번 더 누르세요.") } mArm = 0;
             let p = {id: advId(), f: AD.name, t: MB.t, g: MB.g, s: MB.s, i: MB.i}, c = mEnc({...p, i: p.i.map(i => ({...packIt(i), lk: 0}))}), S = new Set(MB.i), rec = {t: p.t, d: mList(p), c, x: mText(p, c)};
-            T.bag = T.bag.filter(i => !S.has(i)); k.gold -= p.g; AD.stone -= p.s; AD.mail.s.unshift(rec); AD.mail.s.length = Math.min(20, AD.mail.s.length); bagDirty = 1; MB = null; uo(); advSave(); ee("item"); advMenu("mailD", rec)
+            T.bag = T.bag.filter(i => !S.has(i)); if (SLOTS.some(s => S.has(T.eq[s]))) { for (let s of SLOTS) if (S.has(T.eq[s])) T.eq[s] = null; ne = advStat(T.eq); T.hp = Math.min(T.hp, ne.hp); advDress(Xe.k, T.eq) } k.gold -= p.g; AD.stone -= p.s; AD.mail.s.unshift(rec); AD.mail.s.length = Math.min(20, AD.mail.s.length); bagDirty = 1; MB = null; uo(); advSave(); ee("item"); advMenu("mailD", rec)
         }
         if (d.m === "paste") { try { Dt("mIn").value = await navigator.clipboard.readText(); Dt("mIn").dispatchEvent(new Event("input")) } catch { er("위 칸을 길게 눌러 붙여 넣어 주세요") } }
         if (d.m === "take") {
