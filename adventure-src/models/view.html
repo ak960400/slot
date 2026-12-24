@@ -1,0 +1,13 @@
+<!doctype html><body style="margin:0;background:#222"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type="module">
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const L=new GLTFLoader,ld=u=>L.loadAsync(u);
+window.shot=async(o)=>{ // {items:[{url,clip,t,ry,show,hide}],w,h,cam:[y,dist,ty]}
+ const R=window.R||(window.R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}));R.setSize(o.w,o.h);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=o.ex||1.25;document.body.appendChild(R.domElement);
+ const S=new T.Scene;S.background=new T.Color(o.bg||0x1a171c);S.add(new T.HemisphereLight(0xb8c4ff,0x4a2a20,1.5));let d=new T.DirectionalLight(0xfff0dc,3);d.position.set(2.5,4,4);let r=new T.DirectionalLight(0xff9a5a,2.4);r.position.set(-3,2.5,-3);let l=new T.DirectionalLight(0x8a9cff,1.4);l.position.set(3.5,1.5,-2);S.add(d,r,l);
+ const src={};for(const n of ['knight','miner','mage','rogue','shaman']){const g=await ld('/m0/'+n+'.glb');for(const a of g.animations)src[a.name]=src[a.name]||a}
+ let i=0,N=o.items.length;for(const it of o.items){const g=await ld(it.url);const k=g.scene;let hip;k.traverse(x=>{if(x.name==='hips')hip=x;if(x.isMesh){const q=it.tint&&it.tint[x.name.split('_')[2]];if(q!==undefined)x.material=x.material.clone(),x.material.color.set(q[0]||q),q[1]&&(x.material.emissive.set(q[0]),x.material.emissiveIntensity=q[1]);x.frustumCulled=false;if(it.hide&&new RegExp(it.hide).test(x.name))x.visible=false;if(it.show&&!new RegExp(it.show).test(x.name))x.visible=false}});
+  if(it.clip){const c=src[it.clip].clone(),h0=hip.position.clone(),s=h0.y/.406;c.tracks=c.tracks.filter(t=>!/position$/.test(t.name)||/^hips/.test(t.name));for(const t of c.tracks)if(/^hips.position/.test(t.name))for(let j=0;j<t.values.length;j+=3){t.values[j]=h0.x+t.values[j]*s;t.values[j+1]=h0.y+(t.values[j+1]-.406)*s;t.values[j+2]=h0.z+t.values[j+2]*s}
+   if(!/^2H_|Death|Spawn|Dodge/.test(it.clip))for(const t of c.tracks){const M=/^(upperarm|upperleg)([lr]).quaternion/.exec(t.name);if(!M)continue;const sg=M[2]==='l'?1:-1,q0=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),sg*(M[1]==='upperarm'?-.3:-.09)),q=new T.Quaternion;for(let j=0;j<t.values.length;j+=4){q.fromArray(t.values,j).premultiply(q0).toArray(t.values,j)}}
+   const m=new T.AnimationMixer(k);m.clipAction(c).play();m.setTime((it.t??.5)*c.duration)}
+  k.rotation.y=it.ry||0;k.position.x=(i++-(N-1)/2)*(o.gap||1.6);S.add(k)}
+ const c=new T.PerspectiveCamera(o.fov||28,o.w/o.h,.05,100);c.position.set(o.cx||0,o.cam[0],o.cam[1]);c.lookAt(o.cx||0,o.cam[2],0);R.render(S,c);return R.info.render.triangles};window.ok=1</script>

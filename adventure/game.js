@@ -21927,7 +21927,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let [r, u] = pa(T.x, T.z); g.fillStyle = "#fff"; g.strokeStyle = "#000"; g.lineWidth = 1.5; g.beginPath(); g.arc(X(r), Y(u), 3.6, 0, 7); g.fill(); g.stroke()
     }
 
-    var fg = n => fetch("m/" + n + ".glb?v=41ff3cf3").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e))),
+    var fg = n => fetch("m/" + n + ".glb?v=291be1d4").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e))),
         sm = (i, t, e) => (i.onBeforeCompile = n => {
             n.fragmentShader = n.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
   {float f=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);totalEmissiveRadiance+=vec3(${t})*f*(.35+.65*saturate(.5-normal.x*.7+normal.y*.3));}`)
@@ -22029,7 +22029,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         }
     };
     async function pm() {
-        let N = ["knight", "miner", "shaman", "props", "mage", "rogue", "warrior", "srogue"], F = Object.fromEntries(await Promise.all(N.map(async n => [n, await fg(n)])));
+        let N = ["knight", "miner", "shaman", "props", "mage", "rogue", "warrior", "srogue", "hk", "hm", "hr"], F = Object.fromEntries(await Promise.all(N.map(async n => [n, await fg(n)])));
         let clips = L => Object.fromEntries(L.animations.map(I => [I.name, I])), head = (L, I) => Zo(L, "head").scale.setScalar(I), KC = clips(F.knight), SC = clips(F.miner);
         /* --- 주인공 셋 --- */
         let hero = (sc, re, rim, key, wre) => {
@@ -22043,9 +22043,19 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
             return sw
         };
         let ks = F.knight.scene, a = hero(ks, /^Knight_/, ".95,.24,.05", "k", /2H_?Sword/); a.scale.multiplyScalar(1.12);
-        ks.traverse(L => { L.isBone && (advRM[L.name] = L.matrixWorld.clone().invert()) });
-        let ms = F.mage.scene, st = hero(ms, /^Mage_/, ".95,.3,.12", "km", /2H_?Staff/), rs = F.rogue.scene, cb = hero(rs, /^Rogue_/, ".7,.3,.1", "kr", /2H_?Crossbow/);
-        let H = {k: [ks, KC], m: [ms, {...KC, ...clips(F.mage)}], r: [rs, {...KC, ...clips(F.rogue)}]};
+        /* 새 주인공: 사람 비율 몸(메이크휴먼 CC0) + 장비 조각을 이름으로 켜고 끈다. 뼈 이름과 방향이 옛 뼈대와 같아 동작을 그대로 쓴다 */
+        let humanClips = (sc, C) => { let hip = Zo(sc, "hips").position.clone(), r = hip.y / .406, z = new D(0, 0, 1), o = {};
+            for (let n in C) { let c = C[n].clone(), soft = !/^2H_|Death|Spawn|Dodge/.test(n); c.tracks = c.tracks.filter(t => !/position$/.test(t.name) || /^hips/.test(t.name));
+                for (let t of c.tracks) { let v = t.values = t.values.slice();
+                    if (/^hips\.position/.test(t.name)) for (let j = 0; j < v.length; j += 3) v[j] = hip.x + v[j] * r, v[j + 1] = hip.y + (v[j + 1] - .406) * r, v[j + 2] = hip.z + v[j + 2] * r;
+                    let m = soft && /^(upperarm|upperleg)([lr])\.quaternion/.exec(t.name); if (!m) continue;
+                    let q0 = new ze().setFromAxisAngle(z, (m[2] === "l" ? 1 : -1) * (m[1] === "upperarm" ? -.3 : -.09)), q = new ze; for (let j = 0; j < v.length; j += 4) q.fromArray(v, j).premultiply(q0).toArray(v, j) }
+                o[n] = c }
+            return o };
+        let H = {}; for (let [k0, f, C] of [["k", "hk", KC], ["m", "hm", {...KC, ...clips(F.mage)}], ["r", "hr", {...KC, ...clips(F.rogue)}]]) {
+            let sc = F[f].scene, R = advRM[k0] = {}; sc.scale.setScalar(1.14); sc.updateMatrixWorld(!0);
+            sc.traverse(m => { if (m.isBone) R[m.name] = m.matrixWorld.clone().invert(); if (m.isMesh) { m.material = m.material.clone(); m.receiveShadow = !1; if (/^(skin|base|cape|fur|hair|quiver|h_0|[a-z]_0)/.test(m.name)) m.material = sm(m.material, /^skin/.test(m.name) ? ".35,.12,.05" : ".5,.2,.08", "h" + k0) } });
+            H[k0] = [sc, humanClips(sc, C)] }
         /* --- 몬스터 --- */
         let u = (L, I, eye) => {
             let C = new Ae({color: eye || new yt(6, 1.7, .2)}), _; L.traverse(q => { /_Eyes/.test(q.name) && q.isMesh && (_ = q) });
@@ -22062,7 +22072,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let q = F.srogue.scene; u2(q, 0x6a5a70, new yt(5, .4, 4), "br"); head(q, .76); for (let n of ["handslotr", "handslotl"]) Zo(q, n).add(new $t(An([mn(.05, .7, .1, 0, .5, 0, 0xb8b0b8), mn(.2, .05, .08, 0, .14, 0, 0x4a3a30), mn(.05, .2, .05, 0, .02, 0, 0x2a2020)]), y));
         let gb = Bf(q); { let m = new Ne({color: 0xffc23a, emissive: 0x6a3a00, metalness: .7, roughness: .35, flatShading: !0}); gb.traverse(o => { if (o.isMesh && !/_Eyes/.test(o.name)) o.material = m }); Zo(gb, "chest").add(new $t(new Ci(.42, 1).translate(0, .25, -.42), new Ne({color: 0x7a5428, flatShading: !0, roughness: .9}))) }
         let mk = (s0, k0) => () => new qo(s0, k0);
-        return {props: F.props.scene, hero: k0 => new qo(...H[k0]), miner: mk(l, SC), shaman: mk(x, {...SC, ...clips(F.shaman)}), golem: mk(c, SC), boss: mk(h, SC), warrior: mk(w, SC), srogue: mk(q, SC), goblin: mk(gb, SC), swordGeo: a.geometry, swordMat: a.material}
+        return {props: F.props.scene, hero: k0 => { let x = new qo(...H[k0]); x.cls0 = k0; return x }, miner: mk(l, SC), shaman: mk(x, {...SC, ...clips(F.shaman)}), golem: mk(c, SC), boss: mk(h, SC), warrior: mk(w, SC), srogue: mk(q, SC), goblin: mk(gb, SC), swordGeo: a.geometry, swordMat: a.material}
     }
 
     var cc = {
@@ -22644,21 +22654,22 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         let [c0, c1, c2, e] = advPal(q, set, an), M = [advMat(c0), advMat(c1, 0, .75, .28), c2 ? advMat(c2, e, 0, .3) : advMat(c1)];
         return advParts(s, q, set, an).map(([b, g, x, y, z, rx, ry, rz, c]) => { let m = new $t(g, M[c]); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = !0; m.userData.b = b; return m })
     }
-    var advTint = [0xaab0c0, 0x9fa8ec, 0xe6c27a, 0xb0603a], setTint = [0x6aa890, 0x5a98a0, 0xe8e0c0];
+    // 장비 조각 이름: 부위_단계_재질 (0 몸판, 1 테두리는 매직부터, 2 보석은 유니크부터, 3 뿔·깃은 에픽·세트)
     function advDress(K, eq) {
-        let O = K.obj;
+        let O = K.obj, R0 = advRM[K.cls0 || "k"];
         (K.gear || []).forEach(m => m.removeFromParent()); K.gear = [];
-        for (let s of SLOTS) { let it = eq[s]; if (!it || s === "w") continue;
-            for (let m of advGear(s, it.q, it.set, it.an)) { let b = Zo(O, m.userData.b), R = advRM[m.userData.b]; if (!b || !R) continue; m.updateMatrix(); m.matrix.premultiply(R); m.matrixAutoUpdate = !1; m.frustumCulled = !1; b.add(m); K.gear.push(m) } }
-        let tint = (nm, it) => O.traverse(m => { if (m.isMesh && nm.test(m.name)) { let c = it ? it.q === 4 ? setTint[it.set] : it.an ? 0xe0a030 : advTint[it.q] : 0x9a938c; m.material.color.set(c); m.material.emissive.set(it && it.q >= 3 ? it.an ? 0xffa010 : rn[it.q].h : 0).multiplyScalar(.12); m.material.userData.e0 = m.material.emissive.clone() } });
-        tint(/^part_Body/, eq.a); tint(/^part_Arm/, eq.g || eq.s); tint(/^part_Leg/, eq.p || eq.f); tint(/^part_Helmet/, eq.h); tint(/^part_Cape/, eq.s);
-        O.traverse(m => { if (/^part_Helmet/.test(m.name)) m.visible = !!eq.h });
-        let sw = Zo(O, "sword"), w = eq.w;
-        if (sw) { sw.userData.s0 = sw.userData.s0 || sw.scale.clone(); sw.scale.copy(sw.userData.s0).multiplyScalar(w ? [.92, 1, 1.06, w.an ? 1.32 : 1.2][w.q] : .85); sw.material.color.set(w ? [0xb8b0a8, 0xc8d0ff, 0xffe6a0, w.an ? 0xffc860 : 0xe07a48][w.q] : 0x8a7a6a); sw.material.emissive.set(w && w.q ? w.an ? 0xffa010 : rn[w.q].h : 0); sw.material.emissiveIntensity = w ? [0, .15, .25, .5][w.q] : 0; sw.material.userData.e0 = sw.material.emissive.clone() }
+        O.traverse(m => {
+            if (!m.isMesh) return; let x = /^([a-z])_(\d)_(metal|trim|glow)/.exec(m.name);
+            if (!x) { if (m.name === "bootbase") m.visible = !eq.f; return }
+            let it = eq[x[1]], n = +x[2], q = it ? it.q : x[1] === "w" ? 0 : -1; m.visible = q >= 0 && n <= Math.min(3, q); if (!m.visible) return;
+            let p = advPal(q, it && it.set, it && it.an), c = x[3] === "glow" ? p[2] || p[1] : x[3] === "trim" ? n === 3 && q === 3 && !it.an ? 0xb84a18 : p[1] : p[0], M = m.material;
+            if (!it) c = 0x6a625a; if (x[1] === "w" && x[3] === "metal") c = [0x9a948c, 0xb4c0e0, 0xd8cda8, 0x5a4038, 0x8aa8a0][q];
+            M.color.set(c); M.emissive.set(x[3] === "glow" && p[3] ? p[2] : n && q >= 3 ? p[1] : 0); M.emissiveIntensity = x[3] === "glow" ? p[3] || 0 : .22; M.userData.e0 = M.emissive.clone()
+        });
         // 에픽 오라와 6세트 날개
         let st = advSets(eq), full = st.findIndex(n => n >= 6), ep = Object.values(eq).filter(i => i && i.q === 3).length, an = Object.values(eq).some(i => i && i.an);
         if (full >= 0) { let sh = new Dr([[0, 0], [.5, .55], [1.25, .8], [1.05, .45], [1.3, .3], [.95, .1], [1.05, -.15], [.6, -.2], [.2, -.35]].map(a => new at(...a))), C = new yt(SETS[full].h).multiplyScalar(1.5);
-            for (let d of [1, -1]) { let m = new $t(new Fs(sh), new Ae({color: C, transparent: !0, opacity: .5, side: Ze, depthWrite: !1, blending: $n})); m.scale.set(d * 1.05, 1.05, 1); m.position.set(d * .1, 1.15, -.34); m.rotation.y = d * .45; m.updateMatrix(); m.matrix.premultiply(advRM.chest); m.matrixAutoUpdate = !1; m.frustumCulled = !1; Zo(O, "chest").add(m); K.gear.push(m) } }
+            for (let d of [1, -1]) { let m = new $t(new Fs(sh), new Ae({color: C, transparent: !0, opacity: .5, side: Ze, depthWrite: !1, blending: $n})); m.scale.set(d * 1.05, 1.05, 1); m.position.set(d * .1, 1.55, -.3); m.rotation.y = d * .45; m.updateMatrix(); m.matrix.premultiply(R0.chest); m.matrixAutoUpdate = !1; m.frustumCulled = !1; Zo(O, "chest").add(m); K.gear.push(m) } }
         if (ep) { let m = new $t(new ni(2.6, 2.6).rotateX(-Math.PI / 2), new we({transparent: !0, depthWrite: !1, blending: $n, uniforms: {t: qr, a: {value: Math.min(1, .35 + ep * .1)}, c: {value: an ? new yt(1.5, .95, .2) : new yt(1.5, .42, .06)}}, vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 v;uniform float t,a;uniform vec3 c;void main(){float d=length(v),g=atan(v.y,v.x);float r=smoothstep(.62,.8,d)*(1.-smoothstep(.8,1.,d));r*=.55+.45*sin(g*6.+t*2.);r+=.25*(1.-smoothstep(0.,.9,d));gl_FragColor=vec4(c,clamp(r*a,0.,1.));}"})); m.position.y = .05; m.frustumCulled = !1; O.add(m); K.gear.push(m) }
     }
     function advStage() {
@@ -22678,7 +22689,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
 
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "41ff3cf3", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "291be1d4", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     var icItem = it => icAt(it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]);
     // 덤 그림(각 장의 13~16번 칸)
@@ -23615,13 +23626,13 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT;`).replace("#include <colo
         if (a === "imp") { let a = Dt("codeI"); if (a.hidden || !a.value.trim()) { a.hidden = !1; a.value = ""; a.focus(); return } try { let s = a.value.trim(); if (!s.startsWith("ADV1.")) throw 0; let j = JSON.parse(decodeURIComponent(escape(atob(s.slice(5))))); if (advArm !== "imp") { advArm = "imp"; return Dt("cfm").textContent = `지금 ${AD.name} 캐릭터가 레벨 ${advNum(j.lv, 1, 9999, 1)} 캐릭터로 바뀝니다. 맞으면 한 번 더 누르세요.` } advArm = 0; let n = AD.name, pl = advRet === "play"; if (pl) goHome(); AD.name = ""; advLoad(j); AD.name = n; advSave(); if (pl) advMenu("home"); else { advDoll(T.cls); advDress(advDK, T.eq); Ic() } advNote("불러왔습니다") } catch { Dt("cfm").textContent = "코드가 맞지 않습니다" } }
     });
     var advNT; function advNote(t) { let n = Dt("note"); n.textContent = t; n.className = "on"; clearTimeout(advNT); advNT = setTimeout(() => n.className = "", 1900) }
-    Dt("bagB").onclick = eu; Dt("bagX").onclick = eu; Dt("tipX").onclick = () => advTip(null);
+    Dt("bagB").onclick = eu; Dt("bagX").onclick = eu; Dt("tipX").onclick = () => advTip(null); Dt("tip").addEventListener("click", e => { e.target === Dt("tip") && advTip(null) });
     // 캐릭터 돌려 보기, 몸을 만지면 그 부위 장비
     { let el = Dt("doll"), px = 0, mv = 0;
         el.addEventListener("pointerdown", e => { advDrag = !0; px = e.clientX; mv = 0; advSpin = 0; try { el.setPointerCapture(e.pointerId) } catch { } });
         el.addEventListener("pointermove", e => { if (!advDrag) return; let d = e.clientX - px; px = e.clientX; mv += Math.abs(d); advYaw += d * .011; advSpin = d * .5 }); el.addEventListener("pointercancel", () => advDrag = !1);
         el.addEventListener("pointerup", e => { advDrag = !1; if (mv > 8) return; advSpin = 0; let r = el.getBoundingClientRect(), best = null, bd = 60, v = new D, O = advDK.obj; O.updateMatrixWorld(!0); advDollCam(r.width / r.height); advDC.updateMatrixWorld(!0);
-            for (let [s, b, dy] of [["h", "head", .3], ["s", "upperarml", .08], ["s", "upperarmr", .08], ["a", "chest", .05], ["n", "chest", .22], ["g", "lowerarml", 0], ["g", "handr", 0], ["r", "handr", -.08], ["b", "hips", .1], ["p", "upperlegl", -.05], ["p", "upperlegr", -.05], ["f", "footl", 0], ["f", "footr", 0], ["w", "sword", .5]]) { let n = Zo(O, b); if (!n) continue; n.getWorldPosition(v); if (b === "sword") v.set(0, 1, 0).applyMatrix4(n.matrixWorld); else v.y += dy; v.project(advDC); let d = Math.hypot(r.left + (v.x + 1) / 2 * r.width - e.clientX, r.top + (1 - v.y) / 2 * r.height - e.clientY); if (d < bd) bd = d, best = s }
+            for (let [s, b, dy] of [["h", "head", .3], ["s", "upperarml", .08], ["s", "upperarmr", .08], ["a", "chest", .05], ["n", "chest", .22], ["g", "lowerarml", 0], ["g", "handr", 0], ["r", "handr", -.08], ["b", "hips", .1], ["p", "upperlegl", -.05], ["p", "upperlegr", -.05], ["f", "footl", 0], ["f", "footr", 0], ["w", "handslotr", .5]]) { let n = Zo(O, b); if (!n) continue; n.getWorldPosition(v); if (b === "handslotr") v.set(0, .8, 0).applyMatrix4(n.matrixWorld); else v.y += dy; v.project(advDC); let d = Math.hypot(r.left + (v.x + 1) / 2 * r.width - e.clientX, r.top + (1 - v.y) / 2 * r.height - e.clientY); if (d < bd) bd = d, best = s }
             if (best) { ee("click"); slotList(best) } }) }
 
     /* ===== 우편함: 선물 코드로 장비 주고받기 (서버 없음, 카톡으로 코드를 보냄) ===== */

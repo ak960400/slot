@@ -1,0 +1,22 @@
+[
+ [
+  "Jr(advDrop(\"boss\"), i.x, i.z), Jr(advDrop(\"elite\", 1), i.x, i.z), Jr(advDrop(\"elite\", 1), i.x, i.z);",
+  "{ for (let s = 1 + (Math.random() < .5) + (Math.random() < .25); s > 0; s--) Jr(advDrop(\"boss\", 1), i.x, i.z); let L = bossRare(), S = L.filter(x => x.q === 4).length; for (let x of L) Jr(x, i.x, i.z); S && da(1.2, () => { oo(S > 1 ? \"세트 장비가 두 개!\" : \"세트 장비가 나왔습니다!\", L.find(x => x.q === 4).n, 3400); ee(\"legend\"); buzz(120) }) }"
+ ],
+ [
+  "        let ks = F.knight.scene, a = hero(ks, /^Knight_/, \".95,.24,.05\", \"k\", /2H_?Sword/); a.scale.multiplyScalar(1.12);\n        ks.traverse(L => { L.isBone && (advRM[L.name] = L.matrixWorld.clone().invert()) });\n        let ms = F.mage.scene, st = hero(ms, /^Mage_/, \".95,.3,.12\", \"km\", /2H_?Staff/), rs = F.rogue.scene, cb = hero(rs, /^Rogue_/, \".7,.3,.1\", \"kr\", /2H_?Crossbow/);\n        let H = {k: [ks, KC], m: [ms, {...KC, ...clips(F.mage)}], r: [rs, {...KC, ...clips(F.rogue)}]};\n",
+  "        let ks = F.knight.scene, a = hero(ks, /^Knight_/, \".95,.24,.05\", \"k\", /2H_?Sword/); a.scale.multiplyScalar(1.12);\n        /* 새 주인공: 사람 비율 몸(메이크휴먼 CC0) + 장비 조각을 이름으로 켜고 끈다. 뼈 이름과 방향이 옛 뼈대와 같아 동작을 그대로 쓴다 */\n        let humanClips = (sc, C) => { let hip = Zo(sc, \"hips\").position.clone(), r = hip.y / .406, z = new D(0, 0, 1), o = {};\n            for (let n in C) { let c = C[n].clone(), soft = !/^2H_|Death|Spawn|Dodge/.test(n); c.tracks = c.tracks.filter(t => !/position$/.test(t.name) || /^hips/.test(t.name));\n                for (let t of c.tracks) { let v = t.values = t.values.slice();\n                    if (/^hips\\.position/.test(t.name)) for (let j = 0; j < v.length; j += 3) v[j] = hip.x + v[j] * r, v[j + 1] = hip.y + (v[j + 1] - .406) * r, v[j + 2] = hip.z + v[j + 2] * r;\n                    let m = soft && /^(upperarm|upperleg)([lr])\\.quaternion/.exec(t.name); if (!m) continue;\n                    let q0 = new ze().setFromAxisAngle(z, (m[2] === \"l\" ? 1 : -1) * (m[1] === \"upperarm\" ? -.3 : -.09)), q = new ze; for (let j = 0; j < v.length; j += 4) q.fromArray(v, j).premultiply(q0).toArray(v, j) }\n                o[n] = c }\n            return o };\n        let H = {}; for (let [k0, f, C] of [[\"k\", \"hk\", KC], [\"m\", \"hm\", {...KC, ...clips(F.mage)}], [\"r\", \"hr\", {...KC, ...clips(F.rogue)}]]) {\n            let sc = F[f].scene, R = advRM[k0] = {}; sc.updateMatrixWorld(!0);\n            sc.traverse(m => { if (m.isBone) R[m.name] = m.matrixWorld.clone().invert(); if (m.isMesh) { m.material = m.material.clone(); m.receiveShadow = !1; if (/^(skin|base|cape|fur|hair|quiver|h_0|[a-z]_0)/.test(m.name)) m.material = sm(m.material, /^skin/.test(m.name) ? \".35,.12,.05\" : \".5,.2,.08\", \"h\" + k0) } });\n            H[k0] = [sc, humanClips(sc, C)] }\n"
+ ],
+ [
+  "let N = [\"knight\", \"miner\", \"shaman\", \"props\", \"mage\", \"rogue\", \"warrior\", \"srogue\"]",
+  "let N = [\"knight\", \"miner\", \"shaman\", \"props\", \"mage\", \"rogue\", \"warrior\", \"srogue\", \"hk\", \"hm\", \"hr\"]"
+ ],
+ [
+  "hero: k0 => new qo(...H[k0])",
+  "hero: k0 => { let x = new qo(...H[k0]); x.cls0 = k0; return x }"
+ ],
+ [
+  "sc = F[f].scene, R = advRM[k0] = {}; sc.updateMatrixWorld(!0);",
+  "sc = F[f].scene, R = advRM[k0] = {}; sc.scale.setScalar(1.14); sc.updateMatrixWorld(!0);"
+ ]
+]

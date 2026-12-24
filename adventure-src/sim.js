@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:320,height:240},serviceWorkers:'block'});await c.addInitScript(()=>localStorage.setItem('gate-ok','e39eef82f61b21e2e7f762fcc4307358f165757f2e77ec855d6992f7e0191932'));const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.route(/fonts\./,r=>r.abort());
+await p.goto('http://localhost:8123/sim/');await p.waitForSelector('#nn',{timeout:90000});
+for(const F of (process.argv[2]||'3').split(',').map(Number))for(const cls of ['k','m','r'])for(const f of [1,1.5,2.5]){const r=await p.evaluate(([F,cls,f])=>{const A=__adv,{T,k,AD}=A;A.stop();AD.name='';
+ let out=[];for(let n=0;n<3;n++){const lv=Math.min(50,F*2+1);A.advLoad({v:2,cls,lv,max:25,depth:F});let best=null;
+ for(let t=0;t<400;t++){let eq={};for(const s of ['w','h','s','a','g','n','r','b','p','f'])if(Math.random()<.9)eq[s]=A.advMake(lv,Math.random()<.12*f?2:Math.random()<.5?1:Math.random()<.08*f?3:0,s);let pw=A.advPw(eq),d=Math.abs(Math.log(pw/(A.REQ[F]*f)));if(!best||d<best.d)best={d,eq,pw}}
+ for(const s in best.eq)T.eq[s]=best.eq[s];A.advRe2();T.hp=A.ne.hp;T.pot=3;A.goFloor(F);A.advSetAuto(true);let low=1,taken=0,last=T.hp,t=0;while(t<420&&k.mode==='play'&&T.st!=='dead'){A.step(1/30);t+=1/30;if(T.hp<last)taken+=last-T.hp;last=T.hp;low=Math.min(low,T.hp/A.ne.hp)}
+ out.push([Math.round(best.pw),T.st==='dead'?'죽음':k.won?'깸':k.mode,Math.round(t)+'초','최저피'+Math.round(low*100)+'%','받은피해 분당'+Math.round(taken/A.ne.hp/t*6000)+'%'].join(' '));k.mode='menu'}return out},[F,cls,f]);console.log(F+'층',cls,'권장x'+f,r.join(' | '))}
+await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,400));process.exit(1)})
