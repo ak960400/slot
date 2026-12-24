@@ -1,5 +1,5 @@
 // 어드벤쳐월드 오프라인용 (index를 바꿀 때 CACHE 숫자 올리기)
-const CACHE='advworld-1',CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='advworld-36596513',CORE=["./", "./index.html", "./game.js?v=36596513", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./m/knight.glb?v=36596513", "./m/mage.glb?v=36596513", "./m/miner.glb?v=36596513", "./m/props.glb?v=36596513", "./m/rogue.glb?v=36596513", "./m/shaman.glb?v=36596513", "./m/srogue.glb?v=36596513", "./m/warrior.glb?v=36596513", "./ic/t0.webp?v=36596513", "./ic/t1.webp?v=36596513", "./ic/t2.webp?v=36596513", "./ic/t3.webp?v=36596513", "./ic/t4.webp?v=36596513", "./ic/t5.webp?v=36596513"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('advworld-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
