@@ -1,4 +1,4 @@
-const CACHE='dalbit-hwatu-4';
+const CACHE='dalbit-hwatu-5';
 const CARDS=[...Array(48)].map((_,i)=>'./cards/c'+String(i).padStart(2,'0')+'.svg');
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',...CARDS];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
