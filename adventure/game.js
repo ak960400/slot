@@ -21785,7 +21785,7 @@ varying vec3 vRP;uniform sampler2D tN;uniform float uT,uH;`).replace("#include <
     var RIGS = {mixamo: {hips: "Hips", spine: "Spine", chest: "Spine2", head: "Head", ...Object.fromEntries([["l", "Left"], ["r", "Right"]].flatMap(([a, b]) => [["upperarm", "Arm"], ["lowerarm", "ForeArm"], ["hand", "Hand"], ["handslot", "Hand"], ["upperleg", "UpLeg"], ["lowerleg", "Leg"], ["foot", "Foot"]].map(([x, y]) => [x + a, b + y])))}};
 
     var Zo = (i, t) => { let e; return i.traverse(n => { !e && (n.name === t || n.userData.bn === t) && (e = n) }), e || (/^handslot/.test(t) ? Zo(i, "hand" + t.slice(-1)) : e) };
-    var glbGet = n => fetch("m/" + n + ".glb?v=3fd89cd8").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
+    var glbGet = n => fetch("m/" + n + ".glb?v=8c208f2b").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
 
     /* 뼈대가 다른 모델에 우리 동작을 옮겨 입힌다. 기본 자세가 달라도(A자세, T자세) 팔다리 방향을 먼저 맞춘 뒤 돌린다 */
     function retarget(dst, map, src, clips) {
@@ -22158,7 +22158,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT,sP;uniform vec3 sA,sB,sH;`
     }
     function texGet(n) {
         if (TEXC[n]) return TEXC[n]; let t = TEXC[n] = new He; t.wrapS = t.wrapT = Jn; t.colorSpace = Ue; t.anisotropy = 4;
-        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=3fd89cd8" }); return t
+        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=8c208f2b" }); return t
     }
     var floorPrep = (z, d) => { let F = STG[z].fl; return F ? Promise.all([...F.deep[dBand(d || k.depth || 1)].map(i => F.t[i]), F.t[F.t.length - 1], F.path, F.cover].map(n => texGet(n).ok)) : null };
     var floorOk = (z, d) => { let F = STG[z].fl; return !F || F.deep[dBand(d)].every(i => TEXC[F.t[i]] && TEXC[F.t[i]].fin) };
@@ -22375,9 +22375,11 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         }
     };
     /* 얼굴 그림 입히기: 기본 자세 좌표로 정면에서 비춘다 (tools/faces.py 가 눈·코·입을 맞춰 구운 그림, 폭 .34m) */
+    // 제미나이 그림과 맞춘 색 (모델에 칠해진 색에 곱한다): 마법사 은발·남색 옷, 궁수 검은 머리
+    var HTINT = {m: {hair: [5.6, 11.8, 4.4], base: [.6, 3.2, 1.6], base3: [.5, 3.4, 1.6], cape: [.9, 4, 2]}, r: {hair: [.08, .08, .16]}, k: {cape: [.45, .7, .7], base3: [.6, 1, 1]}};
     var FACEY = {k: 1.93436, m: 1.79674, r: 1.86809}, faceT = {};
     function faceMat(m, c) {
-        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=3fd89cd8`; tx.ok = {value: 0} }
+        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=8c208f2b`; tx.ok = {value: 0} }
         let b = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (n, r) => { b.call(m, n, r); n.uniforms.tFc = {value: tx}; n.uniforms.uFy = {value: FACEY[c]}; n.uniforms.uFo = tx.ok; n.vertexShader = n.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFc=position;vFz=normal.z;");
             n.fragmentShader = n.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;uniform sampler2D tFc;uniform float uFy,uFo;").replace("#include <color_fragment>", `#include <color_fragment>
 	  {vec2 u=vec2(vFc.x/.34+.5,.42-(vFc.y-uFy)/.34);if(uFo>.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 q=texture2D(tFc,u);diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb*.86,q.a*smoothstep(.02,.4,vFz));}}`) }; m.customProgramCacheKey = () => key + "face"; m.roughness = Math.max(m.roughness, .62)
@@ -22404,7 +22406,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         /* --- 주인공 셋: 사람 비율 몸(메이크휴먼 CC0) + 장비 조각을 이름으로 켜고 끈다 --- */
         let H = {}; for (let [k0, C] of [["k", KC], ["m", {...KC, ...clipsOf(F.mage)}], ["r", {...KC, ...clipsOf(F.rogue)}]]) {
             let sc = F["h" + k0].scene, R = advRM[k0] = {}, M = MODELS["hero_" + k0]; sc.scale.setScalar(M.scale || 1); sc.updateMatrixWorld(!0);
-            sc.traverse(m => { if (m.isBone) R[m.name] = m.matrixWorld.clone().invert(); if (m.isMesh) { m.material = m.material.clone(); m.receiveShadow = !1; if (/^(skin|eye$|base|cape|fur|hair|quiver|h_0|[a-z]_0)/.test(m.name)) m.material = sm(m.material, /^skin/.test(m.name) ? ".12,.05,.03" : ".5,.2,.08", "h" + k0); if (/^(skin|eye)/.test(m.name)) faceMat(m.material, k0) } });
+            sc.traverse(m => { if (m.isBone) R[m.name] = m.matrixWorld.clone().invert(); if (m.isMesh) { m.material = m.material.clone(); m.receiveShadow = !1; if (/^(skin|eye$|base|cape|fur|hair|quiver|h_0|[a-z]_0)/.test(m.name)) m.material = sm(m.material, /^skin/.test(m.name) ? ".12,.05,.03" : ".5,.2,.08", "h" + k0); if (/^(skin|eye)/.test(m.name)) faceMat(m.material, k0); let tn0 = (HTINT[k0] || {})[m.name]; if (tn0) m.material.color.setRGB(...tn0); if (/^(base|cape)trim/.test(m.name)) m.material.color.set(0x6e5530), m.material.roughness = .5 } });
             H[k0] = [sc, M.rig === "own" ? humanClips(sc, C) : retarget(sc, RIGS[M.rig] || M.rig, Bf(F.knight.scene), C)]; sc.updateMatrixWorld(!0); sc.traverse(m => { if (m.userData.bn) R[m.userData.bn] = m.matrixWorld.clone().invert() }) }
         for (let g in GEAR) try { GEARG[g] = (await glbGet(GEAR[g].file)).scene } catch (e) { console.error(e) }
         /* --- 대신 나올 옛 모습 --- */
@@ -23055,7 +23057,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         O.traverse(m => {
             if (!m.isMesh) return; let x = /^([a-z])_(\d)_(metal|trim|glow)/.exec(m.name);
             if (!x) { if (m.name === "bootbase") m.visible = !eq.f; return }
-            let it = eq[x[1]], n = +x[2], q = it ? it.q : x[1] === "w" ? 0 : -1; m.visible = q >= 0 && n <= Math.min(3, q); if (!m.visible) return;
+            let it = eq[x[1]], n = +x[2], q = it ? it.q : x[1] === "w" ? 0 : -1, bare = !it && "asgpf".includes(x[1]) && n <= 1; m.visible = q >= 0 && n <= Math.min(3, q) || bare; if (!m.visible) return; if (bare) { let M = m.material; M.color.set(x[3] === "trim" ? 0x4a3c2a : {k: 0x2b2e35, m: 0x232a44, r: 0x2c3328}[K.cls0 || "k"]); M.emissive.set(0); M.emissiveIntensity = 0; M.roughness = .5; M.userData.e0 = M.emissive.clone(); return }
             let p = advPal(q, it && it.set, it && it.an), c = x[3] === "glow" ? p[2] || p[1] : x[3] === "trim" ? n === 3 && q === 3 && !it.an ? 0xb84a18 : p[1] : p[0], M = m.material;
             if (!it) c = 0x6a625a; if (x[1] === "w" && x[3] === "metal") c = [0x9a948c, 0xb4c0e0, 0xd8cda8, 0x5a4038, 0x8aa8a0][q];
             M.color.set(c); M.emissive.set(x[3] === "glow" && p[3] ? p[2] : n && q >= 3 ? p[1] : 0); M.emissiveIntensity = x[3] === "glow" ? p[3] || 0 : .22; M.userData.e0 = M.emissive.clone()
@@ -23099,7 +23101,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "3fd89cd8", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "8c208f2b", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     // 무대마다 그림 빛깔을 달리한다
     var ZHUE = {c: 170, l: 235, p: 70}, icItem = it => { let h = it.q === 4 ? (SETS[it.set] || {}).hr : it.q === 3 ? ZHUE[(EP[it.ep] || {}).z] : 0, s = icAt(it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]); return h ? s.replace('style="', `style="filter:hue-rotate(${h}deg);`) : s };
@@ -23437,7 +23439,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let e = k.mode === "play" && !Me.some(alive) && kg(i); if (ha.visible = !!e, e) { let n = Math.atan2(e.x - T.x, e.z - T.z), o = 2 + Math.sin(qr.value * 5) * .25; ha.position.set(T.x + Math.sin(n) * o, .14, T.z + Math.cos(n) * o), ha.rotation.y = n }
         Dm(i), Cn.tick(), zg(), (gm -= i) < 0 && (gm = .2, uo()); if (k.mode === "play" && (mmT -= i) < 0) mmT = .2, miniDraw()
     }
-    function Gg(i = .016) { zoomTick(i); k.mode === "bag" ? advDollDraw(i) : wc ? Ui.render() : Pi.render(Qe, sn), Fg(i) }
+    function Gg(i = .016) { if (k.mode === "menu" || !Dt("stn").hidden) return; zoomTick(i); k.mode === "bag" ? advDollDraw(i) : wc ? Ui.render() : Pi.render(Qe, sn), Fg(i) }
     // 첫 화면: 내 직업이 가운데, 나머지 두 직업이 양옆 한 발 뒤에 선다
     var clipG = null, clipP = {normal: new D(-Math.sin(.78), 0, -Math.cos(.78)), constant: 1e6}, cast = null, menuR = () => { let a = Oi / di; return a < 1 ? Math.max(7.5, 2 / (.325 * a)) : Math.max(7, 4.3 / (.325 * a)) };
     function menuCast(i) {
@@ -23456,7 +23458,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var ae = {x: 0, y: 0, atk: !1}, Un = {}, Tc = document.documentElement, _c = Tc.requestFullscreen || Tc.webkitRequestFullscreen, Qg = () => document.fullscreenElement || document.webkitFullscreenElement;
     function Vm(i) { try { if (Qg()) i && (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (_c) { let t = _c.call(Tc, {navigationUI: "hide"}); t && t.catch && t.catch(() => { }) } } catch { } }
     Dt("offY").onclick = () => { if (!ao) return; let x = ao; if (Dt("offY").dataset.on) { es(); k.mode === "play" && advOpen(); advBrag(x) } else Sc(ao), ee("item"), advSave() };
-    Dt("offN").onclick = es; Dt("fsB").onclick = () => Vm(!0); _c || (Dt("fsB").hidden = !0, navigator.standalone || (Dt("ios").hidden = !1));
+    Dt("offN").onclick = es; Dt("fsB").onclick = () => fsSet(!Qg()); _c || (Dt("fsB").hidden = !0, navigator.standalone || (Dt("ios").hidden = !1));
     Dt("sndB").onclick = () => { Dt("sndB").classList.toggle("off", !Cn.toggle()) };
     Dt("rev").onclick = () => { fo(null), Hg() };
     var goFloor = d => { if (ZL.cur !== k.zone) { Dt("ldw").hidden = !1; Dt("ld").textContent = Zn0().n + " 여는 중"; return zoneSet(k.zone).then(() => { Dt("ldw").hidden = !0; ZL.cur === k.zone && goFloor(d) }).catch(e => { console.error(e); Dt("ld").textContent = "무대를 불러오지 못했습니다. 인터넷을 확인해 주세요." }) } d = po(d, 1, LASTF); if (!k.story && stLock(d)) { stToast("\"네가 누군지 알고 오너라.\" 스토리 서리 2막을 끝내면 21층이 열립니다"); d = 20 } if (!floorOk(k.zone, d)) { Dt("ldw").hidden = !1; return floorPrep(k.zone, d).then(() => { Dt("ldw").hidden = !0; goFloor(d) }) } k.depth = d; k.story || (AD.max = Math.max(AD.max, k.depth)); fo(null); k.mode = "play"; Mm(); advSave() };
@@ -23992,13 +23994,13 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         advSave(); let d = advRead(n), raw = advLS.get("adv1:" + n); if (d && d.v === 1 && !advLS.get("adv1bak:" + n)) advLS.set("adv1bak:" + n, raw);
         AD.name = ""; advLoad(d || {v: 2, cls}); AD.name = n; let L = advNames().filter(x => x !== n); L.unshift(n); advLS.set("adv1_names", JSON.stringify(L.slice(0, 12))); advSave(); advMenu("home")
     }
-    var pend = "";
+    var pend = "", martC = "", martSet = c => { if (!CLS[c]) c = "k"; Dt("mart").firstChild.style.backgroundImage = `url(${aURL("bg_" + k.zone + "0")})`; if (martC === c) return; martC = c; let i = Dt("mart").lastChild, n = i.cloneNode(); n.src = aURL("big_" + c); i.replaceWith(n) };
     function advMenu(v, x) {
-        let b = Dt("mbox"), H = ""; AD.view = v;
+        let b = Dt("mbox"), H = ""; AD.view = v; martSet(v === "names" ? (advRead(advNames()[0]) || {}).cls || "k" : v === "pin" ? (advRead(x) || {}).cls || "k" : T.cls);
         if (v === "names") { let L = advNames(); H = `<p class="mt">${L.length ? "누가 할까요?" : "이름을 넣으면 시작합니다"}</p><div class="nms">${L.map((n, i) => { let d = advRead(n) || {}; return `<button data-n="${i}"><b>${advEsc(n)}</b><small>${CLS[d.cls] ? CLS[d.cls].n : "전사"} · 레벨 ${Math.min(100, advNum(d.lv, 1, 9999, 1))}${d.pin ? " · 비번" : ""}</small></button>` }).join("")}</div><form id="nf"><input id="nn" maxlength="8" placeholder="새 이름" autocomplete="off" aria-label="새 이름"><button class="btn">만들기</button></form><p class="er" id="ner" role="alert"></p>` }
         if (v === "pin") H = `<p class="mt">${advEsc(x)}, 비번 4자리</p><form id="pf"><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비번 4자리"><button class="btn">들어가기</button></form><p class="er" id="ner" role="alert"></p><button class="ln" data-a="names">다른 이름으로</button>`;
-        if (v === "cls") H = `<p class="mt"><b>${advEsc(pend)}</b>, 직업을 고르세요</p><div class="cls">${Object.keys(CLS).map(c => `<button data-cl="${c}"><img class="pic" src="${aURL("h_" + c)}" alt=""><span><b>${CLS[c].n}</b><small>${CLS[c].d}</small></span></button>`).join("")}</div><button class="ln" data-a="names">뒤로</button>`;
-        if (v === "home") H = `<p class="mt"><b>${advEsc(AD.name)}</b> · ${CLS[T.cls].n} 레벨 ${T.lv} · 전투력 ${ne.pw.toLocaleString()}</p><div class="cs">${RING.map(c => `<button data-sw="${c}" class="${c === T.cls ? "on" : ""}" aria-pressed="${c === T.cls}"><b>${CLS[c].n}</b><small>${clsLv(c) ? "레벨 " + clsLv(c) : "새로 시작"}</small></button>`).join("")}</div><div class="duo"><button class="mode mst" data-a="story" style="background-image:url(${aURL("bg_v")})"><b>스토리 모드</b><small>${(q => q ? q.t : "2막까지 마쳤습니다")(ST().on ? stNext1() : {t: "마지막 마을에서 눈을 뜹니다"})}</small></button><button class="mode z${k.zone}" data-a="go"><b>시련 모드</b><small>${Zn0().n} ${k.depth}층 · ${canAuto(k.depth) ? "자동 가능" : "직접 싸우는 층"}</small></button></div><button class="btn q flb" data-a="zones"><b>시련 무대 바꾸기</b><small>서리 · 화염 · 폭풍 · 역병</small></button><div class="r2"><button class="btn q" data-a="eq">가방</button><button class="btn q" data-a="mail">우편함 · 선물${(AD.mail.n || []).length ? ` <u>${AD.mail.n.length}</u>` : ""}</button></div><button class="ln" data-a="names">다른 사람으로 하기</button>`;
+        if (v === "cls") H = `<p class="mt"><b>${advEsc(pend)}</b>, 직업을 고르세요</p><div class="cls">${Object.keys(CLS).map(c => `<button data-cl="${c}"><img class="pic" src="${aURL("big_" + c)}" alt=""><span><b>${CLS[c].n}</b><small>${CLS[c].d}</small></span></button>`).join("")}</div><button class="ln" data-a="names">뒤로</button>`;
+        if (v === "home") H = `<p class="mt"><b>${advEsc(AD.name)}</b> · ${CLS[T.cls].n} 레벨 ${T.lv} · 전투력 ${ne.pw.toLocaleString()}</p><div class="cs">${RING.map(c => `<button data-sw="${c}" class="${c === T.cls ? "on" : ""}" aria-pressed="${c === T.cls}"><img src="${aURL("h_" + c)}" alt=""><b>${CLS[c].n}</b><small>${clsLv(c) ? "레벨 " + clsLv(c) : "새로 시작"}</small></button>`).join("")}</div><div class="duo"><button class="mode mst" data-a="story" style="background-image:url(${aURL("bg_v")})"><b>스토리 모드</b><small>${(q => q ? q.t : "2막까지 마쳤습니다")(ST().on ? stNext1() : {t: "마지막 마을에서 눈을 뜹니다"})}</small></button><button class="mode z${k.zone}" data-a="go"><b>시련 모드</b><small>${Zn0().n} ${k.depth}층 · ${canAuto(k.depth) ? "자동 가능" : "직접 싸우는 층"}</small></button></div><button class="btn q flb" data-a="zones"><b>시련 무대 바꾸기</b><small>서리 · 화염 · 폭풍 · 역병</small></button><div class="r2"><button class="btn q" data-a="eq">가방</button><button class="btn q" data-a="mail">우편함 · 선물${(AD.mail.n || []).length ? ` <u>${AD.mail.n.length}</u>` : ""}</button></div><button class="ln" data-a="names">다른 사람으로 하기</button>`;
         if (v.startsWith("mail")) H = mailView(v, x);
         if (v === "zones") H = `<p class="mt"><b>어디로 갈까요?</b> 내 전투력 ${ne.pw.toLocaleString()}</p><div class="zns">${ZK.map(z => { let S = STG[z], ok = canAuto(1, z); return `<button data-z="${z}" class="z${z}${z === k.zone ? " on" : ""}"><b>${S.n}</b><small>${S.d}</small><em>1층 권장 ${reqAt(1, z).toLocaleString()} <i class="${ok ? "up" : "dn"}">${ok ? "해 볼 만함" : "아직 버거움"}</i> · 최고 ${AD.mx[z]}층</em></button>` }).join("")}</div><button class="ln" data-a="home">뒤로</button>`;
         if (v === "zone") { let S = Zn0(), z = k.zone, G = (key, it, at, n) => `<button ${at} class="${AD.got[key] ? "" : "un"}" aria-label="${n}"><span class="cell q${it.q}" style="--q:${rn[it.q].c}">${icItem(it)}</span><small>${n}</small></button>`, eps = Object.entries(EP).filter(([, e]) => e.z === z && (!e.c || e.c === T.cls));
@@ -24107,7 +24109,9 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let P = Dt("pane"), b0 = [];
         if (advTab === "bag") {
             let L = T.bag.filter(x => (!FL.s || x.s === FL.s) && (FL.q < 0 || x.q === FL.q)).sort((a, b) => RANK[b.q] - RANK[a.q] || b.lv - a.lv), nm = [FL.s && zf[FL.s], FL.q >= 0 && rn[FL.q].n].filter(Boolean).join(" · ") || "전체";
-            P.innerHTML = `<div class="r3"><button class="btn q" data-a="flt">거르기: ${nm}</button><button class="btn" data-a="best">좋은 걸로 입기</button><button class="btn q" data-a="junk">매직 이하 분해</button></div><div class="r2 rj"><button class="btn q" data-a="junk2">유니크 이하 분해</button><button class="btn q" data-a="ajunk">줍자마자 분해: ${["안 함", "노멀", "매직 이하", "유니크 이하"][AD.sell]}</button></div>${FL.open ? `<div class="flt"><div class="ft">${["", ...SLOTS].map(s => `<button data-fs="${s}" class="${FL.s === s ? "on" : ""}" style="--q:#f6e7d8">${s ? zf[s] : "모든 부위"}</button>`).join("")}</div><div class="ft">${[-1, 3, 4, 2, 1, 0].map(q => `<button data-f="${q}" class="${FL.q === q ? "on" : ""}" style="--q:${q < 0 ? "#f6e7d8" : rn[q].c}">${q < 0 ? "모든 등급" : rn[q].n}</button>`).join("")}</div></div>` : ""}<div id="inv">${L.map(x => advCell(x, x.s, 1)).join("") || '<p class="none">비어 있습니다. 사냥해서 모아 보세요.</p>'}</div><p class="none">${T.bag.length}/80칸</p>`
+            if (FL.pk) for (let id of FL.pk) L.some(x => x.id === id) || T.bag.some(x => x.id === id && !x.lk) || FL.pk.delete(id);
+            let PK = FL.pk && T.bag.filter(x => FL.pk.has(x.id)); P.classList.toggle("pick", !!FL.pk);
+            P.innerHTML = `${FL.pk ? `<p class="none" style="margin:4px 0 8px">분해할 것을 하나씩 누르거나, 아래에서 한꺼번에 고르세요. 잠근 장비는 골라지지 않습니다.</p><div class="pkq"><button data-pk="all">보이는 것 모두</button><button data-pk="weak">지금 것보다 약한 것</button>${[0, 1, 2].map(q => `<button data-pk="${q}" style="--q:${rn[q].c}">${rn[q].n}</button>`).join("")}<button data-pk="none">모두 풀기</button><button data-a="flt">거르기: ${nm}</button></div>` : `<div class="r3"><button class="btn q" data-a="flt">거르기: ${nm}</button><button class="btn" data-a="best">좋은 걸로 입기</button><button class="btn" data-pk="on">골라서 분해</button></div><div class="r2 rj"><button class="btn q" data-a="junk">매직 이하 분해</button><button class="btn q" data-a="ajunk">줍자마자 분해: ${["안 함", "노멀", "매직 이하", "유니크 이하"][AD.sell]}</button></div>`}${FL.open ? `<div class="flt"><div class="ft">${["", ...SLOTS].map(s => `<button data-fs="${s}" class="${FL.s === s ? "on" : ""}" style="--q:#f6e7d8">${s ? zf[s] : "모든 부위"}</button>`).join("")}</div><div class="ft">${[-1, 3, 4, 2, 1, 0].map(q => `<button data-f="${q}" class="${FL.q === q ? "on" : ""}" style="--q:${q < 0 ? "#f6e7d8" : rn[q].c}">${q < 0 ? "모든 등급" : rn[q].n}</button>`).join("")}</div></div>` : ""}<div id="inv">${L.map(x => advCell(x, x.s, 1)).join("") || '<p class="none">비어 있습니다. 사냥해서 모아 보세요.</p>'}</div><p class="none">${T.bag.length}/80칸</p>${FL.pk ? `<div class="pkb"><span>${PK.length}개 골랐습니다<small>강화석 +${PK.reduce((a, x) => a + advStone(x), 0)} · 금화 +${PK.reduce((a, x) => a + advSell(x), 0).toLocaleString()}</small></span><button class="btn" data-pk="go"${PK.length ? "" : " disabled"}>분해</button><button class="btn q" data-pk="off">취소</button></div>` : ""}`; if (FL.pk) for (let c of P.querySelectorAll("#inv .cell")) { let x = advFind(c.dataset.id); c.classList.toggle("pk", FL.pk.has(c.dataset.id)); c.classList.toggle("lkd", !!(x && x.lk)) }
         } else if (advTab === "stat") {
             let S = ne.set, B = advStat({}); P.innerHTML = `<p class="none">${CLS[T.cls].n} · 레벨 ${T.lv} · 아래로 내리면 전투력 계산법과 능력치 설명이 있습니다.</p>${T.cls === "m" ? '<p class="none">마법사 보호막: 생명력이 40% 아래로 떨어지면 저절로 켜져 최대 생명력의 30%만큼 막습니다. 6초 동안 이어지고 25초마다 한 번입니다.</p>' : ""}<div class="sts">${Object.keys(lm).filter(a => a !== "ra").map(a => { let v = Math.round(ne[a]), b = Math.round(B[a]), g = v - b; return `<p>${lm[a][0]}<b>${v.toLocaleString()}${lm[a][1]}<small>${g ? ` ${b.toLocaleString()} + 장비 ${g.toLocaleString()}` : ""}</small></b></p>` }).join("")}<p>받는 피해<b>${Math.round(ne.dr * Kdef(T.lv) / (Kdef(T.lv) + ne.def) * 100)}%<small> 방어력·효과</small></b></p></div>${SETS.map((s, i) => S[i] ? `<div class="st" style="--q:${s.c}"><b>${s.n} 세트 (${S[i]}/6)</b>${s.b.map(([c, t]) => `<p class="${S[i] >= c ? "on" : ""}">${c}개: ${t}</p>`).join("")}</div>` : "").join("")}<p class="none">쓰러뜨린 적 ${AD.tot.k.toLocaleString()} · 보스 ${AD.tot.b} · 에픽 ${AD.tot.e} · 세트 ${AD.tot.s}</p>${pwHelp()}`
         } else if (advTab === "skill") {
@@ -24119,20 +24123,28 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         else if (advTab === "book") P.innerHTML = codex();
         else {
             let R = (n, l, o, v) => `<div class="cf"><span>${l}</span><div>${o.map((t, i) => `<button data-c="${n}" data-v="${i}" class="${v === i ? "on" : ""}">${t}</button>`).join("")}</div></div>`;
-            P.innerHTML = (advRet === "play" ? '<div class="r2"><button class="btn q" data-a="quit">이 층에서 나가기</button></div><br>' : "") + R("ori", "화면 방향", ["자동 (폰 돌리는 대로)", "가로 고정", "세로 고정"], AD.ori) + R("route", "자동 사냥 길", ["지름길 (3~4분)", "방을 다 돌기 (7~8분)"], AD.route) + R("pick", "주울 장비", ["모두", "매직부터", "유니크부터", "세트·에픽만"], AD.pick) + R("sell", "주우면 바로 분해", ["안 함", "노멀", "매직 이하", "유니크 이하"], AD.sell) + R("equip", "더 좋으면 바로 입기", ["안 함", "입기"], AD.equip) + R("vib", "진동 (보스 처치·에픽)", ["끔", "켬"], AD.vib) + R("fx", "화면 효과", ["적게 (가벼움)", "보통", "가득"], AD.fx) + R("calm", "무서운 장면", ["그대로", "줄이기"], AD.calm) +
+            P.innerHTML = (advRet === "play" ? '<div class="r2"><button class="btn q" data-a="quit">이 층에서 나가기</button></div><br>' : "") + R("ori", "화면 방향", ["자동 (폰 돌리는 대로)", "가로 고정", "세로 고정"], AD.ori) + R("route", "자동 사냥 길", ["지름길 (3~4분)", "방을 다 돌기 (7~8분)"], AD.route) + R("pick", "주울 장비", ["모두", "매직부터", "유니크부터", "세트·에픽만"], AD.pick) + R("sell", "주우면 바로 분해", ["안 함", "노멀", "매직 이하", "유니크 이하"], AD.sell) + R("equip", "더 좋으면 바로 입기", ["안 함", "입기"], AD.equip) + R("vib", "진동 (보스 처치·에픽)", ["끔", "켬"], AD.vib) + R("fs", "전체 화면", ["끔", "자동으로 켬"], AD.fs) + R("fx", "화면 효과", ["적게 (가벼움)", "보통", "가득"], AD.fx) + R("calm", "무서운 장면", ["그대로", "줄이기"], AD.calm) +
                 `<div class="cf"><span>비번 (4자리, 비우면 없음)</span><form id="pinF"><input id="pinI" inputmode="numeric" maxlength="4" autocomplete="off" value="${AD.pin || ""}" aria-label="비번 4자리"><button class="btn q">저장</button></form></div><div class="cf"><span>다른 폰으로 옮기기</span><div><button data-a="exp">저장 코드 복사</button><button data-a="imp">코드 넣기</button></div><textarea id="codeI" hidden aria-label="저장 코드" placeholder="복사한 코드를 붙여 넣고 '코드 넣기'를 한 번 더 누르세요"></textarea></div><p class="none" id="cfm" role="status"></p>`;
             Dt("pinF").onsubmit = e => { e.preventDefault(); let v = Dt("pinI").value; if (v && !/^\d{4}$/.test(v)) return Dt("cfm").textContent = "숫자 4자리로 넣어 주세요"; AD.pin = v; advSave(); Dt("cfm").textContent = v ? "비번을 걸었습니다" : "비번을 없앴습니다" }
         }
     }
-    function advOpen() { es(); Dt("bag").append(Dt("tip")); advRet = k.mode; k.mode = "bag"; ae.x = ae.y = 0; ae.atk = !1; advTip(null); fo("bag"); advDoll(T.cls); advDress(advDK, T.eq); advYaw = .35; advSpin = 0; Ic(); Dt("pane").scrollTop = 0 }
+    // 골라서 분해
+    var pkRe = () => { let P = Dt("pane"), t = P.scrollTop, q = P.querySelector(".pkq"), l = q ? q.scrollLeft : 0; Ic(); P.scrollTop = t; if (q = P.querySelector(".pkq")) q.scrollLeft = l };
+    function pkAct(a, b) {
+        if (a === "on") { FL.pk = new Set; return pkRe() } if (a === "off") { FL.pk = null; return pkRe() } if (a === "none") { FL.pk.clear(); return pkRe() }
+        if (a === "go") { let L = T.bag.filter(x => FL.pk.has(x.id) && !x.lk), hi = L.filter(x => x.q >= 3).length; if (!L.length) return; if (hi && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = `에픽·세트 ${hi}개 포함, 정말?`; return } let [g, s] = salvage(L); FL.pk = null; ee("gold"); pkRe(); uo(); advSave(); return advNote(`${L.length}개 분해, 강화석 +${s}, 금화 +${g.toLocaleString()}`) }
+        let V = T.bag.filter(x => !x.lk && (!FL.s || x.s === FL.s) && (FL.q < 0 || x.q === FL.q)), A = a === "all" ? V : a === "weak" ? V.filter(x => x.q < 3 && !advBest(x)) : V.filter(x => x.q === +a), full = A.length && A.every(x => FL.pk.has(x.id)); for (let x of A) full ? FL.pk.delete(x.id) : FL.pk.add(x.id); A.length || advNote("해당하는 장비가 없습니다"); pkRe()
+    }
+    function advOpen() { FL.pk = null; es(); Dt("bag").append(Dt("tip")); advRet = k.mode; k.mode = "bag"; ae.x = ae.y = 0; ae.atk = !1; advTip(null); fo("bag"); advDoll(T.cls); advDress(advDK, T.eq); advYaw = .35; advSpin = 0; Ic(); Dt("pane").scrollTop = 0 }
     function advClose() { advTip(null); advSave(); if (advRet === "menu") { k.mode = "menu"; fo("menu"); advMenu("home"); stOn && stTown() } else { k.mode = "play"; fo(null) } }
     var eu = () => { k.mode === "play" && T.st !== "dead" ? advOpen() : k.mode === "bag" && advClose() };
     function advRe2() { ne = advStat(T.eq); T.hp = Math.min(T.hp, ne.hp); bagDirty = 1; if (k.mode === "bag") advDress(advDK, T.eq); advDress(Xe.k, T.eq); Ic(); uo(); advSave() }
     Dt("bag").addEventListener("click", e => {
         let t = e.target; if (t.id === "tip") return advTip(null); let b = t.closest("button"); if (!b) return; let d = b.dataset, i = advSel; ee("click");
         if (d.xe || d.xs || d.xb) return codexPick(d);
+        if (d.pk !== void 0) return pkAct(d.pk, b); if (FL.pk && b.classList.contains("cell") && b.closest("#inv")) { let x = advFind(d.id); if (!x) return; if (x.lk) return advNote("잠근 장비입니다"); FL.pk.has(d.id) ? FL.pk.delete(d.id) : FL.pk.add(d.id); return pkRe() }
         if (b.classList.contains("cell")) { let x = d.id && advFind(d.id); return b.closest(".col") ? slotList(d.s) : x && advTip(x) } if (d.id) { let x = advFind(d.id); return x && advTip(x) }
-        if (d.t) { advTab = d.g ? advCh : d.t; Ic(); Dt("pane").scrollTop = 0 } if (d.f !== void 0) { FL.q = +d.f; Ic() } if (d.fs !== void 0) { FL.s = d.fs; Ic() } if (d.cx) { cdx = d.cx; Ic() } if (d.c) { AD[d.c] = +d.v; if (d.c === "vib") buzz(40); if (d.c === "ori") { advLS.set("adv1_ori", AD.ori); Vm(); oriSet() } Ic(); advSave() }
+        if (d.t) { FL.pk = null; advTab = d.g ? advCh : d.t; Ic(); Dt("pane").scrollTop = 0 } if (d.f !== void 0) { FL.q = +d.f; Ic() } if (d.fs !== void 0) { FL.s = d.fs; Ic() } if (d.cx) { cdx = d.cx; Ic() } if (d.c) { AD[d.c] = +d.v; if (d.c === "vib") buzz(40); if (d.c === "fs") fsSet(!!AD.fs); if (d.c === "ori") { advLS.set("adv1_ori", AD.ori); Vm(); oriSet() } Ic(); advSave() }
         if (d.sk) { let L = AD.sl[T.cls], s = +d.sk, at = L.indexOf(s); if (at >= 0) L[at] = -1; else { let f = L.indexOf(-1); if (f >= 0) L[f] = s; else { Dt("tipB").innerHTML = `<b class="tt">${SK[T.cls][s].n}, 어느 버튼에 끼울까요?</b><div class="sl">${L.map((x, j) => `<button data-sp="${j}" data-sv="${s}"><span class="si">${skI(x)}</span><span><b>${j + 1}번 버튼</b><small>지금은 ${SK[T.cls][x].n}</small></span></button>`).join("")}</div>`; Dt("tip").hidden = !1; return } } skBtns(); Ic(); advSave() }
         if (d.sp) { AD.sl[T.cls][+d.sp] = +d.sv; T.cd["s" + d.sp] = 1; skBtns(); advTip(null); Ic(); advSave() }
         if (d.sh) { let s = SHOP[+d.sh], p = Math.round(s.p() * shopM()); if (k.gold < p) return advNote("금화가 모자랍니다"); let m = s.f(); if (m) return advNote(m); k.gold -= p; ee("gold"); +d.sh < 5 && advNote(s.n + " 샀습니다"); Ic(); uo(); advSave() }
@@ -24363,7 +24375,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 시련 잠금: 21층부터는 같은 무대 이야기 2막을 끝내야 열린다. 이미 21층을 넘은 기록과 이야기가 아직 없는 무대는 잠그지 않는다
     var stLock = (d, z = k.zone) => d >= 21 && !!STA[z] && (AD.mx[z] || 1) < 22 && stBest(z) < 2;
 
-    var aURL = n => `a/${n}.webp?v=3fd89cd8`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
+    var aURL = n => `a/${n}.webp?v=8c208f2b`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
     document.body.insertAdjacentHTML("beforeend", `<div id="stn" hidden></div><div id="sty" hidden role="dialog" aria-label="이야기"><div id="syB"></div><div id="syL" hidden></div><canvas id="syC"></canvas><img id="syP" alt="" hidden><div id="syV"></div><div id="syF"></div><div id="syR"></div><div id="syX"><b id="syN"></b><p id="syT" aria-live="polite"></p><div id="syA"></div><i id="syM">▼</i></div><button id="syS" class="btn q" hidden>건너뛰기</button></div><div id="stT" role="status"></div>`);
     Dt("goal").insertAdjacentHTML("afterend", '<div id="stq"></div>');
 
@@ -24542,7 +24554,15 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (d.qc) { if (d.qc === T.cls) return; goHome(1); swapCls(d.qc); return }
         if (q === "trial") { if (!k.story) return; goHome(1); return goFloor(k.depth) } if (q === "story") { goHome(1); return stOpen() } goHome(1); if (q === "mail") advMenu("mail")
     });
-    Dt("qmB").onclick = qmOpen; { let f = () => Dt("fsB").hidden = !_c || !!Qg(); for (let t of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(t, f); f() }
+    Dt("qmB").onclick = qmOpen;
+    /* ----- 전체 화면: 끄라고 한 적이 없으면 어디를 누르든 다시 켠다 ----- */
+    var fsApp = () => matchMedia("(display-mode: fullscreen)").matches && !Qg() || navigator.standalone === !0, fsOff = () => advLS.get("adv1_fs") === "0", fsBad = 0, fsT = -1e3,
+        fsUI = () => { let h = !_c || !!Qg() || fsApp(); Dt("fsB").hidden = h; Dt("fsM").hidden = h },
+        fsGo = () => { if (!_c || Qg() || fsApp() || performance.now() - fsT < 700) return; fsT = performance.now(); try { let t = _c.call(Tc, {navigationUI: "hide"}); t && t.catch && t.catch(() => { if (++fsBad === 2) { let kt = /KAKAOTALK/i.test(navigator.userAgent); stToast(kt ? "카톡 안에서는 전체 화면이 안 됩니다. 크롬으로 엽니다" : "이 브라우저는 전체 화면을 막습니다. 크롬으로 열어 주세요"); if (kt) setTimeout(() => location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href), 1200) } }) } catch { } },
+        fsSet = v => { advLS.set("adv1_fs", v ? "1" : "0"); if (v) fsGo(); else if (Qg()) Vm(!0) };
+    AD.fs = fsOff() ? 0 : 1; Dt("fsM").onclick = () => fsSet(!0);
+    document.addEventListener("click", e => { if (fsOff() || Qg() || e.target.closest("input,textarea,select,#fsB,#fsM") || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return; fsGo() }, !0);
+    for (let t of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(t, () => { fsUI(); setTimeout(fsUI, 400) }); fsUI();
     /* ===== 화면 효과 더하기 =====
        AD.fx: 0 적게, 1 보통, 2 가득. 느린 폰에서는 fxLow 가 저절로 한 단계 낮춘다 */
     var fxLow = 0, FXQ = () => Math.max(0, (AD.fx ?? 2) - fxLow), FX = {st: 0, w: 0, g: 0, n: 0, t: 0, h: 0, lx: 0, lz: 0, side: 1, k: 0};
