@@ -21785,7 +21785,7 @@ varying vec3 vRP;uniform sampler2D tN;uniform float uT,uH;`).replace("#include <
     var RIGS = {mixamo: {hips: "Hips", spine: "Spine", chest: "Spine2", head: "Head", ...Object.fromEntries([["l", "Left"], ["r", "Right"]].flatMap(([a, b]) => [["upperarm", "Arm"], ["lowerarm", "ForeArm"], ["hand", "Hand"], ["handslot", "Hand"], ["upperleg", "UpLeg"], ["lowerleg", "Leg"], ["foot", "Foot"]].map(([x, y]) => [x + a, b + y])))}};
 
     var Zo = (i, t) => { let e; return i.traverse(n => { !e && (n.name === t || n.userData.bn === t) && (e = n) }), e || (/^handslot/.test(t) ? Zo(i, "hand" + t.slice(-1)) : e) };
-    var glbGet = n => fetch("m/" + n + ".glb?v=209403e4").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
+    var glbGet = n => fetch("m/" + n + ".glb?v=62b44e62").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
 
     /* 뼈대가 다른 모델에 우리 동작을 옮겨 입힌다. 기본 자세가 달라도(A자세, T자세) 팔다리 방향을 먼저 맞춘 뒤 돌린다 */
     function retarget(dst, map, src, clips) {
@@ -21850,10 +21850,14 @@ varying vec3 vRP;uniform sampler2D tN;uniform float uT,uH;`).replace("#include <
                 golem: {m: "p_brute", n: "혹투성이 거한", s: 1.75, v: [.85, 1.4]}, guard: {m: "p_spider", s: 1.7, n2: "어미 거미"}, boss: {m: "p_boss", s: 3.5}, goblin: {m: "x_gob", n: "보물 도둑", s: .86}},
             mus: {S: .235, B: .122, oct: 0, cut: [200, 430], drip: 1, cha: [[25, 49, 52, 55], [26, 50, 53, 57], [25, 49, 52, 58], [31, 49, 55, 58], [25, 49, 52, 55], [24, 48, 54, 57], [26, 50, 56, 59], [31, 50, 55, 58]], mel: [[0, 73, 14], [16, 74, 10], [28, 70, 4], [32, 67, 15], [48, 70, 6], [56, 69, 8], [64, 76, 14], [80, 74, 8], [88, 73, 8], [96, 67, 12], [112, 66, 15]], rif: [0, 0, 1, 0, 6, 0, 1, 0, 0, 3, 1, 0, 6, 5, 3, 1], bch: [37, 37, 38, 37, 43, 43, 36, 38], bup: -1}}
     };
-    var Zn0 = () => STG[k.zone] || STG.c, off = z => STG[z || k.zone].off, DD = () => k.depth + off(), reqAt = (d, z) => k.sr && z === void 0 ? k.sr : REQ[Math.min(REQ.length - 1, d + off(z))];
+    var Zn0 = () => STG[k.zone] || STG.c, off = z => STG[z || k.zone].off, DD = () => k.story ? k.sdd || 1 : k.depth + off(), reqAt = (d, z) => k.sr && z === void 0 ? k.sr : REQ[Math.min(REQ.length - 1, d + off(z))];
     // 층마다 괴물 체력 배율: ht 는 1, 5, 10, 15, 20, 25층 값이고 사이는 이어서 계산한다 (한 층 걸리는 시간을 여기서 맞춘다)
-    var htAt = (d, z) => { if (k.sr) return 1; let H = STG[z || k.zone].ht, X = [1, 5, 10, 15, 20, 25]; if (H.length < 2) return H[0]; for (let i = 1; i < 6; i++) if (d <= X[i]) return H[i - 1] + (H[i] - H[i - 1]) * (d - X[i - 1]) / (X[i] - X[i - 1]); return H[5] };
-    var bossN = d => { let S = Zn0(); return d >= LASTF ? S.last : S.boss[Math.min(4, (d - 1) / 5 | 0)] };
+    var htAt = (d, z) => { if (k.sr) return 1; let H = STG[z || k.zone].ht, X = [1, 5, 10, 15, 20, 25]; if (H.length < 2) return H[0] * (d > 25 ? .6 : 1); for (let i = 1; i < 6; i++) if (d <= X[i]) return H[i - 1] + (H[i] - H[i - 1]) * (d - X[i - 1]) / (X[i] - X[i - 1]); return H[5] * (d > 25 ? .6 : 1) };      // 26층부터는 규칙이 붙는 대신 체력을 덜어 한 판이 늘어지지 않게
+    var bossN = d => { let S = Zn0(); if (k.story) return STB[k.zone]; return d >= LASTF ? DEEPN[k.zone][1] : d > 25 ? DEEPN[k.zone][0] : d === 25 ? S.last : S.boss[Math.min(4, (d - 1) / 5 | 0)] };
+    // 26층부터: 층마다 규칙이 하나씩 붙는다. 30층은 전부 한꺼번에
+    var DEEPN = {c: ["얼음에 비친 그림자", "그림자 왕"], f: ["꺼진 태양의 그림자", "재로 돌아온 왕"], l: ["소리 없는 벼락", "하늘을 삼킨 자"], p: ["뿌리 아래의 그림자", "굶주린 늪의 어머니"]},
+        DRULE = {26: ["겹친 그림자", "방마다 정예가 하나 더 나옵니다"], 27: ["빨라진 발소리", "괴물이 더 빨리 움직입니다"], 28: ["두 번째 파수꾼", "길목에도 파수꾼이 섭니다"], 29: ["꺼지지 않는 분노", "보스가 처음부터 분노합니다"], 30: ["그림자의 끝", "네 가지 규칙이 한꺼번에 옵니다"]},
+        drule = n => !k.story && (k.depth === n || k.depth === 30);
     /* ===== 오르막 내리막 =====
        싸움 계산은 납작한 2D 그대로 두고, 그릴 때만 모든 꼭짓점을 그 자리의 땅 높이만큼 들어 올린다.
        높이지도는 (r,u) 1칸 간격. 그래픽카드와 hgt(x,z)가 같은 값을 읽는다.
@@ -21979,6 +21983,7 @@ vec4 hUp(vec4 p){p.y+=hAt(p.xz);return p;}
             if (m.kind === "boss") m.waves = [["boss"]]
         }
         let f = main.filter(m => m.kind === "fight"); um(f).waves[1].push(el()); if (d > 6) um(f).waves[0].push(el()); if (f.length > 2) f[f.length - 1].waves[0].push("golem");
+        if (drule(26)) for (let m of rooms) if (m.kind === "fight" || m.kind === "side") m.waves[0].push(el()); if (drule(28)) f[f.length - 1].waves.push(["guard", ...pack(2)]);
         let M = {rooms, edges, main, boss, start: main[0], last, d}, F = Zn0().fl; return hgtPlan(F ? dressMap(M, F) : M)
     }
 
@@ -22126,7 +22131,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT,sP;uniform vec3 sA,sB,sH;`
        fl.k     바닥마다 {s 그림 한 장 크기(칸), b 밝기, r 거칠기, ice 비치는 얼음, wild 자연 방(벽 없음), sn 눈 덮임}
        fl.path  길 바닥 그림, fl.cover 덮이는 눈 그림
        fl.deep  깊이 네 구간(1~6, 7~12, 13~19, 20~25층)마다 나오는 바닥 번호. fl.g 빛나는 색 고르기, fl.rk 옆면 바위 색 */
-    var dBand = d => d < 7 ? 0 : d < 13 ? 1 : d < 20 ? 2 : 3;
+    var dBand = d => k.story ? [0, 1, 1, 2, 3][k.act] : d < 7 ? 0 : d < 13 ? 1 : d < 20 ? 2 : 3;
     var TEXC = {}, FLM = {};
     // 방 안쪽이 +, 방 끝이 0
     function rmD(m, r, u) {
@@ -22158,7 +22163,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT,sP;uniform vec3 sA,sB,sH;`
     }
     function texGet(n) {
         if (TEXC[n]) return TEXC[n]; let t = TEXC[n] = new He; t.wrapS = t.wrapT = Jn; t.colorSpace = Ue; t.anisotropy = 4;
-        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=209403e4" }); return t
+        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=62b44e62" }); return t
     }
     var floorPrep = (z, d) => { let F = STG[z].fl; return F ? Promise.all([...F.deep[dBand(d || k.depth || 1)].map(i => F.t[i]), F.t[F.t.length - 1], F.path, F.cover].map(n => texGet(n).ok)) : null };
     var floorOk = (z, d) => { let F = STG[z].fl; return !F || F.deep[dBand(d)].every(i => TEXC[F.t[i]] && TEXC[F.t[i]].fin) };
@@ -22379,7 +22384,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var HTINT = {m: {hair: [5.6, 11.8, 4.4], base: [.6, 3.2, 1.6], base3: [.5, 3.4, 1.6], cape: [.9, 4, 2]}, r: {hair: [.08, .08, .16]}, k: {cape: [.45, .7, .7], base3: [.6, 1, 1]}};
     var FACEY = {k: 1.93436, m: 1.79674, r: 1.86809}, faceT = {};
     function faceMat(m, c) {
-        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=209403e4`; tx.ok = {value: 0} }
+        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=62b44e62`; tx.ok = {value: 0} }
         let b = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (n, r) => { b.call(m, n, r); n.uniforms.tFc = {value: tx}; n.uniforms.uFy = {value: FACEY[c]}; n.uniforms.uFo = tx.ok; n.vertexShader = n.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFc=position;vFz=normal.z;");
             n.fragmentShader = n.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;uniform sampler2D tFc;uniform float uFy,uFo;").replace("#include <color_fragment>", `#include <color_fragment>
 	  {vec2 u=vec2(vFc.x/.34+.5,.42-(vFc.y-uFy)/.34);if(uFo>.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 q=texture2D(tFc,u);diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb*.86,q.a*smoothstep(.02,.4,vFz));}}`) }; m.customProgramCacheKey = () => key + "face"; m.roughness = Math.max(m.roughness, .62)
@@ -23104,7 +23109,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "209403e4", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "62b44e62", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     // 무대마다 그림 빛깔을 달리한다
     var ZHUE = {c: 170, l: 235, p: 70}, icItem = it => { let h = it.q === 4 ? (SETS[it.set] || {}).hr : it.q === 3 ? ZHUE[(EP[it.ep] || {}).z] : 0, s = icAt(it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]); return h ? s.replace('style="', `style="filter:hue-rotate(${h}deg);`) : s };
@@ -23180,7 +23185,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
 
     /* ===== 상태 ===== */
-    var Nt, Xe, Yo, wm, $f = new D, LASTF = 25,
+    var Nt, Xe, Yo, wm, $f = new D, LASTF = 30,
         BUF = {atk: 0, luck: 0, gold: 0},
         AD = {got: {}, mx: {c: 1, f: 1, l: 1, p: 1}, dp: {}, pity: 0, name: "", auto: !1, hold: 0, sell: 0, pick: 0, equip: 1, route: 0, vib: 1, died: 0, block: null, bolts: [], fire: [], stk: 0, dir: 0, sx: 0, sz: 0, sT: 0, tot: {k: 0, e: 0, s: 0, b: 0}, stone: 0, gem: {}, pets: [], pet: -1, eggs: [], sl: {k: [0, 1, -1], m: [0, 1, -1], r: [0, 1, -1]}, mail: {r: [], s: []}, alt: {}, sw: null},
         k = {mode: "load", zone: "c", depth: 1, room: 0, gold: 0, kills: 0, play: 0, slow: 1, stop: 0, shake: 0, queue: [], boss: null, won: 0},
@@ -23224,16 +23229,16 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let o = Xo[i].find(p => !p.on); if (!o) { if (i === "boss" || i === "guard" || i === "goblin") return null; o = Xo.miner.find(p => !p.on) || Xo.husk.find(p => !p.on) || Xo.shaman.find(p => !p.on); if (!o) return null; i = o.a0 }
         let r = Tg[i], S = Zn0().mob[i], V = S.v ? Ot(...S.v) : 1, dd = DD(), R = reqAt(k.depth) / 100, hp = r.hp * (S.hp || 1) * V * R ** 1.08 * (dd === 1 ? .8 : dd === 2 ? 1.3 : 1 + .035 * Math.min(6, dd - 1)) * (el ? 4.2 : 1) * htAt(k.depth), a = o.a.obj, E = pickE();
         if (o.mark) o.mark = null;
-        Object.assign(o, {on: !0, kind: i, k: r, x: t, z: e, hp, max: hp, dmg: r.dmg * V ** .5 * R ** .92 * (el ? 1.3 : 1), sp: r.sp * (S.sp || 1) / V ** .4, r: r.r * V ** .7 * (el ? 1.2 : 1), vr: V, hy: (MODELS[S.m] || {}).rig === "beast" ? 1.55 : /^old_/.test(S.m) ? 2.2 : 2.65, sc: S.s * V * (el ? 1.25 : 1), dot: 0, dd: 0, el, af: el ? um(Object.keys(AFX)) : null, E, st: "spawn", t: 0, face: Math.atan2(T.x - t, T.z - e), kx: 0, kz: 0, stun: 0, slow: 0, cool: Ot(.2, 1), fireT: 0, hitT: 0, side: Math.random() < .5 ? 1 : -1, n: 0, rage: !1, sh: 0, aT: 2, life: 0, fired: !1});
+        Object.assign(o, {on: !0, kind: i, k: r, x: t, z: e, hp, max: hp, dmg: r.dmg * V ** .5 * R ** .92 * (el ? 1.3 : 1), sp: r.sp * (S.sp || 1) / V ** .4 * (drule(27) ? 1.2 : 1), r: r.r * V ** .7 * (el ? 1.2 : 1), vr: V, hy: (MODELS[S.m] || {}).rig === "beast" ? 1.55 : /^old_/.test(S.m) ? 2.2 : 2.65, sc: S.s * V * (el ? 1.25 : 1), dot: 0, dd: 0, el, af: el ? um(Object.keys(AFX)) : null, E, st: "spawn", t: 0, face: Math.atan2(T.x - t, T.z - e), kx: 0, kz: 0, stun: 0, slow: 0, cool: Ot(.2, 1), fireT: 0, hitT: 0, side: Math.random() < .5 ? 1 : -1, n: 0, rage: !1, sh: 0, aT: 2, life: 0, fired: !1});
         if (o.af === "fast") o.sp *= 1.5; if (o.af === "shield") o.sh = hp * .35;
-        o.nm = i === "boss" ? BOSSN(k.depth) : i === "guard" ? S.n2 || BOSSN(k.depth).split("의 ")[0] + "의 파수꾼" : (o.af ? AFX[o.af][0] + " " : "") + S.n;
+        o.lee = 0; o.nm = i === "boss" ? BOSSN(k.depth) : i === "guard" ? S.n2 || BOSSN(k.depth).split("의 ")[0] + "의 파수꾼" : (o.af ? AFX[o.af][0] + " " : "") + S.n;
         let tn0 = i === "boss" ? MTN[0] : um(MTN); for (let m of o.a.mats) { m.color.copy(m.userData.c0); m.color.r *= tn0[0]; m.color.g *= tn0[1]; m.color.b *= tn0[2]; m.userData.e1 = m.userData.e1 || m.userData.e0.clone(); m.userData.e0.copy(m.userData.e1); if (o.af) m.userData.e0.set(AFX[o.af][2]).multiplyScalar(.32); m.emissive.copy(m.userData.e0) }
         Qr(o, o.r + .2); a.visible = !0, a.scale.setScalar(o.sc), a.position.set(o.x, 0, o.z), a.rotation.y = o.face, o.a.flash = 0;
         o.spawnD = i === "boss" ? 2.6 : r.big ? 1.5 : 1.1, o.a.play(r.big ? "Skeletons_Awaken_Floor" : "Spawn_Ground_Skeletons", {dur: o.spawnD, loop: !1, fade: 0, restart: !0}), Me.push(o);
-        Nt.burst(t, .2, e, 18, {sp: 3, up: 1.6, l: .7, s: .22}), Nt.chips(t, .2, e, 5, 4864565, 3), Nt.blast(t, e, r.r * 3, o.af ? AFX[o.af][1] : EL[E].c), r.big && ee("stone"); return o
+        Nt.burst(t, .2, e, 18, {sp: 3, up: 1.6, l: .7, s: .22}), Nt.chips(t, .2, e, 5, 4864565, 3), Nt.blast(t, e, r.r * 3, o.af ? AFX[o.af][1] : EL[E].c), r.big && ee("stone"); k.story && stMob(o); return o
     }
     function spot(m) { if (m.parts) { for (let e = 0; e < 60; e++) { let x = m.r + Ot(-13, 13), y = m.u + Ot(-13, 13); if (rmD(m, x, y) < 2.6) continue; let r = tn(x, y); if (qn(r, T) > 4.5 && $o.every(b => b.off || Math.hypot(b.x - r.x, b.z - r.z) > b.r + 1)) return r } return tn(m.r, m.u) } for (let e = 0; e < 30; e++) { let n = Math.random() * 6.28, o = m.R * Ot(.2, .72), r = tn(m.r + Math.cos(n) * o, m.u + Math.sin(n) * o); if (qn(r, T) > 4.5 && $o.every(b => b.off || Math.hypot(b.x - r.x, b.z - r.z) > b.r + 1)) return r } return tn(m.r, m.u) }
-    function wave(m) { m.waves[m.wave++].forEach((x, i) => k.queue.push({t: i * .22, k: x, R: m})) }
+    function wave(m) { k.story && stWave(m); m.waves[m.wave++].forEach((x, i) => k.queue.push({t: i * .22, k: x, R: m})) }
 
     /* ===== 피해 ===== */
     var advMul = (i, e) => (1 + ne.all / 100) * (i.el || i.k.big ? 1 + ne.bd / 100 : 1) * (e.sk ? 1 + ne.sk / 100 : 1) * (e.ba && ne.fl.ba3 ? 5 : 1) * hitMul(i) * (1 + .05 * AD.stk) * (T.cry > 0 ? 1.35 : 1) * (BUF.atk > 0 ? 1.2 : 1) * (ne.fx.exec && i.hp < i.max * .3 ? 1.6 : 1);
@@ -23339,7 +23344,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     // 다음에 갈 방까지의 길
     function nextRoom() {
-        if (LOCK || !MAP.boss || MAP.boss.clear) return null; let me = MAP.rooms[k.room]; if (!me.clear && (me.main || AD.route)) return me; let left = MAP.rooms.some(m => !m.clear && m.kind !== "boss"), p = mapPath(k.room, m => !m.clear && (AD.route ? left ? m.kind !== "boss" : !0 : m.main)); return p ? MAP.rooms[p[0]] : null
+        if (LOCK || !MAP.boss || MAP.boss.clear) return null; let me = MAP.rooms[k.room]; if (!me.clear && (me.main || AD.route)) return me; let left = MAP.rooms.some(m => !m.clear && m.kind !== "boss"), p = mapPath(k.room, m => !m.clear && (AD.route ? left ? m.kind !== "boss" : !0 : m.main) && (m.kind !== "boss" || stReady())); return p ? MAP.rooms[p[0]] : null
     }
     function wayTo(b) { if (b.id === k.room) return tn(b.r, b.u); let a = MAP.rooms[k.room], [r, u] = pa(T.x, T.z), p = b.r - a.r, f = b.u - a.u, w = po(((r - a.r) * p + (u - a.u) * f) / (p * p + f * f), 0, 1), off = Math.hypot(r - a.r - p * w, u - a.u - f * w); if (off > 1.5) { w = Math.min(1, w + .05); return tn(a.r + p * w, a.u + f * w) } return tn(b.r, b.u) }
     var kgB = null, kgT = 0;
@@ -23358,7 +23363,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             if (m.kind !== "start" && jf[bi] && Math.random() < .8) { let a = Ot(0, 6.28), p = tn(m.r + Math.cos(a) * m.R * .55, m.u + Math.sin(a) * m.R * .55), b = jf[bi++]; Object.assign(b, p, {on: !0, fuse: 0, c: {...p, r: .5}}); b.m.visible = !0; b.m.position.set(p.x, 0, p.z); $o.push(b.c) }
         }
         let s = tn(MAP.start.r, MAP.start.u - 3); Object.assign(T, {x: s.x, z: s.z, face: -2.35, st: "idle", y: 0, pot: Math.max(T.pot, 3), cry: 0, rapid: 0, inv: 1}); T.hp = ne.hp; for (let n in T.cd) T.cd[n] = 0;
-        qe.set(T.x, 0, T.z); kgT = 0; kgB = null; Cn.mood(0); io("길을 따라가세요"); oo(Zn0().n + " " + k.depth + "층", `권장 전투력 ${reqAt(k.depth).toLocaleString()}`, 2400);
+        qe.set(T.x, 0, T.z); kgT = 0; kgB = null; Cn.mood(0); io("길을 따라가세요"); oo(Zn0().n + " " + k.depth + "층", DRULE[k.depth] ? DRULE[k.depth].join(". ") : `권장 전투력 ${reqAt(k.depth).toLocaleString()}`, DRULE[k.depth] ? 4200 : 2400);
         if (AD.auto && !canAuto(k.depth)) advSetAuto(!1); hudFloor(); uo(); fxFloor(); stFloor()
     }
     function Hg() {         // 부활: 싸우던 방 앞에서
@@ -23402,7 +23407,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (bagDirty) { bagDirty = 0; bagUp = T.bag.some(advBest); Dt("bagB").classList.toggle("new", bagUp); hudFloor() }
     }
     var gemCount = () => Object.values(AD.gem).reduce((a, x) => a + x, 0);
-    function hudFloor() { let ok = canAuto(k.depth); Dt("flr").innerHTML = `${Zn0().s} ${k.depth}층 · 권장 ${reqAt(k.depth).toLocaleString()} <b class="${ok ? "up" : "dn"}">내 전투력 ${ne.pw.toLocaleString()}</b>`; Dt("autoB").classList.toggle("no", !ok) }
+    function hudFloor() { let ok = canAuto(k.depth); Dt("flr").innerHTML = k.story ? `${Zn0().s} · ${STA[k.zone][k.act].n}` : `${Zn0().s} ${k.depth}층 · 권장 ${reqAt(k.depth).toLocaleString()} <b class="${ok ? "up" : "dn"}">내 전투력 ${ne.pw.toLocaleString()}</b>`; Dt("autoB").classList.toggle("no", !ok) }
     function zg() {
         for (let i of ["s0", "s1", "s2", "roll", "pot"]) { let t = Dt("b_" + i), e = T.cd[i] / (T.cm[i] || 1); t.style.setProperty("--c", (e * 360).toFixed(0) + "deg"); let n = T.cd[i] > 1 ? Math.ceil(T.cd[i]) : ""; t._t !== n && (t._t = n, t.lastElementChild.textContent = n) }
         k.boss && k.boss.on && (Dt("bf").style.transform = `scaleX(${po(k.boss.hp / k.boss.max, 0, 1)})`)
@@ -23464,7 +23469,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     Dt("offN").onclick = es; Dt("fsB").onclick = () => fsSet(!Qg()); _c || (Dt("fsB").hidden = !0, navigator.standalone || (Dt("ios").hidden = !1));
     Dt("sndB").onclick = () => { Dt("sndB").classList.toggle("off", !Cn.toggle()) };
     Dt("rev").onclick = () => { fo(null), Hg() };
-    var goFloor = d => { if (ZL.cur !== k.zone) { Dt("ldw").hidden = !1; Dt("ld").textContent = Zn0().n + " 여는 중"; return zoneSet(k.zone).then(() => { Dt("ldw").hidden = !0; ZL.cur === k.zone && goFloor(d) }).catch(e => { console.error(e); Dt("ld").textContent = "무대를 불러오지 못했습니다. 인터넷을 확인해 주세요." }) } d = po(d, 1, LASTF); if (!k.story && stLock(d)) { stToast("\"네가 누군지 알고 오너라.\" 스토리 서리 2막을 끝내면 21층이 열립니다"); d = 20 } if (!floorOk(k.zone, d)) { Dt("ldw").hidden = !1; return floorPrep(k.zone, d).then(() => { Dt("ldw").hidden = !0; goFloor(d) }) } k.depth = d; k.story || (AD.max = Math.max(AD.max, k.depth)); fo(null); k.mode = "play"; Mm(); advSave() };
+    var goFloor = d => { if (ZL.cur !== k.zone) { Dt("ldw").hidden = !1; Dt("ld").textContent = Zn0().n + " 여는 중"; return zoneSet(k.zone).then(() => { Dt("ldw").hidden = !0; ZL.cur === k.zone && goFloor(d) }).catch(e => { console.error(e); Dt("ld").textContent = "무대를 불러오지 못했습니다. 인터넷을 확인해 주세요." }) } d = po(d, 1, LASTF); if (!k.story && stLock(d)) { let a = stLock(d); d = a > 2 ? 25 : 20; stToast(`"네가 누군지 알고 오너라." 스토리 서리 ${a}막을 끝내면 ${d + 1}층이 열립니다`) } if (!floorOk(k.zone, d)) { Dt("ldw").hidden = !1; return floorPrep(k.zone, d).then(() => { Dt("ldw").hidden = !0; goFloor(d) }) } k.depth = d; k.story || (AD.max = Math.max(AD.max, k.depth)); fo(null); k.mode = "play"; Mm(); advSave() };
     Dt("deep").onclick = () => goFloor(k.depth + 1); Dt("again").onclick = () => goFloor(k.depth);
     var goHome = skip => { skip = skip === 1; advSetAuto(!1); advSave(); wipe(); for (let n of Zn) n.g.visible = !1; Zn.length = 0; let s0 = tn(MAP.start.r, MAP.start.u - 1); T.x = s0.x; T.z = s0.z; T.face = .78; dm = 0; T.st = "idle"; T.y = 0; T.hp = ne.hp; Xe.k.play(idleA()); Xe.k.obj.position.set(T.x, 0, T.z); Xe.k.obj.rotation.set(0, T.face, 0); qe.set(T.x, 0, T.z); Cn.mood(0); k.mode = "menu"; fo("menu"); stLeave(); advMenu("home"); stOn && (skip ? stOn = 0 : stTown()) };
     Dt("home").onclick = Dt("home2").onclick = () => goHome();
@@ -23673,13 +23678,13 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
                 else if (o - n.r * .5 > c && !(n.kind === "guard" && n.cool < 0 && n.n % 3 === 2 && o < 12)) Zf(n, r + (o > 4 ? n.side * .25 : 0), sp, i), n.a.play(s || n.kind === "shaman" ? "Walking_A" : "Running_C", {ts: s ? .75 : .85 * Math.min(1.5, sp / 3.1)});
                 else if (n.cool < 0 && t < 4) {
                     t++, n.st = "wind", n.t = 0, n.fired = !1, n.aim = r, n.w = n.k.wind, mv(n, 1); if (n.af === "fast") n.w *= .8;
-                    if (n.kind === "guard" && n.n++ % 3 === 2) n.ln = 1, n.w = 1, Nt.warnLine(n.x, n.z, r, 13, 1.5, n.w), n.a.play("1H_Melee_Attack_Chop", {dur: n.w / .48, loop: !1, restart: !0});
+                    if (n.kind === "guard" && n.n++ % 3 === 2) n.ln = 1, n.w = 1, n.Ls = (n.fan || [0]).map(q => r + q), n.Ls.forEach(q => Nt.warnLine(n.x, n.z, q, 13, 1.5, n.w)), n.a.play("1H_Melee_Attack_Chop", {dur: n.w / .48, loop: !1, restart: !0});
                     else if (s) n.ln = 0, n.R = n.kind === "guard" ? 3.4 : 2.7, n.tx = n.x + Math.sin(r) * 2, n.tz = n.z + Math.cos(r) * 2, n.mark = Nt.warn(n.tx, n.tz, n.R, n.w), n.a.play("2H_Melee_Attack_Chop", {dur: n.w / .5, loop: !1, restart: !0});
                     else n.a.play(n.kind === "shaman" ? "Spellcast_Shoot" : um(mAtk[n.kind]), {dur: n.w / .5, loop: !1, restart: !0})
                 } else n.kind === "shaman" || s ? n.a.play("Idle_Combat") : (Zf(n, r + n.side * 1.57, .8, i), n.a.play("Walking_D_Skeletons"))
             } else if (n.st === "wind") {
                 !n.fired && n.t < n.w * .6 && !s && (n.face += jo(n.face, r) * Math.min(1, i * 6));
-                if (!n.fired && n.t >= n.w) { n.fired = !0; if (n.kind === "guard" && n.ln) lineHit(n.x, n.z, [n.aim], 13, 1.5, n.dmg, n.E); else if (s) n.mark = null, Dc(n.tx, n.tz, n.R, n.dmg, n.E); else if (n.kind === "shaman") for (let q of n.el ? [-.3, 0, .3] : [0]) Ug(n.x + Math.sin(r) * .6, n.z + Math.cos(r) * .6, r + q, 8.5, n.dmg, n.E); else ee("swing"), o < n.k.range + .35 + n.r * .5 && Math.abs(jo(n.face, r)) < 1 && ts(n.dmg, n.E) && n.af === "leech" && (n.hp = Math.min(n.max, n.hp + n.max * .12), ro(n.x, 2.4, n.z, "흡혈", "#ff4a6a", 1)) }
+                if (!n.fired && n.t >= n.w) { n.fired = !0; if (n.kind === "guard" && n.ln) lineHit(n.x, n.z, n.Ls, 13, 1.5, n.dmg, n.E); else if (s) n.mark = null, Dc(n.tx, n.tz, n.R, n.dmg, n.E); else if (n.kind === "shaman") for (let q of n.el ? [-.3, 0, .3] : [0]) Ug(n.x + Math.sin(r) * .6, n.z + Math.cos(r) * .6, r + q, 8.5, n.dmg, n.E); else ee("swing"), o < n.k.range + .35 + n.r * .5 && Math.abs(jo(n.face, r)) < 1 && ts(n.dmg, n.E) && n.af === "leech" && (n.lee = (n.lee || 0) + 1) <= 8 && (n.hp = Math.min(n.max, n.hp + n.max * .12), ro(n.x, 2.4, n.z, "흡혈", "#ff4a6a", 1)) }
                 n.t > n.w * 1.75 && (n.st = "chase", n.cool = Ot(.5, 1.4) * (s ? 1.2 / (n.rage ? 1.4 : 1) : 1))
             }
             for (let c of Me) if (c !== n && c.st !== "dead") { let h = qn(n, c), y = n.r + c.r + .12; if (h < y && h > .01) { let g = (y - h) * .5 * (c.r / (n.r + c.r)) * 1.5; n.x += (n.x - c.x) / h * g, n.z += (n.z - c.z) / h * g } }
@@ -23697,7 +23702,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (st === "venom") T.poi = Math.max(T.poi || 0, 4 * r);
         if (st === "burn") T.brn = Math.max(T.brn || 0, 3 * r)
     }
-    var walkMul = () => (T.chl > 0 ? .62 : 1) * (T.jolt > 0 ? .08 : 1);
+    var walkMul = () => (T.chl > 0 ? .62 : 1) * (T.jolt > 0 ? .08 : 1) * (k.story && k.car ? .7 : 1);
     var zoneTxt = () => [T.chl > 0 && "느려짐", T.poi > 0 && "중독", T.brn > 0 && "화상"].filter(Boolean).join(" · ");
     function hzAdd(x, z, r, E, l = 4.5, w = 1.1, d = 0, boss = 0) { if (fi(x, z) < 0) return; if (HZ.length > 14) { if (!boss) return; HZ.shift() } HZ.push({x, z, r, E, t: 0, w, l, d, tk: 0}); Nt.warn(x, z, r, w) }
     function zoneTick(i) {
@@ -23790,10 +23795,10 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     /* ===== 보스: 신호를 외우면 피할 수 있다 =====
        내려치기(원) · 직선 · 낙하 · 고리(가까이 붙으면 안전) · 십자(두 번) · 심연(초록 원 안만 안전) */
-    function bossIn(o) { k.boss = o; fxBoss(o); o.a.mats[0].userData.heat && (o.a.mats[0].userData.heat.value = 1.9); Dt("bnm").textContent = o.nm + "  Lv." + DD() * 2; FXQ() || oo(o.nm, "이 층의 주인", 3e3), ee("roar"), mv(o, 0), Rn(1.1), Cn.mood(2), Nt.burst(o.x, .5, o.z, 120, {sp: 9, up: 1.8, l: 1.3, s: .5}), da(2.6, () => { if (k.boss && k.boss.on) Dt("boss").hidden = !1 }) }
+    function bossIn(o) { k.boss = o; fxBoss(o); o.a.mats[0].userData.heat && (o.a.mats[0].userData.heat.value = 1.9); Dt("bnm").textContent = o.nm + "  Lv." + DD() * 2; FXQ() || oo(o.nm, k.story ? "성채의 주인" : "이 층의 주인", 3e3), ee("roar"), mv(o, 0), Rn(1.1), Cn.mood(2), Nt.burst(o.x, .5, o.z, 120, {sp: 9, up: 1.8, l: 1.3, s: .5}), da(2.6, () => { if (k.boss && k.boss.on) Dt("boss").hidden = !1 }) }
     function Og(i, t, e, n) {
-        let o = i.hp < i.max * .5, S = Math.sin, C = Math.cos;
-        o && !i.rage && (i.rage = !0, i.st = "act", i.act = "roar", i.t = 0, i.w = 9, i.fired = !1, i.n = 0, i.a.play("Taunt", {dur: 1.7, loop: !1, restart: !0}), ee("roar"), Rn(.9), i.a.mats[0].userData.heat && (i.a.mats[0].userData.heat.value = 3.4), fxRage(), oo(josa(i.nm, "이", "가") + " 분노합니다", "새로운 공격을 조심하세요", 2e3));
+        let o = i.hp < i.max * .5 || drule(29), S = Math.sin, C = Math.cos;
+        o && !i.rage && (i.rage = !0, i.st = "act", i.act = "roar", i.t = 0, i.w = 9, i.fired = !1, i.n = 0, i.a.play("Taunt", {dur: 1.7, loop: !1, restart: !0}), ee("roar"), Rn(.9), i.a.mats[0].userData.heat && (i.a.mats[0].userData.heat.value = 3.4), fxRage(), oo(josa(i.nm, "이", "가") + " 분노합니다", "새로운 공격을 조심하세요", 2e3), k.story && stHalf());
         let r = o ? 1.22 : 1;
         if (i.st === "chase") {
             i.face += jo(i.face, n) * Math.min(1, t * 3); if (T.st === "dead") { i.a.play("Unarmed_Idle"); return }
@@ -23828,7 +23833,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         for (let n of [...Me]) n !== i && alive(n) && (n.hp = 0, Em(n)); Jo.length = 0; let t = 0;
         let e = () => {
             let n = i.x + Ot(-2, 2), o = i.z + Ot(-2, 2); Nt.blast(n, o, 3), Nt.burst(n, Ot(1, 4), o, 40, {sp: 9, up: 1, l: .9, s: .4}), Nt.chips(n, 2, o, 10, 5522495, 9, .35), ee("boom"), Rn(.7); if (++t <= 5) return da(.26, e);
-            k.slow = 1; { for (let s = 1 + (Math.random() < .5) + (Math.random() < .25); s > 0; s--) Jr(advDrop("boss", 1), i.x, i.z); let L = bossRare(), S = L.filter(x => x.q === 4).length; for (let x of L) Jr(x, i.x, i.z); S && da(1.2, () => { oo(S > 1 ? "세트 장비가 두 개!" : "세트 장비가 나왔습니다!", L.find(x => x.q === 4).n, 1500); ee("epic"); buzz(120) }) } for (let s = 0; s < 7; s++) Zn.push(ga({gold: gold(55)}, i.x, i.z)); Zn.push(ga({stone: 8}, i.x, i.z)); Math.random() < .5 && Zn.push(ga(rgem(), i.x, i.z)); Math.random() < (AD.pets.length || AD.eggs.length ? .1 : .5) && Zn.push(ga({egg: 1}, i.x, i.z));
+            k.slow = 1; if (k.story) { fxBossDead(i); return stLoot(i) } { for (let s = 1 + (Math.random() < .5) + (Math.random() < .25); s > 0; s--) Jr(advDrop("boss", 1), i.x, i.z); let L = bossRare(), S = L.filter(x => x.q === 4).length; for (let x of L) Jr(x, i.x, i.z); S && da(1.2, () => { oo(S > 1 ? "세트 장비가 두 개!" : "세트 장비가 나왔습니다!", L.find(x => x.q === 4).n, 1500); ee("epic"); buzz(120) }) } for (let s = 0; s < 7; s++) Zn.push(ga({gold: gold(55)}, i.x, i.z)); Zn.push(ga({stone: 8}, i.x, i.z)); Math.random() < .5 && Zn.push(ga(rgem(), i.x, i.z)); Math.random() < (AD.pets.length || AD.eggs.length ? .1 : .5) && Zn.push(ga({egg: 1}, i.x, i.z));
             AD.max = Math.max(AD.max, Math.min(LASTF, k.depth + 1)); io("전리품을 챙기세요"), oo(josa(i.nm, "을", "를") + " 쓰러뜨렸습니다", "전리품을 챙기세요", 3e3), k.won = 6; fxBossDead(i); firstClear(); advSave()
         }; da(.26, e)
     }
@@ -24003,11 +24008,11 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (v === "names") { let L = advNames(); H = `${giftIn ? `<p class="mt gin"><b>선물이 도착했습니다</b><br>${L.length ? "받을 사람을 고르세요" : "이 브라우저에는 저장된 캐릭터가 없습니다. 하던 게임이 있으면 그 앱이나 브라우저에서 열어, 우편함에 카톡 글을 붙여 넣으세요."}</p>` : ""}<p class="mt">${L.length ? "누가 할까요?" : "이름을 넣으면 시작합니다"}</p><div class="nms">${L.map((n, i) => { let d = advRead(n) || {}; return `<button data-n="${i}"><b>${advEsc(n)}</b><small>${CLS[d.cls] ? CLS[d.cls].n : "전사"} · 레벨 ${Math.min(100, advNum(d.lv, 1, 9999, 1))}${d.pin ? " · 비번" : ""}</small></button>` }).join("")}</div><form id="nf"><input id="nn" maxlength="8" placeholder="새 이름" autocomplete="off" aria-label="새 이름"><button class="btn">만들기</button></form><p class="er" id="ner" role="alert"></p>` }
         if (v === "pin") H = `<p class="mt">${advEsc(x)}, 비번 4자리</p><form id="pf"><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비번 4자리"><button class="btn">들어가기</button></form><p class="er" id="ner" role="alert"></p><button class="ln" data-a="names">다른 이름으로</button>`;
         if (v === "cls") H = `<p class="mt"><b>${advEsc(pend)}</b>, 직업을 고르세요</p><div class="cls">${Object.keys(CLS).map(c => `<button data-cl="${c}"><img class="pic" src="${aURL("big_" + c)}" alt=""><span><b>${CLS[c].n}</b><small>${CLS[c].d}</small></span></button>`).join("")}</div><button class="ln" data-a="names">뒤로</button>`;
-        if (v === "home") H = `<p class="mt"><b>${advEsc(AD.name)}</b> · ${CLS[T.cls].n} 레벨 ${T.lv} · 전투력 ${ne.pw.toLocaleString()}</p><div class="cs">${RING.map(c => `<button data-sw="${c}" class="${c === T.cls ? "on" : ""}" aria-pressed="${c === T.cls}"><img src="${aURL("h_" + c)}" alt=""><b>${CLS[c].n}</b><small>${clsLv(c) ? "레벨 " + clsLv(c) : "새로 시작"}</small></button>`).join("")}</div><div class="duo"><button class="mode mst" data-a="story" style="background-image:url(${aURL("bg_v")})"><b>스토리 모드</b><small>${(q => q ? q.t : "2막까지 마쳤습니다")(ST().on ? stNext1() : {t: "마지막 마을에서 눈을 뜹니다"})}</small></button><button class="mode z${k.zone}" data-a="go"><b>시련 모드</b><small>${Zn0().n} ${k.depth}층 · ${canAuto(k.depth) ? "자동 가능" : "직접 싸우는 층"}</small></button></div><button class="btn q flb" data-a="zones"><b>시련 무대 바꾸기</b><small>서리 · 화염 · 폭풍 · 역병</small></button><div class="r2"><button class="btn q" data-a="eq">가방</button><button class="btn q" data-a="mail">우편함 · 선물${(AD.mail.n || []).length + (AD.mail.h || []).length ? ` <u>${(AD.mail.n || []).length + (AD.mail.h || []).length}</u>` : ""}</button></div><button class="ln" data-a="names">다른 사람으로 하기</button>`;
+        if (v === "home") H = `<p class="mt"><b>${advEsc(AD.name)}</b> · ${CLS[T.cls].n} 레벨 ${T.lv} · 전투력 ${ne.pw.toLocaleString()}</p><div class="cs">${RING.map(c => `<button data-sw="${c}" class="${c === T.cls ? "on" : ""}" aria-pressed="${c === T.cls}"><img src="${aURL("h_" + c)}" alt=""><b>${CLS[c].n}</b><small>${clsLv(c) ? "레벨 " + clsLv(c) : "새로 시작"}</small></button>`).join("")}</div><div class="duo"><button class="mode mst" data-a="story" style="background-image:url(${aURL("bg_v")})"><b>스토리 모드</b><small>${(q => q ? q.t : "서리의 성채를 마쳤습니다")(ST().on ? stNext1() : {t: "마지막 마을에서 눈을 뜹니다"})}</small></button><button class="mode z${k.zone}" data-a="go"><b>시련 모드</b><small>${Zn0().n} ${k.depth}층 · ${canAuto(k.depth) ? "자동 가능" : "직접 싸우는 층"}</small></button></div><button class="btn q flb" data-a="zones"><b>시련 무대 바꾸기</b><small>서리 · 화염 · 폭풍 · 역병</small></button><div class="r2"><button class="btn q" data-a="eq">가방</button><button class="btn q" data-a="mail">우편함 · 선물${(AD.mail.n || []).length + (AD.mail.h || []).length ? ` <u>${(AD.mail.n || []).length + (AD.mail.h || []).length}</u>` : ""}</button></div><button class="ln" data-a="names">다른 사람으로 하기</button>`;
         if (v.startsWith("mail")) H = mailView(v, x);
         if (v === "zones") H = `<p class="mt"><b>어디로 갈까요?</b> 내 전투력 ${ne.pw.toLocaleString()}</p><div class="zns">${ZK.map(z => { let S = STG[z], ok = canAuto(1, z); return `<button data-z="${z}" class="z${z}${z === k.zone ? " on" : ""}"><b>${S.n}</b><small>${S.d}</small><em>1층 권장 ${reqAt(1, z).toLocaleString()} <i class="${ok ? "up" : "dn"}">${ok ? "해 볼 만함" : "아직 버거움"}</i> · 최고 ${AD.mx[z]}층</em></button>` }).join("")}</div><button class="ln" data-a="home">뒤로</button>`;
         if (v === "zone") { let S = Zn0(), z = k.zone, G = (key, it, at, n) => `<button ${at} class="${AD.got[key] ? "" : "un"}" aria-label="${n}"><span class="cell q${it.q}" style="--q:${rn[it.q].c}">${icItem(it)}</span><small>${n}</small></button>`, eps = Object.entries(EP).filter(([, e]) => e.z === z && (!e.c || e.c === T.cls));
-            H = `<div class="zn z${z}"><h2>${S.n}</h2><p>${S.d}</p><p class="zel">${Object.entries(S.el).sort((a, b) => b[1] - a[1]).map(([e, n]) => `<span style="color:#${EL[e].h.toString(16).padStart(6, "0")}">${EL[e].n} ${n}%</span>`).join("")}</p></div><div class="fls">${Array.from({length: LASTF}, (_, i) => { let d = i + 1, lk = d > AD.max || stLock(d); return `<button data-fl="${d}" class="${lk ? "lk" : ""}${d === k.depth ? " on" : ""}"${lk ? " disabled" : ""}><b>${d}층</b><span>권장 ${reqAt(d).toLocaleString()}</span><em class="${canAuto(d) ? "up" : "dn"}">${stLock(d) ? "이야기 2막 후" : lk ? "잠김" : canAuto(d) ? "자동 가능" : "직접만"}</em></button>` }).join("")}</div><button class="btn big" data-a="go">${k.depth}층 입장</button><h4>여기서만 나오는 에픽</h4><div class="zit">${eps.map(([id, e]) => G(id, {s: e.s, wt: e.c, q: 3, ep: id}, `data-xe="${id}"`, e.n)).join("")}</div>${SETS.map((s, i) => s.z === z ? `<h4>${s.n} 세트</h4><div class="zit six">${SETSLOTS.map(a => G("s" + i + a, {s: a, q: 4, set: i}, `data-xs="${i}.${a}"`, SETN[a])).join("")}</div>` : "").join("")}<p class="none">흐린 것은 아직 못 얻은 장비입니다. 누르면 옵션이 나옵니다. 다른 에픽과 유니크는 모든 무대에서 나옵니다.</p><button class="ln" data-a="zones">다른 무대 보기</button>` }
+            H = `<div class="zn z${z}"><h2>${S.n}</h2><p>${S.d}</p><p class="zel">${Object.entries(S.el).sort((a, b) => b[1] - a[1]).map(([e, n]) => `<span style="color:#${EL[e].h.toString(16).padStart(6, "0")}">${EL[e].n} ${n}%</span>`).join("")}</p></div><div class="fls">${Array.from({length: LASTF}, (_, i) => { let d = i + 1, lk = d > AD.max || stLock(d); return `<button data-fl="${d}" class="${lk ? "lk" : ""}${d === k.depth ? " on" : ""}"${lk ? " disabled" : ""}><b>${d}층</b><span>권장 ${reqAt(d).toLocaleString()}</span><em class="${canAuto(d) ? "up" : "dn"}">${stLock(d) ? `이야기 ${stLock(d)}막 후` : lk ? "잠김" : canAuto(d) ? "자동 가능" : "직접만"}</em></button>` }).join("")}</div><button class="btn big" data-a="go">${k.depth}층 입장</button><h4>여기서만 나오는 에픽</h4><div class="zit">${eps.map(([id, e]) => G(id, {s: e.s, wt: e.c, q: 3, ep: id}, `data-xe="${id}"`, e.n)).join("")}</div>${SETS.map((s, i) => s.z === z ? `<h4>${s.n} 세트</h4><div class="zit six">${SETSLOTS.map(a => G("s" + i + a, {s: a, q: 4, set: i}, `data-xs="${i}.${a}"`, SETN[a])).join("")}</div>` : "").join("")}<p class="none">흐린 것은 아직 못 얻은 장비입니다. 누르면 옵션이 나옵니다. 다른 에픽과 유니크는 모든 무대에서 나옵니다.</p><button class="ln" data-a="zones">다른 무대 보기</button>` }
         b.innerHTML = H; let on = b.querySelector(".fls .on"); if (on) { let f = on.parentElement; f.scrollTop = on.offsetTop - f.offsetTop - f.clientHeight / 2 + 22 }
         let nf = Dt("nf"), pf = Dt("pf");
         if (nf) nf.onsubmit = e => { e.preventDefault(); let n = advEsc(Dt("nn").value).trim().slice(0, 8); if (!n) return Dt("ner").textContent = "이름을 넣어 주세요"; if (advNames().includes(n)) return advTry(n); pend = n; advMenu("cls") };
@@ -24329,12 +24334,12 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         <section><h4>장비 (옵션과 수치는 랜덤)</h4><div class="ar">${sel("aQ", [["3", "에픽"], ["3a", "고대 에픽"], ["4", "세트 (아무거나)"], ["4a", "고대 세트 (아무거나)"], ...SETS.map((s, i) => ["4" + i, "세트: " + s.n]), ...SETS.map((s, i) => ["4a" + i, "고대 세트: " + s.n]), ["2", "유니크"], ["1", "매직"], ["0", "노멀"]], "등급")}${sel("aB", [["", "아무 부위나"], ...SLOTS.map(s => [s, zf[s]])], "부위")}${sel("aW", Object.keys(CLS).map(c => [c, CLS[c].n]), "무기 직업", T.cls)}${num("aL", Math.max(10, DD() * 2), 100, "장비 레벨")}${num("aN", 1, 20, "개수")}<button class="btn" data-x="item">장비 만들기</button></div><div id="aR"></div></section>
         <section><h4>보석</h4><div class="ar">${sel("aT", [["", "아무거나"], ...Object.keys(GEM).map(g => [g, GEM[g].n])], "종류")}${num("aV", 5, GEMMAX, "단계")}${num("aC", 3, 99, "개수")}<button class="btn" data-x="gem">보석 넣기</button></div></section>
         <section><h4>펫</h4><div class="ar">${sel("aO", PET.map((p, i) => [i, p.n]), "종류")}${sel("aD", PQ.map((p, i) => [i, p]), "등급", 3)}<button class="btn" data-x="pet">펫 주기</button></div></section>
-        <section><h4>이야기 시험</h4><div class="ar"><button class="btn" data-x="sy0">1막 시작</button><button class="btn" data-x="sy1">2막 시작</button><button class="btn" data-x="syd">2막 끝낸 상태로</button><button class="btn q" data-x="syr">이야기 지우기</button></div></section>
+        <section><h4>이야기 시험</h4><div class="ar"><button class="btn" data-x="sy0">1막 시작</button><button class="btn" data-x="sy1">2막 시작</button><button class="btn" data-x="sy2">3막 시작</button><button class="btn" data-x="sy3">4막 시작</button><button class="btn" data-x="sy4">5막 시작</button><button class="btn" data-x="syd">5막 끝낸 상태로</button><button class="btn q" data-x="syr">이야기 지우기</button></div></section>
         <button class="ln" data-x="pw">관리자 비밀번호 바꾸기</button></div>`
     }
     function admClick(e) {
         let b = e.target.closest("[data-x]"); if (!b) return; let x = b.dataset.x, v = (id, a, z) => Math.floor(po(+Dt(id).value || a, a, z)), say = t => { Dt("aM").textContent = t; ee("item") }; if (x === "close") return admClose(); if (x === "pw") return admGate(1);
-        if (/^sy/.test(x)) { let S = ST(); if (x === "syr") { SC.s = STD(); SC.e = {endings: [], best: {ice: 0, fire: 0, storm: 0, plague: 0}}; stSave(); return say("이 직업의 이야기를 지웠습니다") } S.on = 1; if (x === "syd") { S.act.ice = SC.e.best.ice = 2; S.flags.letter = !0; stSave(); return say("2막까지 끝낸 상태로 바꿨습니다") } let a = +x[2]; S.act.ice = Math.max(S.act.ice, a); if (a) S.flags.letter = !0; stSave(); admClose(); if (k.mode === "play") goHome(1); stOn = 1; return stAct("c", a) }
+        if (/^sy/.test(x)) { let S = ST(); if (x === "syr") { SC.s = STD(); SC.e = {endings: [], best: {ice: 0, fire: 0, storm: 0, plague: 0}}; stSave(); return say("이 직업의 이야기를 지웠습니다") } S.on = 1; if (x === "syd") { S.act.ice = SC.e.best.ice = 5; S.relics.ice = !0; S.flags.letter = !0; stSave(); return say("5막까지 끝낸 상태로 바꿨습니다") } let a = +x[2]; S.act.ice = Math.max(S.act.ice, a); if (a) S.flags.letter = !0; stSave(); admClose(); if (k.mode === "play") goHome(1); stOn = 1; return stAct("c", a) }
         if (x === "gold") { let n = v("aG", 1, 1e9); k.gold = Math.min(1e12, k.gold + n); say(`금화 ${n.toLocaleString()}을 넣었습니다. 지금 ${k.gold.toLocaleString()}`) }
         if (x === "stone") { let n = v("aS", 1, 1e6); AD.stone = Math.min(1e9, AD.stone + n); say(`강화석 ${n.toLocaleString()}개를 넣었습니다. 지금 ${AD.stone.toLocaleString()}개`) }
         if (x === "gem") { let n = v("aC", 1, 99), l = v("aV", 1, GEMMAX), g = Dt("aT").value; for (let i = 0; i < n; i++) { let q = (g || um(Object.keys(GEM))) + l; AD.gem[q] = (AD.gem[q] || 0) + 1 } say(`${g ? GEM[g].n : "보석"} ${l}단계 ${n}개를 넣었습니다`) }
@@ -24375,10 +24380,12 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); say("사진으로 저장했습니다. 안 보이면 " + hold)
     };
     Dt("bragX").onclick = () => { Dt("brag").hidden = !0; Dt("bragT").textContent = "" };
-    /* ===== 이야기 대본 (서리의 성채 1막·2막) — 기획서: 드라이브 「스토리 모드 기획서 (다듬은 판) 2026-12-25」 =====
+    /* ===== 이야기 대본 (서리의 성채 1막~5막) — 기획서: 드라이브 「스토리 모드 기획서 (다듬은 판) 2026-12-25」 =====
        줄 = "누구|말". 누구가 비면 지문. {bg} 배경, {fx} 연출, {ask:[[고를 말, 이어질 줄]]} 고르기, {look} 방 살피기, 함수 = 기록
-       뒤 막과 다른 무대 대본 초안은 later/ 폴더에 있다 */
-    var STW = {e: ["엘리아", "n_elia"], mor: ["모르간", "n_mor"], sil: ["실라", "n_sila"], orn: ["오른", "n_orn"], kar: ["???", "n_karen"], bc: ["하르겐", "b_c"]}, STJ = {e: "눈먼 기록관", mor: "대장장이", sil: "상인", orn: "묘지기"}, STB = {c: "하르겐", f: "바르카", l: "이레네", p: "도르사"},
+       다른 무대 대본 초안은 later/ 폴더에 있다
+       막 하나 = 장소 하나. n 장소 이름(지도·퀘스트에 쓰는 이름), t 부제, pl 지점 이름 [입구, 안쪽], sd 꼭 들를 옆방 수
+       살피는 곳: at 큰길 몇째 방(음수는 뒤에서) / sd 몇째 옆방, brz 화로, brk 세 번 쳐서 부수는 것, step 차례로 이어지는 말(STEP), amb 살핀 뒤 덮치는 무리 */
+    var STW = {e: ["엘리아", "n_elia"], mor: ["모르간", "n_mor"], sil: ["실라", "n_sila"], orn: ["오른", "n_orn"], kar: ["카렌", "n_karen"], kq: ["???", "n_karen"], bc: ["하르겐", "b_c"]}, STJ = {e: "눈먼 기록관", mor: "대장장이", sil: "상인", orn: "묘지기"}, STB = {c: "하르겐", f: "바르카", l: "이레네", p: "도르사"},
         trust = (w, n) => () => { ST().trust[w] += n; stToast(STW[{oren: "orn"}[w] || w][0] + (n > 0 ? "의 눈빛이 조금 풀렸습니다" : "의 표정이 굳었습니다")) }, pick = (a, v) => () => { ST().choice[a] = v }, flag = (a, v = !0) => () => { ST().flags[a] = v };
     var SIGN = {k: "교차한 두 자루 검", m: "여덟 갈래 별", r: "부러진 화살"};
     var ST_INTRO = {
@@ -24392,22 +24399,83 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
 
     // 막: open 들어설 때, poi 살피는 곳, last 마지막 방에 들어설 때, end 끝, go 끝난 뒤 마을 첫 줄
     var STA = {c: [
-        {n: "편지", goal: "성문 안쪽을 살펴본다", bg: "bg_c1", f: .72,
+        {n: "돌아오지 않는 성문", t: "편지", pl: ["열린 성문", "기다리는 마당"], sd: 3, goal: "성문 안쪽을 살펴본다", bg: "bg_c1", f: .8,
+            mid: [["miner", "miner", "husk", "husk", "golem"], ["warrior*", "miner", "miner"]], fin: [["miner", "miner", "husk", "husk", "shaman"], ["golem", "miner", "miner", "shaman"], ["warrior*", "srogue*", "miner", "miner"]],
             open: () => ["|성문은 활짝 열려 있다. 경첩에 얼음이 30년 치 쌓였다. 한 번도 닫힌 적이 없다는 뜻이다.", "|눈 위의 발자국은 모두 안쪽을 향한다. 나간 자국은 없다."],
             poi: [
                 {id: "soldier", at: 0, n: "선 채로 언 병사", must: 1, statue: 1, g: "", s: () => ["|젊은 병사가 선 채로 얼어 있다. 문이 바로 등 뒤에 열려 있는데도.", "|손에 편지를 쥐고 있다. 손가락을 하나씩 폈다.", {fx: "dark"}, "|\"아버지, 춥지만 괜찮습니다.\"", "|\"성문은 열려 있는데 아무도 나가지 않습니다. 한 사람이 돌아올 거라고 합니다.\"", "|\"저도 기다려 보겠습니다.\"", "me|겉봉에 받는 사람 이름이 있다. '오른'.", "me|(마을의 묘지기.)"]},
                 {id: "sign", at: 1, n: "벽에 새긴 문양", must: 1, s: () => ({k: ["|벽에 근위대 문양이 새겨져 있다. 내 철패와 똑같다.", "me|(조상이 여기 있었군.)", "|칼자국은 오래됐는데, 새긴 높이가 내 가슴께와 꼭 같다."], m: ["|벽 가득 봉인 수식이 적혀 있다. 한 군데가 틀렸다.", "me|(고칠 수 있다. 여기 부호만 뒤집으면.)", "|손을 대고 보니, 이미 같은 자리에 고치다 만 자국이 있다."], r: ["|기둥에 낡은 화살이 박혀 있다. 화살촉 모양이 내가 가진 것과 같다.", "me|(그 녀석이 여기를 지나갔다.)", "|화살은 바깥이 아니라 안쪽에서 날아왔다. 도망치며 쏜 각도다."]})[T.cls]},
-                {id: "d0", at: -3, n: "얼어붙은 종이", must: 1, dia: "c0"}],
+                {id: "d0", at: -3, n: "얼어붙은 종이", must: 1, dia: "c0"},
+                {id: "bz0", sd: 0, n: "꺼진 화로", must: 1, brz: 1, step: "fire"}, {id: "bz1", sd: 1, n: "꺼진 화로", must: 1, brz: 1, step: "fire"}, {id: "bz2", sd: 2, n: "꺼진 화로", must: 1, brz: 1, step: "fire", amb: [["husk", "husk", "husk", "srogue*"]]}],
             last: ["문을 지키는 자들", "아무도 나가지 않았다"], end: () => ["|마지막 하나가 무릎을 꿇었다. 쓰러지는 대신, 문 쪽을 돌아보았다.", "|바람이 분다. 열린 문이 삐걱거린다. 아무도 나가지 않는다.", "me|(기다린다고 했지. 누구를?)"]},
-        {n: "벽 속의 웃음소리", goal: "성채 안쪽으로 들어간다", bg: "bg_c2", f: .84,
+        {n: "웃음소리 회랑", t: "벽 속의 웃음소리", pl: ["둘째 문", "파수병의 안뜰"], sd: 3, goal: "성채 안쪽으로 들어간다", bg: "bg_c2", f: .88,
+            mid: [["miner", "husk", "husk", "shaman", "golem"], ["guard", "miner", "miner"]], fin: [["miner", "husk", "husk", "shaman", "warrior*"], ["golem", "golem", "shaman"], ["warrior*", "golem", "srogue*", "shaman"]],
             open: () => ["|두 번째 문 안쪽. 바람이 멎었다.", "|조용해서 더 잘 들린다. 어디선가 잔치를 하고 있다.", "me|(잔치라니. 여기서?)"],
             poi: [
                 {id: "wall", at: 1, n: "", wall: 1}, {id: "oil", at: -3, n: "등불 기름통", must: 1, if: () => ST().flags.orenAsk && !ST().flags.orenOil, s: () => ["|창고 구석에 기름통이 있다. 뚜껑에 '묘지'라고 적혀 있다.", "me|이걸 말한 거군.", flag("orenOil"), () => stToast("등불 기름을 챙겼습니다")]},
-                {id: "d1", at: -2, n: "찢어진 식단표", must: 1, dia: "c1"}],
+                {id: "d1", at: -2, n: "찢어진 식단표", must: 1, dia: "c1"},
+                {id: "iv0", sd: 0, n: "떨어진 초대장", must: 1, step: "card"}, {id: "iv1", sd: 1, n: "떨어진 초대장", must: 1, step: "card"}, {id: "iv2", sd: 2, n: "떨어진 초대장", must: 1, step: "card", amb: [["miner", "miner", "shaman", "warrior*"]]},
+                {id: "hurt", at: 2, n: "쓰러진 병사", must: 1, s: () => ["|병사 하나가 벽에 기대 앉아 있다. 다른 이들과 다르다. 아직 숨을 쉰다.", "|\"안뜰까지만… 거기 가면 교대할 사람이 있습니다.\"", "me|(30년 동안 교대를 기다린 건가.)", {ask: [
+                    ["업고 간다 (걸음이 느려진다)", ["|가볍다. 갑옷 무게뿐이다.", () => { k.car = 1; ST().flags.left = 0; stToast("병사를 업었습니다. 안뜰까지 데려가세요") }]],
+                    ["두고 간다", ["me|나중에 다시 오겠다.", "|\"다들 그렇게 말씀하셨습니다.\" 원망하는 목소리는 아니었다.", () => { ST().flags.left = 1 }]]]}]}],
+            safe: () => ["|안뜰에 병사를 내려놓았다. 그는 빈 초소를 한참 보았다.", "|\"교대했습니다. 이제 자도 됩니까.\"", "me|그래. 자도 된다.", "|병사는 처음으로 눈을 감았다. 얼굴이 편해 보였다."],
             rise: () => ["|쓰러뜨린 것이 다시 일어났다. 무기는 들지 않았다.", {fx: "heart"}, `|"${advEsc(AD.name)}."`, "|저녁 먹으라고 아이를 부르듯, 다정한 목소리였다.", {ask: [["대답한다", ["me|나를 아나?", "|\"왔으면… 앉지 그래.\" 그리고 다시 쓰러졌다."]], ["한 번 더 벤다", ["|이번에는 일어나지 않았다. 이름을 부르던 입 모양만 남았다."]]]}],
-            last: ["안뜰의 파수병들", "돌아보지 않는다"], end: () => [...(ST().rooms.includes("feast") ? ["me|(빈자리. 내 문양. 누가 나를 놀리는 건가.)"] : ["|웃음소리는 끝내 어느 벽에서 나는지 알 수 없었다."]), "|계단 위에서 창끝이 돌바닥을 한 번 두드렸다.", {fx: "shake"}, "kar|거기까지.", "|얼음 갑옷을 입은 사람이 계단을 막고 서 있다. 숨이 하얗게 나온다. 살아 있다.", "kar|오늘은 돌아가라. 다음에 올 때는, 누구 명령으로 왔는지 정하고 와.", {fx: "dark"}]}
+            last: ["안뜰의 파수병들", "돌아보지 않는다"], end: () => [...(ST().rooms.includes("feast") ? ["me|(빈자리. 내 문양. 누가 나를 놀리는 건가.)"] : ["|웃음소리는 끝내 어느 벽에서 나는지 알 수 없었다."]), "|계단 위에서 창끝이 돌바닥을 한 번 두드렸다.", {fx: "shake"}, "kq|거기까지.", "|얼음 갑옷을 입은 사람이 계단을 막고 서 있다. 숨이 하얗게 나온다. 살아 있다.", "kq|오늘은 돌아가라. 다음에 올 때는, 누구 명령으로 왔는지 정하고 와.", {fx: "dark"}]},
+        {n: "카렌의 수문", t: "누구 명령으로 왔지", pl: ["얼어붙은 물길", "창끝의 계단"], sd: 3, goal: "수문의 쇠사슬 세 개를 끊는다", bg: "bg_c2", f: .94,
+            mid: [["warrior*", "miner", "miner", "shaman"], ["guard", "husk", "husk"]], fin: [["guard", "miner", "miner"]],
+            open: () => ["|물길이 통째로 얼어 있다. 흐르다 만 물이 계단처럼 굳었다.", "|맞은편에 거대한 수문이 내려와 있다. 쇠사슬 세 개가 문을 붙들고 있다.", "me|(내려와 있는 문은 처음이군. 성문은 열어 두고, 여기는 왜 막았지?)"],
+            poi: [
+                {id: "ch0", sd: 0, n: "수문의 쇠사슬", must: 1, brk: 1, step: "chain"}, {id: "ch1", sd: 1, n: "수문의 쇠사슬", must: 1, brk: 1, step: "chain", amb: [["miner", "husk", "husk", "shaman"]]}, {id: "ch2", sd: 2, n: "수문의 쇠사슬", must: 1, brk: 1, step: "chain", amb: [["warrior*", "srogue", "srogue", "miner"]]},
+                {id: "left", at: 1, n: "빈 초소", must: 1, if: () => ST().flags.left === 1, amb: [["warrior*", "miner"]], s: () => ["|초소에 병사가 서 있다. 안면이 있다. 두고 온 그 병사다.", "|\"나중에 오신다고 하셔서, 마중 나왔습니다.\"", {fx: "heart"}, "|웃는 얼굴 그대로 창을 들었다.", () => { ST().flags.left = 2 }]},
+                {id: "post", at: 2, n: "근무표", must: 1, s: () => ["|벽에 30년 치 근무표가 붙어 있다. 이름이 하나뿐이다.", "|카렌. 카렌. 카렌. 하루도 빠지지 않았다.", "|마지막 칸만 글씨가 다르다. '손님 한 명. 늦음.'", "me|(늦음. 안 온 게 아니라, 늦은 거라고 적었다.)"]},
+                {id: "d2", at: -3, n: "젖었다 언 편지", must: 1, dia: "c2"}],
+            rise: () => ["|계단 위에서 창끝이 돌을 두드렸다. 한 번. 두 번.", "kar|쇠사슬 소리는 들었다. 손님이라면 문을 두드렸을 텐데.", "me|문이 닫혀 있었다.", "kar|닫은 게 아니야. 버틴 거지. 안쪽 것이 나오지 못하게."],
+            last: ["수문장 카렌", "30년째 혼자 서 있다"],
+            meet: () => [{bg: "bg_c2", air: "snow"}, "kar|다시 묻는다. 누구 명령으로 왔지?", {ask: [
+                ["왕국의 명령이다", [pick("karen", "kingdom"), "kar|그 왕국은 30년 전에 없어졌다.", "kar|없는 왕의 명령을 들고 온 사람은 네가 두 번째야. 첫 번째는 나고."]],
+                ["엘리아가 보냈다", [pick("karen", "elia"), "|창끝이 흔들렸다.", "kar|…그 애가 아직 살아 있다고?", "me|마을에 있다. 눈이 멀었더군.", "kar|아니. 내가 묻은 건 분명히…", "|카렌은 말을 끝내지 않았다. 창을 고쳐 쥐었지만 힘이 덜 실려 있다."]],
+                ["내 발로 왔다", [pick("karen", "self"), "kar|이번에는, 이라고 해야지.", () => ST().rooms.includes("feast") ? ["kar|잔칫상은 봤겠지. 네 의자를 매일 닦은 게 누구인지는 묻지 마."] : ["kar|잔칫상은 못 봤나 보군. 회랑 둘째 방, 웃음소리 나는 벽이다. 끝나거든 가 봐.", flag("feastHint")]]]]}, "kar|비켜 줄 수는 없어. 30년을 서 있었으니, 져야 앉을 수 있거든."],
+            end: () => ["|창이 부러졌다. 카렌은 부러진 자루를 한참 내려다보았다.", "kar|이제 앉아도 되겠군.", "|그는 계단에 앉았다. 얼음 갑옷이 처음으로 녹기 시작했다.", "kar|성주를 만나면 전해. 문은 끝까지 지켰다고.", ...(ST().choice.karen === "elia" ? ["kar|그리고 그 애한테… 엘리아한테, 무덤이 비었느냐고 물어봐."] : ["me|직접 전하지 그래.", "kar|차 마시는 자리에 갑옷 입고 가는 거 아니야."]), {fx: "shake"}, "|등 뒤에서 수문이 올라갔다. 안쪽에서 따뜻한 냄새가 났다. 차 냄새다."]},
+        {n: "식지 않는 찻잔의 방", t: "찻잔 둘", pl: ["따뜻한 복도", "하르겐의 서재"], sd: 3, goal: "차 냄새를 따라간다", bg: "bg_c3", f: 1,
+            mid: [["golem", "husk", "husk", "shaman"], ["warrior*", "srogue*", "miner"]], fin: [["miner", "miner", "husk", "husk"], ["golem", "shaman", "shaman", "miner"], ["warrior*", "husk", "husk", "husk"], ["guard", "srogue*", "miner"]], cry: ["찻물이 데워진다", "김이 오른다", "물이 끓기 시작한다", "마지막까지 지킨다"],
+            open: () => ["|복도에 얼음이 없다. 벽에 손을 대면 미지근하다.", "|방마다 문패가 있다. 한 방만 이름 대신 '아직'이라고 적혀 있다.", "me|(누가 여기만 데워 두었다.)"],
+            poi: [
+                {id: "eli", at: 1, n: "흰 옷자락", must: 1, s: () => ["|복도 끝에 흰 옷자락이 보인다. 이 성에 있을 리 없는 사람이다.", "e|이쪽이에요.", "me|엘리아? 어떻게 여기에.", "|대답하지 않는다. 눈을 뜨고 있는데, 이쪽을 보지는 않는다.", {ask: [
+                    ["따라간다", [flag("followE", 1), "|발소리가 나지 않는다. 눈 위에 발자국도 없다.", "|모퉁이를 돌자 아무도 없었다. 대신 문이 하나 열려 있다."]],
+                    ["마을 이야기를 묻는다", [flag("followE", 2), "me|오늘이 며칠이지?", "e|스무사흘이요.", {fx: "glitch"}, "e|늘, 스무사흘이요.", "|눈을 깜빡이는 사이에 사라졌다."]]]}]},
+                {id: "te0", sd: 0, n: "찻잎 통", must: 1, step: "tea"}, {id: "te1", sd: 1, n: "식은 주전자", must: 1, step: "tea", amb: [["srogue", "srogue", "husk", "husk"]]}, {id: "te2", sd: 2, n: "남은 불씨", must: 1, step: "tea", brz: 1, amb: [["golem", "shaman*", "miner"]]},
+                {id: "book", at: 2, n: "성주의 책상", must: 1, s: () => ["|책상 위에 편지가 쌓여 있다. 전부 같은 사람에게 쓴 것이다. 받는 이의 이름만 긁혀 있다.", "|맨 위 한 장. '오늘도 찻물을 올렸다. 네가 뜨거운 것을 좋아했으니.'", "|맨 아래 한 장. 종이가 누렇다. '네가 도망친 것이 다행이라고, 아직 아무에게도 말하지 못했다.'", {fx: "heart"}, "me|(…도망쳤다고.)"]},
+                {id: "d3", at: -3, n: "접힌 쪽지", must: 1, dia: "c3"}],
+            last: ["찻잔이 놓인 방", "물이 끓을 때까지 버틴다"],
+            meet: () => [{bg: "bg_c3", air: "snow"}, "|작은 탁자에 찻잔이 둘. 하나는 비었고, 하나는 얼어 있다.", "|주전자를 불씨 위에 올렸다. 물이 끓을 때까지는 시간이 걸린다.", "|문밖에서 발소리가 모여든다. 얼어 죽은 것들은 따뜻한 것을 안다."],
+            end: () => ["|물이 끓었다. 두 잔에 따랐다. 방 안의 얼음이 물이 되어 흘렀다.", "|잔 하나를 들었다.", "me|손잡이가 왼쪽이다. 나처럼.", {ask: [
+                ["마신다", [flag("tea", 1), "|혀가 데었다. 그런데 이 맛을 안다.", "|누군가 내가 좋아하던 차를 30년 동안 식지 않게 두었다."]],
+                ["그대로 둔다", [flag("tea", 2), "|잔을 내려놓았다. 김이 내 쪽으로 기울었다. 바람은 없었다."]]]}, "|방을 나서자 엘리아가 앞에 서 있다.", "e|이쪽이에요. 그분이 기다려요.", {fx: "dark"}, "|눈을 깜빡이자, 끝이 보이지 않는 계단뿐이었다."]},
+        {n: "하르겐의 얼어붙은 왕좌", t: "늦었구나", pl: ["맹세의 계단", "왕좌 앞"], sd: 3, goal: "왕좌로 올라간다", bg: "bg_c3", f: 1.02,
+            mid: [["warrior*", "golem", "shaman"], ["guard", "srogue", "srogue", "shaman"]], fin: [["boss"]],
+            open: () => ["|계단 벽에 다섯 사람이 새겨져 있다. 넷은 얼굴이 있다.", "|다섯째는 얼굴이 있던 자리만 매끈하다. 부순 것이 아니라, 오래 쓰다듬어 닳은 자국이다."],
+            poi: [
+                {id: "oa0", sd: 0, n: "맹세의 비석", must: 1, step: "oath"}, {id: "oa1", sd: 1, n: "맹세의 비석", must: 1, step: "oath", amb: [["warrior*", "miner", "miner", "shaman"]]}, {id: "oa2", sd: 2, n: "맹세의 비석", must: 1, step: "oath", amb: [["srogue*", "golem", "husk", "husk"]]},
+                {id: "chair", at: 2, n: "작은 의자", must: 1, s: () => ["|복도 한가운데 아이용 의자가 있다. 등받이에 '실라'라고 새겨져 있다.", "me|(상점의 실라?)", "|의자 밑에 긁은 글씨가 있다. '문 열어 두기. 밤에 무서우니까.'"]},
+                {id: "sh1", at: -2, n: "칼끝 조각", must: 1, if: () => !ST().found.shards.includes(1), s: () => ["|바닥에 부러진 칼끝이 꽂혀 있다. 이 문 앞에서 누군가 칼을 부러뜨리고 돌아섰다.", () => { ST().found.shards.push(1); stToast(`부러진 무기 조각 ${ST().found.shards.length}/5`); ee("item") }]},
+                {id: "d4", at: -3, n: "성주의 일기", must: 1, dia: "c4"}],
+            last: ["얼어붙은 왕좌", "문은 열려 있다"],
+            meet: () => [{bg: "bg_c3", air: "snow"}, "|왕좌에 앉은 사람이 천천히 고개를 들었다. 얼음이 갈라지는 소리가 났다.", "bc|늦었구나.", ...(ST().flags.tea === 1 ? ["bc|차는… 마셨느냐. 그럼 됐다."] : ["me|나를 압니까?", "|대답 대신, 그는 옆자리의 눈을 손으로 쓸어 냈다."]), "bc|칼을 들어라. 내 안의 것이 너를 알아봤다."],
+            half: () => ["|하르겐이 비틀거렸다. 한쪽 눈에만 사람의 빛이 돌아왔다.", "bc|네 자리는 아직 치우지 않았다.", {fx: "shake"}, "|그리고 다시, 얼음이 그의 얼굴을 덮었다."],
+            end: () => [{bg: "bg_c3", air: "snow"}, "|얼음 왕관이 떨어져 두 조각이 났다. 그는 쓰러지지 않고 왕좌에 앉았다.", "bc|문은…", "bc|문은 열어 뒀었다.", {fx: "heart"}, "|성문. 잔칫상의 빈자리. 식지 않은 찻잔. 30년 동안 이 사람은 한 가지 일만 했다.", "me|(…나를 기다렸다.)", {fx: "win"}, "|그의 가슴에서 푸른 것이 떠올랐다. 얼음인데, 뛰고 있다.", "|유물 '얼음 심장'을 얻었다.", {fx: "dark"}, "|멀리서 성문이 닫히는 소리가 났다. 30년 만에 처음으로."]}
     ]};
-    var STDIA = {c0: ["병사의 근무 일기", "첫날. 성주께서 직접 문을 여셨다. 닫지 말라고 하셨다. 추운데 왜 여느냐고 물었더니, 늦게 오는 사람이 있다고 하셨다."], c1: ["잔칫날 식단표", "따뜻한 국은 맨 마지막에 낼 것. 한 분이 아직 안 오셨다. 식으면 다시 데울 것. 식으면 다시 데울 것. 식으면 다시 데울 것."]};
+    // 차례로 이어지는 말: 어느 것부터 찾아도 이야기 순서가 맞는다
+    var STEP = {
+        fire: {bg: "bg_c1", L: () => [["|화로에 불을 붙였다. 불빛이 벽에 닿자 새긴 글씨가 드러났다.", "|'첫해. 다들 웃으며 기다렸다.'"], ["|두 번째 불. 같은 높이에 다른 글씨가 있다.", "|'열두째 해. 누구를 기다리는지 잊은 사람이 생겼다. 그래도 문은 닫지 않았다.'"], ["|마지막 불. 글씨가 떨린다.", "|'서른째 해. 불을 켜 두면 찾아올까. 찾아온다면, 미안하다고 하지 말라고 전해 주게.'", {fx: "shake"}, "|불빛을 보고 어둠 속의 것들이 고개를 들었다."]]},
+        card: {bg: "bg_c2", L: () => [["|잔치 초대장이다. '귀한 손님을 모십니다.' 손님 이름은 비어 있다."], ["|두 번째 초대장. 이번에는 이름을 썼다가 지웠다. 지운 자국이 종이를 뚫었다."], ["|세 번째 초대장. 이름 자리에 문양이 찍혀 있다. " + SIGN[T.cls] + ".", "me|(내 물건에 있는 문양이다.)", {fx: "dark"}, "|벽 너머 웃음소리가 뚝 그쳤다. 모두가 이쪽을 돌아본 것처럼."]]},
+        chain: {bg: "bg_c2", L: () => [["|첫 번째 쇠사슬이 끊어졌다. 수문이 한 뼘 올라갔다.", "|쇠사슬 안쪽에 손톱자국이 있다. 문을 열려던 게 아니라 붙잡고 있던 자국이다."], ["|두 번째 쇠사슬이 끊어졌다. 얼음 밑에서 무언가 숨을 쉬었다."], ["|마지막 쇠사슬이 끊어졌다. 물길이 우는 소리를 냈다.", "kar|(멀리서) 다 끊었나. 그럼 올라와. 숨기는 건 여기까지니까."]]},
+        tea: {bg: "bg_c3", L: () => [["|찬장에서 하나를 찾았다. 먼지가 없다. 어제도 누가 만진 것처럼."], ["|두 번째도 찾았다. 바닥에 작게 새겨져 있다. '둘이 마실 것.'"], ["|마지막이다. 이제 차를 끓일 수 있다.", "me|(왜 이러고 있지. 차를 끓일 때가 아닌데.)", "|손이 먼저 알고 움직였다. 어디에 무엇이 있는지도."]]},
+        oath: {bg: "bg_c3", L: () => [["|비석에 맹세가 적혀 있다. '굶주린 밤을 다섯으로 나누어 품는다. 한 사람이 하나씩.'"], ["|두 번째 비석. '하르겐은 겨울을, 바르카는 불을, 이레네는 폭풍을, 도르사는 병을.'", "|다섯째 줄은 비어 있다."], ["|세 번째 비석. 나중에 덧새긴 글씨다.", "|'한 사람이 오지 않아, 넷이 다섯 몫을 품었다. 원망하지 않는다. 다만 조금 춥다.'", {fx: "heart"}, "me|(그래서 다들 저렇게 된 건가.)"]]}
+    };
+    var STDIA = {c0: ["병사의 근무 일기", "첫날. 성주께서 직접 문을 여셨다. 닫지 말라고 하셨다. 추운데 왜 여느냐고 물었더니, 늦게 오는 사람이 있다고 하셨다."], c1: ["잔칫날 식단표", "따뜻한 국은 맨 마지막에 낼 것. 한 분이 아직 안 오셨다. 식으면 다시 데울 것. 식으면 다시 데울 것. 식으면 다시 데울 것."],
+        c2: ["카렌의 부치지 않은 편지", "성주님. 교대할 사람이 없어 제가 계속 섭니다. 안쪽에서 성주님 목소리로 문을 열라고 합니다. 성주님이 아닌 것을 압니다. 성주님은 부탁하실 때 꼭 차부터 권하시니까요."],
+        c3: ["찻잔 옆의 쪽지", "두 잔을 따랐다. 한 잔은 내가 마신다. 한 잔은 식기 전에 다시 데운다. 언젠가 문을 열고 들어와서, 늦어서 미안하다고 말하려 하겠지. 그 말을 하기 전에 잔부터 쥐여 줄 생각이다."],
+        c4: ["하르겐의 일기", "밤을 품은 지 9년. 백성이 춥다고 했다. 나도 춥다고 했다. 아무도 웃지 않았다. 문은 열어 두었다. 다섯째가 돌아올 때 얼어 있으면 안 되니까."]};
 
     var STR = {feast: {n: "얼어붙은 잔칫상", air: "snow", pts: [[56, 48, "음식에 김이 나다가 얼었다. 다들 막 앉은 참이었다."], [31, 74, "상석 옆 의자 하나만 비어 있다. 손님이 앉았던 흔적이 없다. 처음부터 비워 둔 자리다."], [44, 52, () => `빈자리에 이름표가 있다. 이름 대신 문양 하나. ${SIGN[T.cls]}.`]],
         end: () => ["me|(내 문양이다.)", {fx: "heart"}, "|잔이 하나 더 놓여 있다. 비어 있는데, 바닥에 온기가 남아 있다.", "|돌아서자 등 뒤에서 의자 끄는 소리가 났다. 돌아보지 않았다."]}};
@@ -24416,16 +24484,28 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var STALK = {
         e: [["e|서리의 성채는 북쪽이에요. 문은 열려 있을 거예요.", "e|오늘이 스무사흘이죠? …어제도 스무사흘이었나요."],
             ["e|돌아왔네요. 돌아오는 발소리는 오랜만에 들어요.", "e|병사들이 누굴 기다렸다고요? 기록에는… 그런 말이 없는데.", "|엘리아가 기록장을 넘겼다. 한 장이 뜯겨 나가 있다."],
-            ["e|웃음소리요? 그 성에서요?", "e|이상하네요. 그날 잔치는 취소됐다고 적혀 있어요. 제 글씨로요.", "e|…오늘이 스무사흘이죠?"]],
+            ["e|웃음소리요? 그 성에서요?", "e|이상하네요. 그날 잔치는 취소됐다고 적혀 있어요. 제 글씨로요.", "e|…오늘이 스무사흘이죠?"],
+            () => ["e|카렌이요? 그 사람이 아직 거기 서 있었어요?", ...(ST().choice.karen === "elia" ? ["me|네 무덤이 비었느냐고 묻더군.", "|엘리아의 손이 기록장 위에서 멈췄다.", "e|…제 무덤이 있었어요? 기록에는 없는데."] : ["e|저한테 창 쥐는 법을 가르쳐 줬어요. 저는 앞이 안 보이는데. 이상한 기억이죠."])],
+            ["me|성채에서 너를 봤다.", "e|저를요? 저는 하루 종일 여기 있었어요.", "|모르간이 대장간에서 고개를 끄덕였다. 정말로 하루 종일 있었다는 뜻이다.", "e|…제가 뭐라고 하던가요?", "me|이쪽이라고.", "|엘리아는 한참 뒤에야 웃었다. 웃는 법을 떠올린 것처럼."],
+            ["e|하르겐이… 하르, 겐이.", "|말이 자꾸 걸린다. 엘리아는 제 손을 들어 낯선 물건처럼 만져 보았다.", "e|손이 차요. 원래 이렇게 찼나요?", {fx: "glitch"}, "e|다음은 화염의 심연이에요. 남쪽이요. 서두르세요. …아니, 천천히 가도 돼요. 어느 쪽이었죠?"]],
         mor: [["mor|무기는 놓고 가. 이가 다 나갔군. 험하게 쓰는 게 꼭…", "me|꼭?", "mor|아무도 아냐. 놓고 가라니까."],
             ["mor|성채에 다녀왔나. 문은, 아직 열려 있던가.", "me|열려 있었다.", "|모르간은 한참 망치질을 하지 않았다."],
-            ["mor|묘지기 이야기는 내 앞에서 꺼내지 마.", "me|아직 아무 말도 안 했는데.", "mor|그럼 계속 하지 마. 30년째 안 하고 있으니까."]],
+            ["mor|묘지기 이야기는 내 앞에서 꺼내지 마.", "me|아직 아무 말도 안 했는데.", "mor|그럼 계속 하지 마. 30년째 안 하고 있으니까."],
+            ["mor|카렌의 창이 부러졌다고. 그거 내가 만든 거야.", "me|미안하게 됐다.", "mor|아니. 부러질 때가 지났지. 앉아서 쉰다니 됐어."],
+            ["mor|왼손잡이용 찻잔? …내가 만들어 줬지. 손잡이를 거꾸로 달아 달라기에.", "me|누가?", "|모르간은 투구 속에서 한참 이쪽을 보았다.", "mor|손님이. 이름은 안 물었어."],
+            ["mor|하르겐이 갔나. 석상에 금이 가는 소리를 들었어. 망치 소리랑은 다르더군.", "mor|좋은 손님이었지. 칼보다 주전자를 더 자주 고쳐 갔어."]],
         sil: [["sil|물건 볼래요? 소문도 팔아요. 소문은 외상 안 돼요.", "sil|첫 소문은 공짜. 성채 문은 안에서 연 거래요. 밖에서 연 게 아니라."],
             ["sil|살아서 왔네요. 성채에서 온 손님은 처음이에요.", "sil|안에… 상석은 봤어요? 아니, 됐어요. 물건이나 봐요."],
-            ["sil|잔칫상이요?", "|실라가 세던 동전을 놓쳤다.", "sil|상석 옆자리가 비어 있었다고요. …네. 그 자리는 늘 비어 있었어요.", "me|늘?", "sil|소문이에요. 소문."]],
+            ["sil|잔칫상이요?", "|실라가 세던 동전을 놓쳤다.", "sil|상석 옆자리가 비어 있었다고요. …네. 그 자리는 늘 비어 있었어요.", "me|늘?", "sil|소문이에요. 소문."],
+            ["sil|수문이 열렸다고요. 그럼 안쪽까지 갈 수 있겠네요.", "|실라는 물건 값을 두 번 틀리게 말했다.", "sil|저기, 안에 혹시… 작은 의자가 있으면, 그냥 두세요. 팔 물건 아니니까."],
+            ["sil|차 냄새가 나요. 옷에서.", "|실라가 고개를 돌렸다. 처음으로 값을 부르지 않았다."],
+            ["sil|물건은 거기 있어요. 고르고 가세요."]],
         orn: [["orn|무덤은 다 찼는데 하나만 비었어. 30년 됐지.", "orn|누구 거냐고 묻지는 마. 나도 안 묻고 있으니까."],
             ["orn|모르간은 잘 지내나. 아니, 전할 건 없네. 그냥 물었어.", "|대장간은 묘지에서 서른 걸음 거리다."],
-            ["orn|성채 문이 아직 열려 있다고. …닫아 주지 그랬나. 이제 추울 텐데."]]
+            ["orn|성채 문이 아직 열려 있다고. …닫아 주지 그랬나. 이제 추울 텐데."],
+            ["orn|카렌이 앉았다고. 그 고집쟁이가. 자네, 사람을 앉히는 재주가 있군."],
+            ["orn|차를 끓였다고? 싸우러 간 줄 알았더니.", "orn|웃는 게 아니야. 잘했다는 뜻일세."],
+            ["|오른이 새 무덤을 파고 있다. 이름은 아직 새기지 않았다.", "orn|몸은 못 가져와도 자리는 있어야지. 그 양반은 추위를 많이 탔으니 볕 드는 쪽으로 팠네."]]
     };
     var ST_LETTER = () => ["orn|성채에 다녀왔다지. 거긴 아직 춥던가.", "|품 안의 편지가 무겁다. 이 사람의 아들이 쓴 편지다.", {ask: [
             ["그대로 전한다", [pick("letter", "given"), "|오른은 등불을 가까이 대고 천천히 읽었다. 두 번 읽었다.", "orn|…글씨가 많이 늘었구나.", "|한참 뒤에 그는 삽을 들었다.", trust("oren", 1)]],
@@ -24435,6 +24515,8 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         ST_OIL = () => ["orn|등불 기름이 다 됐네. 성채 창고에 한 통 남아 있을 걸세. 지나는 길이면.", "orn|이 불이 꺼지면 돌아올 사람이 길을 못 찾거든.", flag("orenAsk")],
         ST_OIL2 = () => ["orn|가져왔나. 뚜껑 글씨가 아직 있군. 내가 쓴 거야.", "|등불이 밝아졌다. 빈 무덤까지 불빛이 닿는다.", flag("orenOil", 2), trust("oren", 1)],
         ST_SHARD = () => ["mor|그 쇳조각. 어디서 났나.", "me|빈 석상 뒤에서.", "mor|…다섯 조각이면 붙일 수 있지. 붙이고 싶은지는, 나도 모르겠네."],
+        ST_WILL = () => ["sil|물건은 거기 있어요. 고르고 가세요.", "|실라는 눈을 마주치지 않는다. 손에 작은 의자의 등받이 조각을 쥐고 있다.", "sil|…만났죠. 하르겐. 제 아버지예요.", {ask: [["마지막 말을 전한다", [pick("sillaWill", "told"), "me|'문은 열어 뒀었다'고 했다.", "|실라는 웃으려다 실패했다.", "sil|그 문, 제가 열어 두라고 졸랐던 문이에요. 밤에 무섭다고. 여섯 살 때.", "sil|30년을… 바보같이. 문 하나를.", trust("silla", 2)]], ["빨리 끝났다고만 말한다", [pick("sillaWill", "silent"), "sil|그래요. 고마워요. 거짓말이라도.", "|실라는 의자 조각을 진열대 맨 뒤에 놓았다. 값은 적지 않았다."]]]}],
+        ST_CRACK = "|하르겐의 석상에 금이 갔다. 찻잔을 든 손부터 갈라졌다. 잔 안쪽이 젖어 있다. 만져 보니 따뜻하다.",
         ST_STATUE = {c: "|하르겐의 석상. 오른손에 찻잔을 들고 있다. 영웅의 석상치고는 이상한 자세다.", f: "|바르카의 석상. 만지면 미지근하다.", l: "|이레네의 석상. 하늘이 아니라 마을 어귀를 보고 있다.", p: "|도르사의 석상. 발치에 아직 시들지 않은 꽃이 있다. 누가 두는 걸까."},
         ST_EMPTY = () => ST().found.shards.includes(0) ? ["|비어 있는 자리. 받침대에 발자국 모양이 파여 있다. 내 발을 대 보려다 그만두었다."] : ["|비어 있는 자리. 받침대 뒤에 무언가 끼어 있다.", "|부러진 쇳조각이다. 버린 게 아니라 숨긴 것 같다.", () => { ST().found.shards.push(0); stToast("부러진 무기 조각 1/5"); ee("item") }],
         ST_WELL = () => ST().found.drawings.includes(0) ? ["|우물은 깊다. 돌을 던졌다. 떨어지는 소리가 나지 않는다."] : ["|우물 난간에 젖은 종이가 붙어 있다. 아이가 그린 그림이다.", "|엘리아를 그린 것 같다. 뒤에 연필 자국이 까맣게 번져 있다.", () => { ST().found.drawings.push(0); stToast("아이의 그림 1/5"); ee("item") }, "me|(누가 그렸지? 이 마을에서 아이는 못 봤는데.)"];
@@ -24453,10 +24535,10 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function ST() { let n = stKey(); if (SC.k !== n) { SC.k = n; SC.s = stFix(AD.name ? stJ(n) : null); let e = AD.name ? stJ("adv_story_end_v1:" + AD.name) : null; SC.e = {endings: e && Array.isArray(e.endings) ? e.endings.filter(x => typeof x === "string").slice(0, 8) : [], best: Object.fromEntries(Object.values(SZ).map(z => [z, advNum(e && e.best && e.best[z], 0, 5, 0) | 0]))} } return SC.s }
     var stBest = z => (ST(), SC.e.best[SZ[z]]), stSave = () => { if (!AD.name || SC.k !== stKey()) return; advLS.set(SC.k, JSON.stringify(SC.s)); advLS.set("adv_story_end_v1:" + AD.name, JSON.stringify(SC.e)) };
-    // 시련 잠금: 21층부터는 같은 무대 이야기 2막을 끝내야 열린다. 이미 21층을 넘은 기록과 이야기가 아직 없는 무대는 잠그지 않는다
-    var stLock = (d, z = k.zone) => d >= 21 && !!STA[z] && (AD.mx[z] || 1) < 22 && stBest(z) < 2;
+    // 시련 잠금: 21층은 이야기 2막, 26층은 3막을 끝내야 열린다. 필요한 막 번호를 돌려준다(0이면 열림). 이미 21층을 넘은 기록과 이야기가 아직 없는 무대는 잠그지 않는다
+    var stLock = (d, z = k.zone) => !STA[z] ? 0 : d >= 26 && stBest(z) < 3 ? 3 : d >= 21 && (AD.mx[z] || 1) < 22 && stBest(z) < 2 ? 2 : 0;
 
-    var aURL = n => `a/${n}.webp?v=209403e4`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
+    var aURL = n => `a/${n}.webp?v=62b44e62`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
     document.body.insertAdjacentHTML("beforeend", `<div id="stn" hidden></div><div id="sty" hidden role="dialog" aria-label="이야기"><div id="syB"></div><div id="syL" hidden></div><canvas id="syC"></canvas><img id="syP" alt="" hidden><div id="syV"></div><div id="syF"></div><div id="syR"></div><div id="syX"><b id="syN"></b><p id="syT" aria-live="polite"></p><div id="syA"></div><i id="syM">▼</i></div><button id="syS" class="btn q" hidden>건너뛰기</button></div><div id="stT" role="status"></div>`);
     Dt("goal").insertAdjacentHTML("afterend", '<div id="stq"></div>');
 
@@ -24526,28 +24608,61 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
 
     /* ----- 이야기 전용 막 ----- */
-    // 난이도: 무대에 처음 들어간 때의 레벨에 맞춰 고정한다. 장비는 치지 않아서 좋은 장비를 끼면 그만큼 쉽다
-    var stPow = z => { let S = ST(), a = SZ[z]; if (!S.power[a]) S.power[a] = Math.round(advStat({}).pw); return S.power[a] };
+    // 난이도: 막에 들어갈 때 맨몸 전투력과 지금 전투력의 사이(지금 쪽에 더 가깝게). 좋은 장비일수록 쉽지만 한 방에 끝나지는 않는다
+    // 세 번 져서 쉽게 하면 power.iceE 에 몇 퍼센트로 할지 적는다
+    var stPow = z => Math.round(advStat({}).pw ** .15 * Math.max(ne.pw, 1) ** .85 * (ST().power[SZ[z] + "E"] || 100) / 100);
     var stDrop = () => k.story ? .4 : 1;
     function stMap(M) {         // 사냥 지도를 막 지도로: 보스 대신 정예 무리, 상자와 도둑 없음
-        for (let m of M.rooms) { m.chest = 0; m.goblin = 0; m.waves = m.waves.map(w => w.filter(x => x !== "goblin")) } let b = M.boss, A = k.act; b.waves = A ? [["miner", "husk", "husk", "shaman", "warrior*"], ["warrior*", "golem", "srogue*", "shaman"]] : [["miner", "miner", "husk", "husk", "shaman"], ["warrior*", "srogue*", "miner", "miner"]];
-        if (!A) for (let m of M.rooms) if (m.kind === "mid") m.waves = [["miner", "miner", "husk", "husk", "golem"]]; return M
+        for (let m of M.rooms) { m.chest = 0; m.goblin = 0; m.waves = m.waves.map(w => w.filter(x => x !== "goblin")) } let A = STA[k.zone][k.act], c = L => L.map(w => [...w]); M.boss.waves = c(A.fin); M.last.waves = c(A.mid);
+        // 꼭 들를 옆방: 막다른 방부터 고르고 큰길처럼 화살표와 자동 사냥이 찾아간다
+        M.req = M.rooms.filter(m => m.kind === "side").sort((a, b) => a.links.length - b.links.length).slice(0, A.sd || 0).sort((a, b) => a.u - b.u); for (let m of M.req) m.main = 1; return M
     }
-    var stHud = () => { let e = Dt("stq"); if (!k.story) return e.textContent = ""; let A = STA[k.zone][k.act], w = (k.poi || []).find(p => p.must && !p.done && p.room.clear); e.textContent = `${k.act + 1}막 ${A.n} · ${w ? w.n + " 살펴보기" : k.stEnd ? "마을로 돌아간다" : A.goal}` };
+    var stHud = () => { let e = Dt("stq"); if (!k.story) return e.textContent = ""; let A = STA[k.zone][k.act], w = (k.poi || []).find(p => p.must && !p.done && p.room.clear); let L = (k.poi || []).filter(p => p.step), n = L.filter(p => p.done).length; e.textContent = `${k.act + 1}막 · ${w ? w.n + (w.brk ? " 부수기" : w.brz ? " 불 켜기" : " 살펴보기") : k.stEnd ? "마을로 돌아간다" : stReady() ? "마지막 방으로 간다" : A.goal}${L.length ? ` (${n}/${L.length})` : ""}${k.car ? " · 병사를 업고 있다" : ""}` };
     async function stAct(z, a, wp = 0) {
-        stHide(); Vm(); if (!k.story) k.hd = [k.zone, k.depth]; let first = k.mode !== "play"; k.story = 1; k.act = a; k.wp = wp; k.stE = 0; k.sd = 0; k.sr = Math.max(40, Math.round(stPow(z) * STA[z][a].f)); k.zone = z; k.depth = a + 1; first && advSetAuto(!1); goFloor(a + 1)
+        stHide(); Vm(); if (!k.story) k.hd = [k.zone, k.depth]; let first = k.mode !== "play"; k.story = 1; k.act = a; k.wp = wp; k.mt = -1; k.sd = 0; k.car = 0; k.sr = Math.max(40, Math.round(stPow(z) * STA[z][a].f)); k.sdd = 1; while (k.sdd < 60 && REQ[k.sdd + 1] <= k.sr) k.sdd++; k.zone = z; k.depth = a + 1; first && advSetAuto(!1); goFloor(a + 1)
     }
     function stFloor() {        // 막에 막 들어왔을 때 (Mm 끝)
-        k.poi = []; k.stEnd = 0; SOL.obj && (SOL.obj.visible = !1); WAL.m && (WAL.m.visible = !1); if (!k.story) return stHud(); let S = ST(), A = STA[k.zone][k.act], z = SZ[k.zone], old = S.act[z] > k.act, M = MAP.main;
+        k.poi = []; k.stEnd = 0; k.stp = 0; stObj(); SOL.obj && (SOL.obj.visible = !1); WAL.m && (WAL.m.visible = !1); if (!k.story) return stHud(); let S = ST(), A = STA[k.zone][k.act], z = SZ[k.zone], old = S.act[z] > k.act, M = MAP.main;
         for (let p of A.poi) {
-            if (p.if && !p.if()) continue; if (p.dia ? S.found.diaries.includes(p.dia) : p.id === "oil" ? S.flags.orenOil : p.wall ? S.rooms.includes("feast") : old) continue;
-            let m = M[p.at < 0 ? M.length + p.at : p.at], q = p.at === 0 ? tn(m.r + 1.5, m.u + 3.2) : stSpot(m, p.wall ? .8 : .42), o = {...p, ...q, room: m, done: 0}; k.poi.push(o); if (p.statue) solOn(o); if (p.wall) walOn(o, m)
+            if (p.if && !p.if()) continue; if (p.dia ? S.found.diaries.includes(p.dia) : p.id === "oil" ? S.flags.orenOil : p.wall ? S.rooms.includes("feast") : old && S.seenScenes.includes("poi_" + p.id)) continue;
+            let R = MAP.req || [], m = p.sd !== void 0 ? R[p.sd] || M[1 + p.sd] : M[p.at < 0 ? M.length + p.at : p.at], q = p.at === 0 ? tn(m.r + 1.5, m.u + 3.2) : stSpot(m, p.wall ? .8 : .42), o = {...p, ...q, room: m, done: 0}; k.poi.push(o); if (p.statue) solOn(o); if (p.wall) walOn(o, m); if (p.brz || p.brk) objOn(o)
         }
         let wk = [k.zone, k.act, 0].join("_"); S.way.includes(wk) || S.way.push(wk);
         if (k.wp) { let i = M.length - 3; for (let m of MAP.rooms) if (m.kind !== "boss" && m !== M[M.length - 2]) m.clear = 1, m.seen = 1, m.known = 1; let a = M[Math.max(0, i)], p = tn(a.r, a.u - 1); T.x = p.x; T.z = p.z; k.room = a.id; qe.set(T.x, 0, T.z) }
-        oo(`${k.act + 1}막. ${A.n}`, Zn0().n, 2800); io("길을 따라가세요"); stHud(); stSave(); if (!S.seenScenes.includes("open" + k.zone + k.act)) da(1.6, () => stGo(() => stPlay(A.open(), null, {id: "open" + k.zone + k.act})))
+        oo(A.n, `${k.act + 1}막. ${A.t}`, 2800); io("길을 따라가세요"); stHud(); stSave(); if (!S.seenScenes.includes("open" + k.zone + k.act)) da(1.6, () => stGo(() => stPlay(A.open(), null, {id: "open" + k.zone + k.act})))
     }
     var stSpot = (m, f) => { let c = tn(m.r, m.u); for (let i = 0; i < 140; i++) { let a = Ot(0, 6.28), p = tn(m.r + Math.cos(a) * m.R * f * (i > 60 ? .65 : 1), m.u + Math.sin(a) * m.R * f * (i > 60 ? .65 : 1)); if (f > .7 && i < 110 && p.x + p.z > c.x + c.z - 5) continue; if (fi(p.x, p.z) > 1.4 && $o.every(b => b.off || Math.hypot(b.x - p.x, b.z - p.z) > b.r + 1.6) && !m.links.some(n => { let L = MAP.rooms[n], d = Math.atan2(L.u - m.u, L.r - m.r); return f > .7 && Math.cos(a - d) > .6 })) return p } return tn(m.r, m.u) };
+    // 화로와 쇠사슬: 막마다 새로 놓고 다음 막에 치운다
+    var OBS = [], OBG = {};
+    function stObj() { for (let m of OBS) Qe.remove(m); OBS.length = 0; k.lit = []; for (let i = jf.length - 1; i >= 0; i--) if (jf[i].fk) jf.splice(i, 1) }
+    function objOn(o) {
+        let c = 0x3a3440, key = o.brz ? "brz" : "brk"; if (!OBG[key]) OBG[key] = An(o.brz ? [Wo(.1, .24, 1, 0, .5, 0, c), Wo(.52, .26, .34, 0, 1.12, 0, c)] : [Wo(.42, .5, .5, 0, .25, 0, c), ...Array.from({length: 7}, (_, i) => mn(i % 2 ? .42 : .16, .5, i % 2 ? .16 : .42, 0, .7 + i * .42, 0, 0x6f8494))]);
+        let m = new $t(OBG[key], WORLD.iron); m.castShadow = !0; m.position.set(o.x, 0, o.z); m.scale.setScalar(o.brz ? 1.25 : 1.15); Qe.add(m); OBS.push(m); o.m = m; o.c = {x: o.x, z: o.z, r: .6}; $o.push(o.c); if (o.brk) o.hit = 0, jf.push(o.jf = {fk: 1, m: {visible: !0}, on: !0, fuse: 0, x: o.x, z: o.z, c: {}})
+    }
+    function brkHit(o) {
+        o.hit++; ee("stone"); ee("bone"); Rn(.35); Nt.chips(o.x, 1.4, o.z, 14, 0x9fc4da, 6, .2); Nt.spark(o.x, 1.4, o.z, {vy: 2, l: .4, s: .8, c: [1, 1.8, 2.6]}); if (o.hit < 3) { ro(o.x, 3, o.z, o.hit === 1 ? "금이 간다" : "거의 끊어졌다", "#bfe4ff", 1.2); return }
+        o.jf.on = !1; o.c.off = !0; o.m.visible = !1; ee("boom"); Rn(.8); Nt.blast(o.x, o.z, 4, [.5, 1.4, 2.4], .7); o.done = 1; stFind(o)
+    }
+    // 살핀 뒤: 장면을 보여 주고, 덮치는 무리가 있으면 그 방을 다시 닫는다
+    function stFind(o) {
+        let L = o.step ? STEP[o.step].L()[Math.min(2, k.stp++)] : o.s(), id = "poi_" + o.id; if (o.brz) k.lit.push(o), ee("fire"), Nt.blast(o.x, o.z, 3, [2.4, 1.2, .3], .6);
+        let go = () => { if (!stGo(() => stPlay(L, () => { if (o.id === "soldier") ST().flags.letter = !0; stHud(); stSave(); o.amb && stAmb(o) }, {id, bg: o.step && STEP[o.step].bg}))) da(.5, go) }; go()
+    }
+    function stAmb(o) { let m = o.room; m.waves = o.amb.map(w => [...w]); m.wave = 0; m.clear = 0; m.on = 1; LOCK = m; ee("omen"); Cn.mood(1); Rn(.5); oo("덮쳐 온다", "모두 쓰러뜨리면 길이 열립니다", 1900); wave(m) }
+    // 마지막 방은 할 일을 다 해야 열린다
+    var stReady = () => !k.story || (MAP.req || []).every(m => m.clear) && !(k.poi || []).some(o => o.must && !o.done);
+    function stGate() {
+        let B = MAP.boss; if (B.clear || B.on || stReady()) return; let L = MAP.last, a = Math.atan2(L.u - B.u, L.r - B.r), d = B.R + .4; if (Math.random() < .5) { let w = Ot(-3.4, 3.4), q = tn(B.r + Math.cos(a) * d - Math.sin(a) * w, B.u + Math.sin(a) * d + Math.cos(a) * w); Nt.spark(q.x, .1, q.z, {vy: Ot(2, 5), g: 0, l: .6, s: .8, sp: .3, c: Zn0().gate}) }
+        let [r, u] = pa(T.x, T.z), e = Math.hypot(r - B.r, u - B.u); if (e > B.R + 1.6) return; let v = tn(B.r + (r - B.r) / (e || 1) * (B.R + 1.6), B.u + (u - B.u) / (e || 1) * (B.R + 1.6)); T.x = v.x; T.z = v.z; if (!(k.gtT > k.play)) { k.gtT = k.play + 4; ee("stone"); let p = (k.poi || []).find(o => o.must && !o.done); oo("문이 얼어붙어 있다", p ? `먼저 할 일: ${p.n}` : "아직 들르지 않은 방이 있습니다", 2200) }
+    }
+    // 이야기 속 이름 있는 상대
+    function stMob(o) {
+        o.fan = null; if (k.act === 2 && LOCK === MAP.boss && o.kind === "guard") { o.nm = "수문장 카렌"; o.fan = [-.42, 0, .42]; o.hp = o.max = o.max * 2.6 * (ST().choice.karen === "elia" ? .9 : 1) }
+        if (k.act === 2 && o.el && (k.poi || []).some(p => p.id === "left" && p.done && p.room === LOCK)) o.nm = "두고 온 병사"
+    }
+    function stWave(m) { let A = STA[k.zone][k.act]; if (m === MAP.boss && A.cry) { oo(A.cry[m.wave], `${m.wave + 1} / ${A.cry.length}`, 2200); ee("fire"); let c = tn(m.r, m.u); for (let i = 0; i < 24; i++) Nt.spark(c.x + Ot(-.6, .6), .3, c.z + Ot(-.6, .6), {vy: Ot(2, 5), g: 0, l: 1.4, s: .6, c: [2.4, 1.6, .9]}) } }
+    function stHalf() { let A = STA[k.zone][k.act]; if (!A.half || k.hf) return; k.hf = 1; let go = () => { if (!k.boss || !alive(k.boss)) return; if (!stGo(() => stPlay(A.half(), null, {id: "half" + k.zone + k.act}))) da(.4, go) }; da(1.5, go) }
+    function stLoot(i) { let S = ST(), L = [advDrop("boss", 2)]; if (!S.flags.hgl) { S.flags.hgl = !0; L.push(...bossRare()); if (DD() >= RARE && !L.some(x => x.q >= 3)) L.push(advMake(DD() * 2 + 1, 3)) } for (let x of L) Jr(x, i.x, i.z); for (let n = 0; n < 6; n++) Zn.push(ga({gold: gold(55)}, i.x, i.z)); Zn.push(ga({stone: 8}, i.x, i.z)); da(.9, () => { for (let n of Zn) n.mag = !0 }) }
     var stGo = f => k.mode === "play" && T.st !== "dead" && !SY ? (f(), !0) : !1;
 
     // 선 채로 언 병사
@@ -24565,58 +24680,61 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 매 프레임: 살피는 곳 빛, 다가가면 장면
     var stLa = 0;
     function stTick(i) {
-        if (!k.story || !k.poi) return; let near = null;
+        if (!k.story || !k.poi) return; let near = null; stGate(); for (let o of k.lit || []) if (Math.random() < i * 26) Nt.spark(o.x + Ot(-.3, .3), 1.6, o.z + Ot(-.3, .3), {vy: Ot(1.5, 3.4), g: 0, l: .7, s: .5, c: [2.6, 1.1, .2]});
         for (let o of k.poi) {
             if (o.done) continue; let d = Math.hypot(o.x - T.x, o.z - T.z); if (o.wall) { if (o.jf.fuse) { o.jf.fuse = 0; if (!(o.cd > k.play)) o.cd = k.play + .35, walHit(o); if (o.done) continue } if ((stLa -= i) < 0) { stLa = Ot(.9, 1.5); WAL.hit || stFeast(po(1 - (d - 3) / 26, 0, 1) ** 2 * .8) } if (d < 9 && Math.random() < i * 9) Nt.spark(o.x + o.nx * .5 + Ot(-1.4, 1.4) * o.nz, Ot(.2, 2.8), o.z + o.nz * .5 - Ot(-1.4, 1.4) * o.nx, {vy: .3, g: 0, l: 1.1, s: .12, c: [2.4, 1.3, .35]}); if (d < 6 && !o.sd && !LOCK) { o.sd = 1; io("벽 너머에서 웃음소리가 난다. 벽을 쳐 보자"); stToast("벽 너머에서 웃음소리가 난다") } continue }
-            if (!o.room.clear) continue; if ((o.t = (o.t || 0) - i) < 0) { o.t = 1; Nt.blast(o.x, o.z, 1.7, [1.7, 1.3, .4], .95) } if (Math.random() < i * 16) Nt.spark(o.x + Ot(-.4, .4), Ot(0, .5), o.z + Ot(-.4, .4), {vy: Ot(1.4, 3), g: 0, l: 1.2, s: .12, c: [2.2, 1.7, .5]}); if (d < 2.3 && !LOCK) near = o
+            if (o.brk && o.jf.fuse) { o.jf.fuse = 0; if (o.room.clear && !LOCK && !(o.cd > k.play)) { o.cd = k.play + .35; brkHit(o); if (o.done) continue } } if (!o.room.clear) continue; if (o.brk && !LOCK && AD.auto && d < 2.6 && !(o.cd > k.play)) { o.cd = k.play + .6; brkHit(o); if (o.done) continue } if (o.brk && d < 5 && !o.sd && !LOCK) { o.sd = 1; io("쇠사슬을 세 번 쳐서 끊으세요") } if ((o.t = (o.t || 0) - i) < 0) { o.t = 1; Nt.blast(o.x, o.z, 1.7, [1.7, 1.3, .4], .95) } if (Math.random() < i * 16) Nt.spark(o.x + Ot(-.4, .4), Ot(0, .5), o.z + Ot(-.4, .4), {vy: Ot(1.4, 3), g: 0, l: 1.2, s: .12, c: [2.2, 1.7, .5]}); if (d < 2.3 && !LOCK && !o.brk) near = o
         }
-        if (near && stGo(() => { })) { let o = near; o.done = 1; if (o.dia) { ST().found.diaries.push(o.dia); stPlay([`|${josa(o.n, "을", "를")} 주웠다.`, `|「${STDIA[o.dia][0]}」\n${STDIA[o.dia][1]}`], () => stToast(`일기 조각 ${ST().found.diaries.length}/20`)) } else { let id = "poi_" + o.id; stPlay(o.s(), () => { if (o.id === "soldier") ST().flags.letter = !0; stSave() }, {id}) } }
+        if (near && stGo(() => { })) { let o = near; o.done = 1; if (o.dia) { ST().found.diaries.push(o.dia); stPlay([`|${josa(o.n, "을", "를")} 주웠다.`, `|「${STDIA[o.dia][0]}」\n${STDIA[o.dia][1]}`], () => stToast(`일기 조각 ${ST().found.diaries.length}/20`)) } else stFind(o) }
     }
     // 자동 사냥과 화살표가 갈 곳: 치운 방의 살필 곳을 먼저 들른다
     var stWay = () => { if (!k.story || LOCK) return null; let L = (k.poi || []).filter(o => o.must && !o.done && o.room.clear); if (!L.length) return null; L.sort((a, b) => qn(a, T) - qn(b, T)); let o = L[0], p = MAP.rooms[k.room] === o.room ? null : mapPath(k.room, m => m === o.room); return p ? wayTo(MAP.rooms[p[0]]) : {x: o.x, z: o.z} };
-    function stEnter(m) { if (k.story && m.kind === "boss") { let L = STA[k.zone][k.act].last; io("마지막 방입니다"); oo(L[0], L[1], 2600); fxFlash("#bfe4ff"); buzz(80) } if (k.story && m.kind === "mid") { oo("안쪽 문", "여기까지 오면 지도에 표시됩니다", 2200) } }
+    function stEnter(m) { if (k.story && m.kind === "boss") { let L = STA[k.zone][k.act].last; io("마지막 방입니다"); oo(L[0], L[1], 2600); fxFlash("#bfe4ff"); buzz(80); k.hf = 0; let A = STA[k.zone][k.act], id = "meet" + k.zone + k.act; if (A.meet && k.mt !== k.act) { k.mt = k.act; stGo(() => stPlay(A.meet(), null, {id})) } } if (k.story && m.kind === "mid") { oo(STA[k.zone][k.act].pl[1], "여기까지 오면 지도에 표시됩니다", 2200) } }
     function stClear(m) {
-        if (!k.story) return; let S = ST(), z = k.zone, A = STA[z][k.act], id = z + k.act; if (m.kind === "mid") { let w = [z, k.act, 1].join("_"); if (!S.way.includes(w)) S.way.push(w), stToast("지도에 새 지점이 켜졌습니다"), stSave(); if (A.rise && !S.seenScenes.includes("rise" + id)) da(1.4, () => stGo(() => stPlay(A.rise(), null, {id: "rise" + id}))) } stHud(); if (m.kind === "start" && k.poi.some(o => o.at === 0 && !o.done)) io("빛나는 곳을 살펴보세요"); if (m.kind !== "boss") return;
-        k.stEnd = 1; stHud(); io("이야기가 이어집니다"); fxFlash("#fff"); ee("legend"); let fin = () => { for (let n of Zn) n.mag = !0; da(1.6, () => { if (!stGo(() => stPlay(A.end(), () => stDone(z, k.act), {id: "end" + id}))) fin() }) }; fin()
+        if (!k.story) return; let S = ST(), z = k.zone, A = STA[z][k.act], id = z + k.act; if (m.kind === "mid") { let w = [z, k.act, 1].join("_"); if (!S.way.includes(w)) S.way.push(w), stToast("지도에 새 지점이 켜졌습니다"), stSave(); if (k.car) { k.car = 0; S.flags.safe = !0; da(1.2, () => stGo(() => stPlay(A.safe(), () => { stHud(); stToast("병사를 안뜰까지 데려다주었습니다"); stSave() }))) } if (A.rise && !S.seenScenes.includes("rise" + id)) { let go = n => da(n, () => stGo(() => stPlay(A.rise(), null, {id: "rise" + id})) || T.st === "dead" || go(.6)); go(1.4) } } stHud(); if (m.kind === "start" && k.poi.some(o => o.at === 0 && !o.done)) io("빛나는 곳을 살펴보세요"); if (m.kind !== "boss") return;
+        k.stEnd = 1; stHud(); io("이야기가 이어집니다"); fxFlash("#fff"); ee("legend"); let fin = () => { for (let n of Zn) n.mag = !0; da(k.act === 4 ? 4.2 : 1.6, () => { if (!stGo(() => stPlay(A.end(), () => stDone(z, k.act), {id: "end" + id}))) fin() }) }; fin()
     }
     function stDone(z, a) {
-        let S = ST(), q = SZ[z], first = S.act[q] <= a; S.act[q] = Math.max(S.act[q], a + 1); SC.e.best[q] = Math.max(SC.e.best[q], a + 1); S.stageOrder.includes(q) || S.stageOrder.push(q); if (first) stReward(z + a, a ? {g: 1500, s: 25, t: "성채에서 돌아온 사람에게. 마을 사람들이 모았습니다."} : {g: 800, s: 15, t: "편지를 가져다준 사람에게."});
-        stSave(); advSave(); goHome(); stToast(first && a === 1 ? "시련의 서리 21층이 열렸습니다" : first ? "우편함에 선물이 왔습니다" : `${a + 1}막을 다시 마쳤습니다`)
+        let S = ST(), q = SZ[z], first = S.act[q] <= a; S.act[q] = Math.max(S.act[q], a + 1); SC.e.best[q] = Math.max(SC.e.best[q], a + 1); S.stageOrder.includes(q) || S.stageOrder.push(q); if (a === 4) S.relics[q] = !0; if (first) stReward(z + a, [{g: 800, s: 15, t: "편지를 가져다준 사람에게."}, {g: 1500, s: 25, t: "성채에서 돌아온 사람에게. 마을 사람들이 모았습니다."}, {g: 2500, s: 35, t: "수문이 열린 날. 마을에 물이 다시 흐릅니다."}, {g: 3500, s: 45, t: "차 한 잔 값. 보낸 사람 이름은 없습니다."}, {g: 6000, s: 80, t: "성문이 닫혔습니다. 이제 아무도 춥지 않을 겁니다."}][a]);
+        stSave(); advSave(); goHome(); stToast(first && a === 1 ? "시련의 서리 21층이 열렸습니다" : first && a === 2 ? "시련의 서리 26층이 열렸습니다" : first && a === 4 ? "유물 「얼음 심장」을 얻었습니다" : first ? "우편함에 선물이 왔습니다" : `${a + 1}막을 다시 마쳤습니다`)
     }
     // 보상은 사냥 저장을 직접 고치지 않고 우편함으로 보낸다. 같은 보상은 한 번만
     function stReward(id, r) { let S = ST(), n = T.cls + "_" + id; if (S.rewardsSent.includes(n)) return; S.rewardsSent.push(n); AD.mail.n = (AD.mail.n || []).concat({id: n, f: "마지막 마을", ...r}).slice(-30) }
     var stSd = 0;
     function stDead() {         // 세 번 지면 쉽게 할지 묻는다
-        k.sd = (k.sd || 0) + 1; let up = () => k.mode === "dead" && Dt("rev").click(); if (k.sd % 3) { AD.auto && setTimeout(up, 1600); return } setTimeout(() => { if (k.mode !== "dead" || SY) return; stPlay(["|조금 쉽게 할까요? 이야기는 그대로입니다.", {ask: [["쉽게 한다", () => { k.sr = Math.round(k.sr * .72); ST().power[SZ[k.zone]] = Math.round(ST().power[SZ[k.zone]] * .72); return [] }], ["이대로 한다", []]]}], up, {bg: "bg_c1", air: "snow"}) }, 900)
+        k.sd = (k.sd || 0) + 1; let up = () => k.mode === "dead" && Dt("rev").click(); if (k.sd % 3) { AD.auto && setTimeout(up, 1600); return } setTimeout(() => { if (k.mode !== "dead" || SY) return; stPlay(["|조금 쉽게 할까요? 이야기는 그대로입니다.", {ask: [["쉽게 한다", () => { k.sr = Math.round(k.sr * .72); let E = SZ[k.zone] + "E", P = ST().power; P[E] = Math.max(25, Math.round((P[E] || 100) * .72)); return [] }], ["이대로 한다", []]]}], up, {bg: "bg_c1", air: "snow"}) }, 900)
     }
-    function stLeave() { if (!k.hd) return; k.story = 0; k.sr = 0; k.poi = []; SOL.obj && (SOL.obj.visible = !1); WAL.m && (WAL.m.visible = !1); let [z, d] = k.hd; k.hd = null; k.zone = z; k.depth = d; stHud(); ZL.cur !== z && zoneSet(z).catch(e => console.error(e)) }
+    function stLeave() { if (!k.hd) return; k.story = 0; k.sr = 0; k.car = 0; stObj(); k.poi = []; SOL.obj && (SOL.obj.visible = !1); WAL.m && (WAL.m.visible = !1); let [z, d] = k.hd; k.hd = null; k.zone = z; k.depth = d; stHud(); ZL.cur !== z && zoneSet(z).catch(e => console.error(e)) }
 
     /* ----- 마을 ----- */
     var stOn = 0;               // 마을 화면을 보고 있는가
     function stOpen() { Cn.start(); stOn = 1; if (ST().on) return stTown(); stBell(); stPlay(ST_OPEN(), () => { ST().on = 1; stSave(); stTown() }, {id: "open"}) }
     function stSpecial(n) {
         let S = ST(), f = S.flags, c = S.choice; if (n === "orn") { if (f.letter && !c.letter) return [ST_LETTER()]; if (c.letter === "hidden" && S.act.ice >= 2 && !f.orenLie) return [ST_HIDDEN()]; if (c.letter && !f.orenAsk) return [ST_OIL()]; if (f.orenOil === !0) return [ST_OIL2()] }
-        if (n === "mor" && S.found.shards.length && !f.shardMor) return [ST_SHARD(), () => { f.shardMor = !0 }]; return null
+        if (n === "sil" && S.relics.ice && !c.sillaWill) return [ST_WILL()]; if (n === "mor" && S.found.shards.length && !f.shardMor) return [ST_SHARD(), () => { f.shardMor = !0 }]; return null
     }
     var stNew = n => !!stSpecial(n) || ST().told[n] !== stN() + 1;
-    function stTalk(n) { ee("click"); let sp = stSpecial(n), S = ST(), L = sp ? sp[0] : STALK[n][Math.min(stN(), 2)]; if (!sp) S.told[n] = stN() + 1; stPlay(L, () => { sp && sp[1] && sp[1](); stSave(); stTown() }, {bg: "bg_v", air: n === "mor" ? "ember" : "ash", id: sp ? null : `talk_${n}${stN()}`}) }
+    function stTalk(n) { ee("click"); let sp = stSpecial(n), S = ST(), L = sp ? sp[0] : STALK[n][Math.min(stN(), STALK[n].length - 1)]; if (typeof L === "function") L = L(); if (!sp) S.told[n] = stN() + 1; stPlay(L, () => { sp && sp[1] && sp[1](); stSave(); stTown() }, {bg: "bg_v", air: n === "mor" ? "ember" : "ash", id: sp ? null : `talk_${n}${stN()}`}) }
     var stHide = () => Dt("stn").hidden = !0;
     // 지금 할 일 하나: 마을에서든 메뉴에서든 이것만 보면 된다
-    function stNext1() { let S = ST(), f = S.flags, a = S.act.ice; if (f.letter && !S.choice.letter) return {t: "묘지기 오른에게 편지를 전하세요", b: "오른 만나기", x: "orn"}; if (a < 2) return {t: `서리의 성채 ${a + 1}막 「${STA.c[a].n}」`, b: "들어가기", h: `c.${a}.0`}; if (f.orenOil === !0) return {t: "오른에게 등불 기름을 가져다주세요", b: "오른 만나기", x: "orn"}; if (f.orenAsk && !f.orenOil) return {t: "2막 창고에서 등불 기름을 찾으세요", b: "바로 가기", h: "c.1.0"}; if (!S.rooms.includes("feast")) return {t: "2막 벽 너머 웃음소리를 찾아보세요", b: "바로 가기", h: "c.1.0"}; return null }
+    function stNext1() { let S = ST(), f = S.flags, a = S.act.ice; if (f.letter && !S.choice.letter) return {t: "묘지기 오른에게 편지를 전하세요", b: "오른 만나기", x: "orn"}; if (a < STA.c.length) return {t: `서리의 성채 ${a + 1}막 「${STA.c[a].n}」`, b: "들어가기", h: `c.${a}.0`}; if (!S.choice.sillaWill) return {t: "실라에게 하르겐의 마지막 말을 전하세요", b: "실라 만나기", x: "sil"}; if (f.orenOil === !0) return {t: "오른에게 등불 기름을 가져다주세요", b: "오른 만나기", x: "orn"}; if (f.orenAsk && !f.orenOil) return {t: "2막 창고에서 등불 기름을 찾으세요", b: "바로 가기", h: "c.1.0"}; if (!S.rooms.includes("feast")) return {t: "2막 벽 너머 웃음소리를 찾아보세요", b: "바로 가기", h: "c.1.0"}; return null }
     var stMark = (z, a, w) => { let f = ST().flags; return z === "c" && a === 1 && w === 0 && ST().act.ice >= 1 && (f.orenAsk && !f.orenOil || ST().act.ice > 1 && !ST().rooms.includes("feast")) };
     function stMapH() {         // 지도: 막마다 입구와 안쪽 두 지점
-        let S = ST(), dot = (z, a, w) => { let on = S.way.includes([z, a, w].join("_")), now = !w && S.act[SZ[z]] === a, ok = on || now; return `<button class="${ok ? "on" : ""}${now ? " now" : ""}" ${ok ? `data-h="${z}.${a}.${w}"` : "disabled"}>${stMark(z, a, w) ? "<u>!</u>" : ""}<i></i><small>${w ? "안쪽" : "입구"}</small></button>` };
-        return Object.keys(STG).map(z => { let G = STG[z], L = STA[z]; if (!L) return `<div class="mp off" style="background-image:url(${aURL("bg_" + z + "0")})"><b>${G.n}</b><small>다음 이야기에서 열립니다</small></div>`; return `<div class="mp" style="background-image:url(${aURL("bg_" + z + "0")})"><b>${G.n} <em>${S.act[SZ[z]]}/5막</em></b><div class="mpl">${L.map((A, a) => `<div><span>${a + 1}막<br>${S.act[SZ[z]] >= a ? A.n : "?"}</span>${dot(z, a, 0)}${dot(z, a, 1)}</div>`).join("")}<div class="soon"><span>3막부터<br>준비 중</span></div></div></div>` }).join("")
+        let S = ST(), dot = (z, a, w) => { let on = S.way.includes([z, a, w].join("_")), now = !w && S.act[SZ[z]] === a, ok = on || now; let P = STA[z][a].pl; return `<button class="${ok ? "on" : ""}${now ? " now" : ""}" ${ok ? `data-h="${z}.${a}.${w}"` : "disabled"}>${stMark(z, a, w) ? "<u>!</u>" : ""}<i></i><small>${ok ? P[w] : "?"}</small></button>` };
+        return Object.keys(STG).map(z => { let G = STG[z], L = STA[z]; if (!L) return `<div class="mp off" style="background-image:url(${aURL("bg_" + z + "0")})"><b>${G.n}</b><small>다음 이야기에서 열립니다</small></div>`; return `<div class="mp" style="background-image:url(${aURL("bg_" + z + "0")})"><b>${G.n} <em>${S.act[SZ[z]]}/5막</em></b><div class="mpl">${L.map((A, a) => `<div><span>${a + 1}막<br>${S.act[SZ[z]] >= a ? A.n : "?"}</span>${dot(z, a, 0)}${dot(z, a, 1)}</div>`).join("")}</div></div>` }).join("")
     }
+    // 장소표: 퀘스트에서 이름으로 부를 수 있게 열쇠를 붙여 둔다. stPlace("tea") -> {z, a, w, n}
+    var PLACE = {gate: ["c", 0, 0], yard: ["c", 0, 1], hall: ["c", 1, 0], court: ["c", 1, 1], sluice: ["c", 2, 0], spear: ["c", 2, 1], tea: ["c", 3, 0], study: ["c", 3, 1], oath: ["c", 4, 0], throne: ["c", 4, 1]},
+        stPlace = id => { let [z, a, w] = PLACE[id]; return {z, a, w, n: STA[z][a].n, p: STA[z][a].pl[w], h: [z, a, w].join("."), on: ST().way.includes([z, a, w].join("_"))} };
     function stTown() {
         if (k.mode !== "menu") return; stOn = 1; let S = ST(), N = Dt("stn"), q = stNext1(), top = N.hidden ? 0 : N.scrollTop; N.hidden = !1; stSave();
         let bust = z => `<button data-s="${z}" class="${S.relics[SZ[z]] ? "on" : ""}" style="background-image:url(${aURL("b_" + z)})"><i>${STB[z]}</i></button>`;
-        N.innerHTML = `<div class="sth" style="background-image:linear-gradient(#0d060522,#0d0605 96%),url(${aURL("bg_v")})"><button class="btn q" data-x="out">첫 화면</button><h2>마지막 마을</h2><p>${advEsc(AD.name)} · ${CLS[T.cls].n} · 유물 ${stRel()}/4</p></div><div class="stb">${q ? `<div class="nxt"><span><small>지금 할 일</small><b>${q.t}</b></span><button class="btn" ${q.h ? `data-h="${q.h}"` : `data-t="${q.x}"`}>${q.b}</button></div>` : '<div class="nxt"><span><small>지금 할 일</small><b>여기까지 만들었습니다. 3막은 다음에 이어집니다</b></span></div>'}<h3>마을 사람들</h3><div class="snp">${Object.keys(STJ).map(n => `<button data-t="${n}"><span><img src="${aURL(STW[n][1])}" alt=""></span>${stNew(n) ? "<u>!</u>" : ""}<b>${STW[n][0]}</b><small>${STJ[n]}</small></button>`).join("")}</div><h3>지도</h3><div class="mps">${stMapH()}</div><h3>광장</h3><div class="sst">${Object.keys(STB).map(bust).join("")}<button data-s="me" class="me"><i>빈 자리</i></button></div><div class="stz"><button class="btn q" data-x="well">우물</button><button class="btn q" data-x="dia">일기 ${S.found.diaries.length}/20</button><button class="btn q" data-x="rm">비밀의 방 ${S.rooms.length}/8</button><button class="btn q" data-x="bag">가방</button></div></div>`; N.scrollTop = top
+        N.innerHTML = `<div class="sth" style="background-image:linear-gradient(#0d060522,#0d0605 96%),url(${aURL("bg_v")})"><button class="btn q" data-x="out">첫 화면</button><h2>마지막 마을</h2><p>${advEsc(AD.name)} · ${CLS[T.cls].n} · 유물 ${stRel()}/4</p></div><div class="stb">${q ? `<div class="nxt"><span><small>지금 할 일</small><b>${q.t}</b></span><button class="btn" ${q.h ? `data-h="${q.h}"` : `data-t="${q.x}"`}>${q.b}</button></div>` : '<div class="nxt"><span><small>지금 할 일</small><b>서리의 성채를 끝냈습니다. 화염의 심연은 다음에 이어집니다</b></span></div>'}<h3>마을 사람들</h3><div class="snp">${Object.keys(STJ).map(n => `<button data-t="${n}"><span><img src="${aURL(STW[n][1])}" alt=""></span>${stNew(n) ? "<u>!</u>" : ""}<b>${STW[n][0]}</b><small>${STJ[n]}</small></button>`).join("")}</div><h3>지도</h3><div class="mps">${stMapH()}</div><h3>광장</h3><div class="sst">${Object.keys(STB).map(bust).join("")}<button data-s="me" class="me"><i>빈 자리</i></button></div><div class="stz"><button class="btn q" data-x="well">우물</button><button class="btn q" data-x="dia">일기 ${S.found.diaries.length}/20</button><button class="btn q" data-x="rm">비밀의 방 ${S.rooms.length}/8</button><button class="btn q" data-x="bag">가방</button></div></div>`; N.scrollTop = top
     }
     function stList(t, H) { let N = Dt("stn"); N.innerHTML = `<div class="stb stl"><div class="hd"><h2>${t}</h2><button class="btn q" data-x="town">닫기</button></div>${H}</div>`; N.scrollTop = 0 }
     Dt("stn").addEventListener("click", e => {
         let b = e.target.closest("button"); if (!b || SY) return; let d = b.dataset, S = ST(); if (d.t) return stTalk(d.t); if (d.h) { ee("click"); let [z, a, w] = d.h.split("."); return stAct(z, +a, +w) } ee("click");
-        if (d.s) return stPlay(d.s === "me" ? ST_EMPTY() : [ST_STATUE[d.s]], stTown, {bg: "bg_v", air: "ash"}); if (d.x === "well") return stPlay(ST_WELL(), stTown, {bg: "bg_v", air: "ash"});
+        if (d.s) return stPlay(d.s === "me" ? ST_EMPTY() : [d.s === "c" && S.relics.ice ? ST_CRACK : ST_STATUE[d.s]], stTown, {bg: "bg_v", air: "ash"}); if (d.x === "well") return stPlay(ST_WELL(), stTown, {bg: "bg_v", air: "ash"});
         if (d.x === "town") return stTown(); if (d.x === "out") { stHide(); stOn = 0; return advMenu("home") } if (d.x === "bag") { stHide(); return advOpen() }
         if (d.x === "dia") return stList("일기 조각", S.found.diaries.map(x => STDIA[x] ? `<div class="dy"><b>${STDIA[x][0]}</b><p>${STDIA[x][1]}</p></div>` : "").join("") || '<p class="none">아직 찾지 못했습니다. 막마다 하나씩 있습니다.</p>');
         if (d.x === "rm") stList("비밀의 방", `<div class="rms">${Array.from({length: 8}, (_, i) => { let r = Object.keys(STR)[i]; return r && S.rooms.includes(r) ? `<div style="background-image:url(${aURL("rm_" + r)})"><b>${STR[r].n}</b></div>` : '<div class="no"><b>?</b></div>' }).join("")}</div>`)
@@ -24655,7 +24773,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 층에 들어설 때: 그 구간 그림이 잠깐 화면을 덮었다가 걷힌다
     function fxFloor() { FX.n = 0; Dt("fxC").className = ""; fxLow && (fxLow = 0); if (!FXQ()) return; let e = Dt("fxB"); e.style.backgroundImage = `url(${aURL(k.story ? STA[k.zone][k.act].bg : `bg_${k.zone}${dBand(k.depth || 1)}`)})`; fxCls("fxB", "on", 2300) }
     // 보스 등장: 위아래 검은 띠와 초상
-    function fxBoss(o) { if (!FXQ()) return; let I = Dt("fxI"); I.querySelector("img").src = aURL("b_" + k.zone); I.querySelector("b").textContent = o.nm; I.querySelector("i").textContent = `${Zn0().n} ${k.depth}층의 주인`; I.className = "x" + k.zone; Dt("msg").className = ""; fxCls("fxI", "on", 2700); fxFlash({c: "#bfe4ff", f: "#ff9a4a", l: "#e2dcff", p: "#b8f060"}[k.zone]); let c = FXC[k.zone]; for (let j = 0; j < 4; j++) da(.18 * j, () => Nt.blast(o.x, o.z, 3 + j * 3, c.map(v => v * .24), .8)); if (k.zone === "l") for (let j = 0; j < 5; j++) da(.15 * j, () => fxBolt(o.x + Ot(-5, 5), o.z + Ot(-5, 5))) }
+    function fxBoss(o) { if (!FXQ()) return; let I = Dt("fxI"); I.querySelector("img").src = aURL("b_" + k.zone); I.querySelector("b").textContent = o.nm; I.querySelector("i").textContent = k.story ? `${Zn0().n}의 주인` : `${Zn0().n} ${k.depth}층의 주인`; I.className = "x" + k.zone; Dt("msg").className = ""; fxCls("fxI", "on", 2700); fxFlash({c: "#bfe4ff", f: "#ff9a4a", l: "#e2dcff", p: "#b8f060"}[k.zone]); let c = FXC[k.zone]; for (let j = 0; j < 4; j++) da(.18 * j, () => Nt.blast(o.x, o.z, 3 + j * 3, c.map(v => v * .24), .8)); if (k.zone === "l") for (let j = 0; j < 5; j++) da(.15 * j, () => fxBolt(o.x + Ot(-5, 5), o.z + Ot(-5, 5))) }
     function fxRage() { fxFlash("#ff2a10", 500); let o = k.boss; if (!o) return; for (let j = 0; j < 14; j++) { let a = j / 14 * 6.283; Nt.crack(o.x + Math.cos(a) * 5, o.z + Math.sin(a) * 5, 1.6) } }
     function fxBossDead(o) { fxFlash("#fff", 900); let c = FXC[k.zone]; for (let j = 0; j < 6; j++) da(.09 * j, () => Nt.blast(o.x, o.z, 3 + j * 3, c.map(v => v * .32), .9)); FXQ() > 1 && da(.2, () => { for (let j = 0; j < 90; j++) Nt.spark(o.x + Ot(-2, 2), Ot(0, 5), o.z + Ot(-2, 2), {vy: Ot(2, 9), g: -.6, l: 2.2, s: .2, c}) }) }
     var fxBolt = (x, z) => { AD.bolts.push({a: [x + Ot(-2, 2), 13, z + Ot(-2, 2)], b: [x, .1, z], l: .22, c: "#d8ceff"}); Nt.blast(x, z, 1.8, [1.6, 1.4, 3], .35); Nt.burst(x, .3, z, 8, {sp: 6, up: 1.4, l: .35, s: .15, c: [1.8, 1.6, 3]}) };
@@ -24686,7 +24804,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     document.body.insertAdjacentHTML("beforeend", '<div id="fxD"></div>');
     function fxDrop(t, c) { let e = Dt("fxD"); e.innerHTML = `<small>${t.q === 4 ? "세트" : t.an ? "고대 에픽" : "에픽"}</small><b>${t.n}</b>`; e.style.setProperty("--c", c); fxCls("fxD", "on", 1500); buzz(60) }
     // 5·10·15·20층 첫 클리어 선물 (우편함으로, 무대와 층마다 한 번)
-    function firstClear() { let d = k.depth, id = `fc_${k.zone}${d}`; if (k.story || ![5, 10, 15, 20].includes(d) || AD.mail.r.includes(id)) return; AD.mail.r.push(id); AD.mail.n = (AD.mail.n || []).concat({id, f: `${Zn0().s} ${d}층 첫 정복`, t: "", g: d * 300, s: d * 6}).slice(-30); da(5, () => stToast("첫 정복 선물이 우편함에 왔습니다")) }
+    function firstClear() { let d = k.depth, id = `fc_${k.zone}${d}`; if (k.story || ![5, 10, 15, 20, 25, 30].includes(d) || AD.mail.r.includes(id)) return; AD.mail.r.push(id); AD.mail.n = (AD.mail.n || []).concat({id, f: `${Zn0().s} ${d}층 첫 정복`, t: "", g: d * 300, s: d * 6}).slice(-30); da(5, () => stToast("첫 정복 선물이 우편함에 왔습니다")) }
     (async () => {
         let i = t => (Dt("ld").textContent = t, new Promise(e => setTimeout(e, 30)));
         try {
