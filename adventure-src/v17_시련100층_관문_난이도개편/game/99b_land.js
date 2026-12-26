@@ -1,6 +1,7 @@
-    /* ===== 가로 화면 최적화 (12-26): 휴대폰을 눕혔을 때(높이가 낮은 가로) 메뉴를 넓게 쓰고 칸을 촘촘히.
+    /* ===== 가로 화면 최적화 (12-26): 휴대폰을 눕혔을 때(높이가 낮은 가로) 메뉴를 넓게 쓰고 칸을 촘촘히. 가로 화면에서는 메뉴를 가운데로(오른쪽 그림이 없는 화면).
        다른 창과 같은 파일을 고치지 않으려고 page.css 대신 여기서 스타일을 넣는다 ===== */
     document.head.insertAdjacentHTML("beforeend", `<style id="landcss">
+@media (min-aspect-ratio:1/1){#menu:not([data-v=start],[data-v=names],[data-v=new],[data-v=home],[data-v=pin],[data-v=cls])>div:not(#mart){margin:auto!important}#menu:not([data-v=start],[data-v=names],[data-v=new],[data-v=home],[data-v=pin],[data-v=cls]) #mart::after{background:#08080bb0!important}}
 @media (orientation:landscape) and (max-height:560px){
 #menu:not([data-v=start],[data-v=names],[data-v=new],[data-v=home],[data-v=pin],[data-v=cls])>div:not(#mart){width:min(94vw,1100px)!important;max-width:none!important;margin:0 auto!important}
 .chl{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important}.rdl{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}#mbox [data-hb=next]{padding:6px 12px!important;min-height:0!important;margin-bottom:6px!important}
