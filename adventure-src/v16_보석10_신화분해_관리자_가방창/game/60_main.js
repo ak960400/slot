@@ -335,7 +335,7 @@
         let e = k.mode === "play" && !Me.some(alive) && kg(i); if (ha.visible = !!e, e) { let n = Math.atan2(e.x - T.x, e.z - T.z), o = 2 + Math.sin(qr.value * 5) * .25; ha.position.set(T.x + Math.sin(n) * o, .14, T.z + Math.cos(n) * o), ha.rotation.y = n }
         Dm(i), Cn.tick(), zg(), (gm -= i) < 0 && (gm = .2, uo()); if (k.mode === "play" && (mmT -= i) < 0) mmT = .2, miniDraw()
     }
-    function Gg(i = .016) { if (!Dt("stn").hidden) return; if (k.mode === "menu") { Gf.length = 0; Fg(i); return csDraw(i) } zoomTick(i); k.mode === "bag" ? advDollDraw(i) : wc ? Ui.render() : Pi.render(Qe, sn), Fg(i) }
+    function Gg(i = .016) { if (!Dt("stn").hidden) return; if (k.mode === "menu") { Gf.length = 0; Fg(i); return t3On() ? void 0 : csDraw(i) } zoomTick(i); k.mode === "bag" ? advDollDraw(i) : wc ? Ui.render() : Pi.render(Qe, sn), Fg(i) }
     // 첫 화면: 내 직업이 가운데, 나머지 두 직업이 양옆 한 발 뒤에 선다
     // 배우 셋은 첫 화면 무대(98a_title.js)와 원정 동료를 같이 맡는다
     var cast = null;

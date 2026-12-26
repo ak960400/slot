@@ -80,7 +80,7 @@
     /* ===== 원정: 무대마다 하나, 어려움 세 단계 ===== */
     var XPL = ["보통", "어려움", "악몽"], XPF = {c: [15, 22, 30], f: [12, 20, 30], l: [10, 18, 30], p: [8, 18, 30]}, XPN = {c: "얼어붙은 맹세", f: "재가 된 맹세", l: "찢어진 맹세", p: "썩어 가는 맹세"}, XPO = [[2, 3], [4, 5], [7, 8]], XPD = {i: 0}, XPH = [[2.9, 1.7], [3.5, 2.1], [4.2, 2.5]];      // XPH: 괴물 체력배, 피해배 (셋이 갈 때 기준)
     var xpR = (z, x) => (AD.ext.xp || {})[z + x], xpOpen = (z, x) => !x || !!xpR(z, x - 1);
-    CHL.splice(2, 0, {id: "exp", n: "맹세의 원정", d: () => "다른 두 직업을 데리고 셋이 함께 싸웁니다", lv: 30, im: "xp3", go: () => advMenu("exp")});
+    CHL.splice(2, 0, {id: "exp", n: "맹세의 원정", d: () => "다른 두 직업을 데리고 셋이 함께 싸웁니다", lv: 30, im: "hr_k", go: () => advMenu("exp")});
     HVW.push((v, bk) => {
         if (v !== "exp") return ""; let W = ptWho(), S = ptSel(), x = AD.ext.xpI | 0, pw = c => c === T.cls ? ne.pw : altSt(c).pw;
         let who = RING.map(c => { let me = c === T.cls, ok = me || W.includes(c), on = me || S.includes(c); return `<button data-hb="xw:${c}" class="${on ? "on" : ""}${ok ? "" : " lk"}"${ok && !me ? "" : " disabled"}><img src="${aURL("h_" + c)}" alt=""><b>${CLS[c].n}${me ? " (나)" : ""}</b><small>${ok ? `레벨 ${clsLv(c)} · ${pw(c).toLocaleString()}` : "레벨 10부터"}</small><em>${me ? "직접 움직임" : ok ? on ? "같이 감" : "쉬는 중" : ""}</em></button>` }).join("");

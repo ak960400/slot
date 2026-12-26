@@ -4,7 +4,7 @@
     async function bragMake(i) {
         advNote("자랑 카드를 만드는 중"); await new Promise(r => setTimeout(r, 40)); try { await Promise.race([document.fonts.load('40px "Black Han Sans"', "DREADNIGHT 전투력" + AD.name + CLS[T.cls].n + (i ? i.n : "") + "0123456789,+"), new Promise(r => setTimeout(r, 2500))]) } catch { } let sheet = null; if (i) try { sheet = await icLoad(i.q) } catch { }
         let W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; let g = c.getContext("2d"), col = i ? advCol(i) : "#ffc658", eq = {...T.eq}; if (i && usable(i)) eq[i.s] = i; g.fillStyle = "#0c0608"; g.fillRect(0, 0, W, H);
-        await csShot(g, 1080, 930, col, eq);
+        if (!await t3Shot(g, 1080, 930, i ? t3Aura(col, 1.1) : t3Gear())) await csShot(g, 1080, 930, col, eq);
         { let G = g.createLinearGradient(0, 0, 0, 930); G.addColorStop(0, "#0c0608d0"); G.addColorStop(.16, "#0c060800"); G.addColorStop(.72, "#0c060800"); G.addColorStop(1, "#0c0608"); g.fillStyle = G; g.fillRect(0, 0, W, 931) }
         if (sheet) { let n = ICELL[i.s === "w" ? "w" + i.wt : i.s], z = sheet.width / 4, x = W - 300, y = 590, q = 230; g.fillStyle = "#0a0507"; g.fillRect(x, y, q, q); g.drawImage(sheet, n % 4 * z, (n >> 2) * z, z, z, x, y, q, q); g.strokeStyle = col; g.lineWidth = 6; g.shadowColor = col; g.shadowBlur = 30; g.strokeRect(x, y, q, q); g.shadowBlur = 0 }
         g.strokeStyle = col; g.lineWidth = 10; g.strokeRect(18, 18, W - 36, H - 36); g.textAlign = "left"; let F = (s, f = '"Black Han Sans"') => g.font = `${s}px ${f},"Noto Sans KR",sans-serif`;

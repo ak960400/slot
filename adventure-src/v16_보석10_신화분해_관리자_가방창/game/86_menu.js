@@ -24,7 +24,7 @@
     }
     var pend = "";
     function advMenu(v, x) {
-        let b = Dt("mbox"), H = ""; let v0 = AD.view; AD.view = v; Dt("menu").dataset.v = v.startsWith("mail") ? "mail" : v; csSet();
+        let b = Dt("mbox"), H = ""; let v0 = AD.view; AD.view = v; Dt("menu").dataset.v = v.startsWith("mail") ? "mail" : v; csSet(); martSet(T.cls);
         if (v === "names") { let L = advNames(); H = `${giftIn ? `<p class="mt gin"><b>선물이 도착했습니다</b><br>${L.length ? "받을 사람을 고르세요" : "이 브라우저에는 저장된 캐릭터가 없습니다. 하던 게임이 있으면 그 앱이나 브라우저에서 열어, 우편함에 카톡 글을 붙여 넣으세요."}</p>` : ""}<p class="mt">${L.length ? "누가 할까요?" : "이름을 넣으면 시작합니다"}</p><div class="nms">${L.map((n, i) => { let d = advRead(n) || {}; return `<button data-n="${i}"><b>${advEsc(n)}</b><small>${CLS[topCls(d)[0]].n} · 레벨 ${topCls(d)[1]}${d.pin ? " · 비번" : ""}</small></button>` }).join("")}</div><form id="nf"><input id="nn" maxlength="8" placeholder="새 이름" autocomplete="off" aria-label="새 이름"><button class="btn">만들기</button></form><p class="er" id="ner" role="alert"></p>` }
         if (v === "pin") H = `<p class="mt">${advEsc(x)}, 비번 4자리</p><form id="pf"><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비번 4자리"><button class="btn">들어가기</button></form><p class="er" id="ner" role="alert"></p>`;
         if (v === "cls") H = `<p class="mt"><b>${advEsc(pend)}</b>, 누구로 시작할까요?</p><div class="pk3">${RING.map(c => `<button data-cl="${c}"><span><b>${CLS[c].n}</b><small>${CLS[c].d}</small></span></button>`).join("")}</div><p class="pk0">나머지 두 사람도 언제든 키울 수 있습니다</p>`;

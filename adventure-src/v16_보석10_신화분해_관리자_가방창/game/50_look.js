@@ -116,6 +116,7 @@
     function zoomTick(i) { if (!ZO.on && k.mode !== "bag" && (ZO.hold -= i) < 0) ZO.to = 1; ZO.v += (ZO.to - ZO.v) * Math.min(1, i * (ZO.on ? 16 : 5)); if (ZO.to === 1 && ZO.v > .998) ZO.v = 1 }
     function advDollCam(asp) { let D0 = Math.max(5.6, 4.3 / asp), n = (1 - ZO.v) / .72, y = 1.08 + .92 * n; advDC.clearViewOffset(); advDS.fog.near = 8; advDS.fog.far = 20; advDC.aspect = asp; advDC.position.set(0, 1.55 + .5 * n, D0 * ZO.v); advDC.lookAt(0, y, 0); advDC.updateProjectionMatrix() }
     function advDollDraw(dt) {
+        if (t3On()) return;     // 원래 주인공 그림 장면이 그 자리를 그린다
         csSolo(advDK.cls); csBack(dt, .62); CST.x = Math.sin(qr.value * .4) * .5;
         let e = document.getElementById("doll").getBoundingClientRect(); advDK.update(dt); if (!advDrag) advYaw += (advSpin *= Math.exp(-3 * dt)) * dt; advDK.obj.rotation.y = advYaw;
         Pi.setRenderTarget(null); Pi.setScissorTest(!1); Pi.setViewport(0, 0, Oi, di); Pi.setClearColor(0x0c0709, 1); Pi.clear();
