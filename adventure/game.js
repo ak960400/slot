@@ -21792,7 +21792,7 @@ varying vec3 vRP;uniform sampler2D tN;uniform float uT,uH;`).replace("#include <
     var RIGS = {mixamo: {hips: "Hips", spine: "Spine", chest: "Spine2", head: "Head", ...Object.fromEntries([["l", "Left"], ["r", "Right"]].flatMap(([a, b]) => [["upperarm", "Arm"], ["lowerarm", "ForeArm"], ["hand", "Hand"], ["handslot", "Hand"], ["upperleg", "UpLeg"], ["lowerleg", "Leg"], ["foot", "Foot"]].map(([x, y]) => [x + a, b + y])))}};
 
     var Zo = (i, t) => { let e; return i.traverse(n => { !e && (n.name === t || n.userData.bn === t) && (e = n) }), e || (/^handslot/.test(t) ? Zo(i, "hand" + t.slice(-1)) : e) };
-    var glbGet = n => fetch("m/" + n + ".glb?v=c5d7dc69").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
+    var glbGet = n => fetch("m/" + n + ".glb?v=5d9bd0f1").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
 
     /* 뼈대가 다른 모델에 우리 동작을 옮겨 입힌다. 기본 자세가 달라도(A자세, T자세) 팔다리 방향을 먼저 맞춘 뒤 돌린다 */
     function retarget(dst, map, src, clips) {
@@ -22170,7 +22170,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT,sP;uniform vec3 sA,sB,sH;`
     }
     function texGet(n) {
         if (TEXC[n]) return TEXC[n]; let t = TEXC[n] = new He; t.wrapS = t.wrapT = Jn; t.colorSpace = Ue; t.anisotropy = 4;
-        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=c5d7dc69" }); return t
+        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=5d9bd0f1" }); return t
     }
     var floorPrep = (z, d) => { let F = STG[z].fl; return F ? Promise.all([...F.deep[dBand(d || k.depth || 1)].map(i => F.t[i]), F.t[F.t.length - 1], F.path, F.cover].map(n => texGet(n).ok)) : null };
     var floorOk = (z, d) => { let F = STG[z].fl; return !F || F.deep[dBand(d)].every(i => TEXC[F.t[i]] && TEXC[F.t[i]].fin) };
@@ -22391,7 +22391,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var HTINT = {m: {hair: [5.6, 11.8, 4.4], base: [.6, 3.2, 1.6], base3: [.5, 3.4, 1.6], cape: [.9, 4, 2]}, r: {hair: [.08, .08, .16]}, k: {cape: [.45, .7, .7], base3: [.6, 1, 1]}};
     var FACEY = {k: 1.93436, m: 1.79674, r: 1.86809}, faceT = {};
     function faceMat(m, c) {
-        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=c5d7dc69`; tx.ok = {value: 0} }
+        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=5d9bd0f1`; tx.ok = {value: 0} }
         let b = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (n, r) => { b.call(m, n, r); n.uniforms.tFc = {value: tx}; n.uniforms.uFy = {value: FACEY[c]}; n.uniforms.uFo = tx.ok; n.vertexShader = n.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFc=position;vFz=normal.z;");
             n.fragmentShader = n.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;uniform sampler2D tFc;uniform float uFy,uFo;").replace("#include <color_fragment>", `#include <color_fragment>
 	  {vec2 u=vec2(vFc.x/.34+.5,.42-(vFc.y-uFy)/.34);if(uFo>.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 q=texture2D(tFc,u);diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb*.86,q.a*smoothstep(.02,.4,vFz));}}`) }; m.customProgramCacheKey = () => key + "face"; m.roughness = Math.max(m.roughness, .62)
@@ -22703,7 +22703,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     /* ===== 소리와 음악 (전부 코드로 만든 소리라 저작권 문제가 없다) ===== */
     var oe, Ni, Ff, MG, RV, no = !0, Hf = 0, eo = 0, la = 0, bar0 = 0,
         Cn = {
-            get on() { return no },
+            get on() { return no }, get st() { return oe ? oe.state : "없음" }, get key() { return musKey },
             toggle() { return no = !no, Ni && (Ni.gain.value = no ? .55 : 0), no },
             mood(i) { if (i !== la) { la = i; if (i === 2) Hf = 0 } },
             start() {
@@ -22714,12 +22714,12 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
                     // 동굴 울림
                     let L = oe.sampleRate * 2.6 | 0, ir = oe.createBuffer(2, L, oe.sampleRate); for (let c = 0; c < 2; c++) { let d = ir.getChannelData(c); for (let j = 0; j < L; j++) d[j] = (Math.random() * 2 - 1) * (1 - j / L) ** 3 }
                     MG = oe.createGain(); MG.gain.value = 1.35; MG.connect(Ni); RV = oe.createConvolver(); RV.buffer = ir; let rg0 = oe.createGain(); rg0.gain.value = .5; MG.connect(RV); RV.connect(rg0); rg0.connect(Ni);
-                    let e = oe.createBufferSource(); e.buffer = Ff, e.loop = !0; let n = oe.createBiquadFilter(); n.type = "lowpass", n.frequency.value = 130; let o = oe.createGain(); o.gain.value = .3, e.connect(n), n.connect(o), o.connect(Ni), e.start()
+                    let e = oe.createBufferSource(); e.buffer = Ff, e.loop = !0; let n = oe.createBiquadFilter(); n.type = "lowpass", n.frequency.value = 130; let o = oe.createGain(); o.gain.value = .3, e.connect(n), n.connect(o), o.connect(Ni), e.start(); sndVol()
                 } catch { oe = null }
             },
             tick() {
-                if (!oe || !no || oe.state !== "running") return; let i = oe.currentTime; if (k.mode === "bag") { eo = i + .1; return }
-                for (eo < i && (eo = i + .05); eo < i + .16;) { la === 2 ? musB(Hf, eo) : musA(Hf, eo, la); eo += la === 2 ? Zn0().mus.B : Zn0().mus.S; Hf++ }
+                if (!oe || !no || oe.state !== "running") return; let i = oe.currentTime, mn = musNow(), key = mn + (mn === "zone" ? k.zone : ""); if (key !== musKey) { musKey = key; Hf = 0; eo = i + .35 }
+                let U = curMus(), m = k.mode === "play" ? la : 0; for (eo < i && (eo = i + .05); eo < i + .16;) { m === 2 ? musB(Hf, eo) : musA(Hf, eo, m); eo += m === 2 ? U.B : U.S; Hf++ }
             }
         };
     var nt0 = n => 440 * 2 ** ((n - 69) / 12);
@@ -22732,7 +22732,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var CHA = [[38, 53, 57, 62], [34, 53, 58, 62], [36, 52, 55, 60], [33, 52, 57, 61], [38, 53, 57, 65], [41, 53, 57, 60], [31, 50, 55, 58], [33, 49, 52, 57]],
         MEL = [[0, 74, 6], [6, 77, 2], [8, 76, 6], [16, 74, 4], [20, 70, 4], [24, 69, 8], [32, 72, 6], [38, 74, 2], [40, 76, 8], [48, 73, 12], [64, 81, 6], [70, 79, 2], [72, 77, 6], [80, 76, 4], [84, 77, 4], [88, 72, 8], [96, 74, 4], [100, 70, 4], [104, 67, 8], [112, 69, 14]];
     function musA(s, t, bt) {
-        let U = Zn0().mus, S = U.S, n = s % 128, b = n >> 4, q = n % 16, C = (U.cha || CHA)[b]; if (q === 0) { vox(nt0(C[0]), t, 16 * S, .075, "sawtooth", U.cut[0], .3); for (let x of C.slice(1)) vox(nt0(x), t, 16 * S, bt ? .016 : .02, "sawtooth", U.cut[1], .9) }
+        let U = curMus(), S = U.S, n = s % 128, b = n >> 4, q = n % 16, C = (U.cha || CHA)[b]; if (q === 0) { vox(nt0(C[0]), t, 16 * S, .075, "sawtooth", U.cut[0], .3); for (let x of C.slice(1)) vox(nt0(x), t, 16 * S, bt ? .016 : .02, "sawtooth", U.cut[1], .9) }
         if (U.bell && q % 8 === 4 && !bt) plk(nt0(C[1 + (b + (q >> 3)) % 3] + 24), t, 2.6, .02, "sine"), plk(nt0(C[1 + (b + (q >> 3)) % 3] + 31), t, 1.8, .007, "sine");
         if (U.beat && (q === 0 || q === 3 || q === 8)) drm(t, bt ? .3 : .2, 78); if (U.drip && [2, 9, 13].includes(q) && Math.random() < .5) plk(nt0(C[1] + 24 + (Math.random() * 7 | 0)), t, .22, .022, "sine"); if (U.drip && q === 0) vox(nt0(C[0] + 1), t, 16 * S, .02, "sawtooth", 180, 1.4);
         let lap = (s / 128 | 0) % 2; if (lap === (bt ? 0 : 1)) for (let [a, m, d] of U.mel || MEL) if (a === n) plk(nt0(m - 12), t, d * S * 1.6, .042), vox(nt0(m - 24), t, d * S, .014, "sawtooth", 260, .2);
@@ -22742,7 +22742,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 보스: 빠른 프리지안 리프와 쇠 소리
     var RIF = [0, 0, 1, 0, 0, 5, 0, 4, 0, 0, 1, 0, 7, 5, 4, 1], BCH = [38, 38, 39, 38, 43, 43, 39, 37], BML = [[0, 74, 12], [12, 75, 4], [16, 74, 8], [24, 70, 8], [32, 75, 12], [44, 79, 4], [48, 77, 16], [64, 79, 12], [76, 82, 4], [80, 81, 8], [88, 79, 8], [96, 75, 16], [112, 73, 16]];
     function musB(s, t) {
-        let U = Zn0().mus, S = U.B, n = s % 128, b = n >> 4, q = n % 16, R = (U.bch || BCH)[b]; plk(nt0(R + (U.rif || RIF)[q]), t, .15, .085, "sawtooth"); plk(nt0(R - 12 + (q % 4 ? 0 : 0)), t, .13, .06, "square");
+        let U = curMus(), S = U.B, n = s % 128, b = n >> 4, q = n % 16, R = (U.bch || BCH)[b]; plk(nt0(R + (U.rif || RIF)[q]), t, .15, .085, "sawtooth"); plk(nt0(R - 12 + (q % 4 ? 0 : 0)), t, .13, .06, "square");
         if ([0, 3, 6, 8, 11, 14].includes(q)) drm(t, q % 8 ? .4 : .62); if (q === 4 || q === 12) shk(t, .2, 1700, .14), drm(t, .3, 190); if (q % 2) shk(t, .035, 7e3, .04);
         if (q === 0) { for (let x of [0, 7, 12]) vox(nt0(R + 12 + x), t, 15 * S, .022, "sawtooth", 1100, .06); vox(nt0(R + 24 + (b % 4 === 2 ? 1 : 0)), t, 15 * S, .02, "triangle", 2e3, .3) } if ((s / 128 | 0) % 2) for (let [a, m, d] of BML) if (a === n) vox(nt0(m + U.bup - 12), t, d * S, .026, "sawtooth", 900, .06); if (b === 7 && q > 7) drm(t, .4, 120 + q * 8)
     }
@@ -22754,7 +22754,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function Be(i, t, e, n, o = "sine", r = oe.currentTime, s = .004) {
         let a = oe.createOscillator(),
             p = oe.createGain();
-        a.type = o, a.frequency.setValueAtTime(i, r), a.frequency.exponentialRampToValueAtTime(Math.max(20, t), r + e), fm(p, r, s, n, e), a.connect(p), p.connect(Ni), a.start(r), a.stop(r + e + .05)
+        a.type = o, a.frequency.setValueAtTime(i, r), a.frequency.exponentialRampToValueAtTime(Math.max(20, t), r + e), fm(p, r, s, n, e), a.connect(p), p.connect(SF || Ni), a.start(r), a.stop(r + e + .05)
     }
 
     function Nn(i, t, e, n, o = "bandpass", r = 1, s = oe.currentTime, a = .004) {
@@ -22762,7 +22762,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         p.buffer = Ff;
         let f = oe.createBiquadFilter(),
             u = oe.createGain();
-        f.type = o, f.Q.value = r, f.frequency.setValueAtTime(i, s), f.frequency.exponentialRampToValueAtTime(t, s + e), fm(u, s, a, n, e), p.connect(f), f.connect(u), u.connect(Ni), p.start(s, Math.random()), p.stop(s + e + .05)
+        f.type = o, f.Q.value = r, f.frequency.setValueAtTime(i, s), f.frequency.exponentialRampToValueAtTime(t, s + e), fm(u, s, a, n, e), p.connect(f), f.connect(u), u.connect(SF || Ni), p.start(s, Math.random()), p.stop(s + e + .05)
     }
     var lg = (i, t) => {
             Be(120, 42, .28, .5 * t, "sine", i), Nn(400, 120, .09, .16 * t, "lowpass", 1, i)
@@ -22835,6 +22835,41 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             let t = oe.currentTime;
             hc[i] && t - hc[i] < .045 || (hc[i] = t, dg[i]())
         };
+    /* ===== 소리 손질 (12-26): 첫 터치에 소리 켜기, 화면·모드마다 다른 음악, 음악·효과음 크기 =====
+       휴대폰은 화면을 누르는 그 순간에만 소리를 켜 준다. 그래서 어디든 처음 누를 때 켜고, 멈춰 있으면 다시 깨운다 */
+    var SF = null, SNDV = {mv: 2, sv: 2}, SNDF = [0, .45, 1, 1.6], musKey = "";
+    var sndLd = 0; function sndLoad() { if (sndLd) return; sndLd = 1; try { for (let a of ["mv", "sv"]) { let v = advLS.get("adv1_" + a); if (v !== null && v !== void 0 && v !== "") SNDV[a] = Math.max(0, Math.min(3, +v | 0)) } } catch { } }
+    function sndVol() { sndLoad(); if (!oe) return; if (!SF) { SF = oe.createGain(); SF.connect(Ni) } SF.gain.value = SNDF[SNDV.sv]; MG.gain.value = 1.35 * SNDF[SNDV.mv] }
+    for (let t of ["pointerdown", "keydown", "touchend"]) addEventListener(t, () => { if (!oe) { Cn.start(); sndVol() } else if (oe.state !== "running") oe.resume() }, {capture: !0, passive: !0});
+    document.addEventListener("visibilitychange", () => { if (oe && !document.hidden && oe.state !== "running") oe.resume() });
+    // 단추를 누르면 딸깍 (같은 순간에 두 번 나지 않게 ee 가 막아 준다)
+    addEventListener("pointerdown", e => { let b = e.target.closest && e.target.closest("button,.cell,[data-hb]"); b && !b.disabled && setTimeout(() => ee("click"), 0) }, {capture: !0, passive: !0});
+    // 음악: 화면과 모드마다 화음·가락·빠르기·악기가 다르다. 전투(la 1)와 보스(la 2)는 같은 곡을 세게 / 보스 리프로
+    var MUSX = {
+        // 첫 화면: 라단조, 느리고 웅장하게. 종이 울린다
+        title: {S: .26, B: .12, cut: [260, 600], bell: 1, cha: [[38, 53, 57, 62], [34, 53, 58, 62], [41, 53, 57, 60], [36, 52, 55, 60], [31, 50, 55, 58], [34, 50, 53, 58], [33, 52, 57, 61], [33, 49, 52, 57]], mel: [[0, 74, 8], [8, 77, 4], [12, 76, 4], [16, 74, 12], [32, 72, 8], [40, 74, 4], [44, 77, 4], [48, 81, 16], [64, 79, 8], [72, 77, 4], [76, 76, 4], [80, 74, 12], [96, 73, 8], [104, 76, 8], [112, 74, 16]], rif: null, bch: null, bup: 0},
+        // 홈·메뉴·가방: 마단조, 잔잔하게 쉬어 가는 곡
+        menu: {S: .24, B: .12, cut: [230, 520], bell: 1, cha: [[40, 55, 59, 64], [36, 55, 60, 64], [43, 55, 59, 62], [38, 54, 57, 62], [45, 57, 60, 64], [40, 55, 59, 64], [35, 54, 59, 63], [35, 51, 54, 59]], mel: [[0, 71, 8], [16, 72, 8], [24, 74, 4], [28, 71, 4], [32, 67, 16], [64, 76, 8], [80, 74, 8], [88, 72, 4], [92, 71, 4], [96, 69, 16]], rif: null, bch: null, bup: 0},
+        // 이야기: 가단조 옛 노래처럼 구슬프게. 물방울 소리
+        story: {S: .25, B: .12, cut: [220, 500], drip: 1, cha: [[33, 57, 60, 64], [29, 57, 60, 65], [36, 55, 60, 64], [31, 55, 59, 62], [33, 57, 60, 64], [38, 57, 62, 65], [28, 56, 59, 64], [28, 52, 56, 59]], mel: [[0, 76, 6], [6, 77, 2], [8, 76, 4], [12, 74, 4], [16, 72, 12], [32, 71, 6], [38, 72, 2], [40, 74, 8], [48, 76, 16], [64, 81, 6], [70, 79, 2], [72, 77, 8], [80, 76, 8], [88, 74, 8], [96, 72, 6], [102, 71, 2], [104, 69, 8], [112, 68, 16]], rif: null, bch: null, bup: 0},
+        // 보스 토벌: 다단조 빠른 행진, 북이 계속 친다
+        raid: {S: .15, B: .105, cut: [300, 760], beat: 1, cha: [[36, 51, 55, 60], [32, 51, 56, 60], [39, 51, 55, 58], [34, 50, 53, 58], [36, 51, 55, 60], [41, 53, 56, 60], [31, 50, 55, 59], [31, 47, 50, 55]], mel: [[0, 72, 4], [4, 75, 4], [8, 79, 8], [16, 77, 4], [20, 75, 4], [24, 74, 8], [32, 72, 4], [36, 74, 4], [40, 75, 8], [48, 74, 16], [64, 79, 4], [68, 80, 4], [72, 79, 8], [80, 77, 4], [84, 75, 4], [88, 74, 8], [96, 75, 4], [100, 74, 4], [104, 72, 8], [112, 71, 16]], rif: null, bch: [36, 36, 37, 36, 41, 41, 37, 35], bup: 0},
+        // 맹세의 원정: 사장조, 동료와 함께 가는 씩씩한 모험
+        exp: {S: .18, B: .11, cut: [300, 820], bell: 1, beat: 1, cha: [[43, 55, 59, 62], [40, 55, 59, 64], [36, 55, 60, 64], [38, 54, 57, 62], [43, 55, 59, 62], [35, 54, 59, 62], [36, 52, 55, 60], [38, 54, 57, 62]], mel: [[0, 67, 4], [4, 71, 4], [8, 74, 8], [16, 76, 4], [20, 74, 4], [24, 71, 8], [32, 72, 4], [36, 71, 4], [40, 69, 8], [48, 67, 16], [64, 74, 4], [68, 76, 4], [72, 79, 8], [80, 78, 4], [84, 76, 4], [88, 74, 8], [96, 72, 4], [100, 74, 4], [104, 71, 8], [112, 74, 16]], rif: null, bch: [31, 31, 32, 31, 36, 36, 32, 30], bup: 0},
+        // 균열: 어긋난 화음, 으스스하게
+        rift: {S: .22, B: .115, cut: [200, 460], drip: 1, cha: [[37, 52, 56, 60], [36, 52, 55, 61], [37, 53, 56, 60], [34, 52, 58, 61], [37, 52, 56, 60], [38, 53, 58, 62], [33, 52, 57, 61], [32, 52, 56, 59]], mel: [[0, 73, 8], [8, 72, 8], [16, 76, 12], [32, 75, 8], [40, 70, 8], [48, 69, 16], [64, 73, 8], [72, 74, 8], [80, 78, 12], [96, 77, 8], [104, 72, 8], [112, 68, 16]], rif: [0, 0, 1, 0, 6, 0, 1, 0, 0, 6, 1, 0, 7, 6, 1, 0], bch: [37, 37, 38, 37, 43, 43, 38, 36], bup: 0},
+        // 심연: 아주 느리고 낮게, 바닥 없는 어둠
+        aby: {S: .32, B: .125, cut: [150, 320], drip: 1, cha: [[34, 49, 53, 58], [30, 49, 54, 58], [32, 48, 51, 56], [29, 48, 53, 56], [34, 49, 53, 58], [37, 49, 53, 56], [29, 47, 53, 56], [29, 45, 48, 53]], mel: [[0, 70, 16], [16, 69, 8], [24, 73, 8], [32, 65, 24], [64, 70, 12], [76, 73, 4], [80, 72, 16], [96, 66, 8], [104, 65, 8], [112, 64, 16]], rif: null, bch: [34, 34, 35, 34, 39, 39, 35, 33], bup: -2},
+        // 끝없는 전장·행군·쌍둥이: 마단조, 몰아치는 빠르기
+        war: {S: .14, B: .1, cut: [320, 900], beat: 1, cha: [[40, 52, 55, 59], [36, 52, 55, 60], [38, 50, 54, 57], [35, 50, 54, 59], [40, 52, 55, 59], [43, 50, 55, 59], [45, 52, 57, 60], [47, 51, 54, 59]], mel: [[0, 76, 2], [2, 74, 2], [4, 76, 4], [8, 79, 8], [16, 78, 4], [20, 76, 4], [24, 74, 8], [32, 76, 2], [34, 74, 2], [36, 76, 4], [40, 71, 8], [48, 72, 8], [56, 74, 8], [64, 79, 4], [68, 81, 4], [72, 83, 8], [80, 81, 4], [84, 79, 4], [88, 78, 8], [96, 76, 8], [104, 78, 8], [112, 79, 16]], rif: null, bch: [40, 40, 41, 40, 45, 45, 41, 39], bup: 2},
+        // 훈련장: 가볍고 통통 튀게
+        train: {S: .17, B: .11, cut: [320, 900], beat: 1, cha: [[33, 57, 60, 64], [31, 55, 59, 62], [29, 57, 60, 65], [28, 56, 59, 64], [33, 57, 60, 64], [31, 55, 59, 62], [29, 53, 57, 60], [28, 52, 56, 59]], mel: [[0, 69, 4], [4, 72, 4], [8, 76, 4], [12, 72, 4], [16, 74, 8], [24, 71, 8], [32, 72, 4], [36, 69, 4], [40, 65, 8], [48, 64, 16], [64, 69, 4], [68, 72, 4], [72, 76, 4], [76, 79, 4], [80, 77, 8], [88, 76, 8], [96, 74, 8], [104, 71, 8], [112, 69, 16]], rif: null, bch: null, bup: 0}
+    }, MUSSP = {tr: "train", raid: "raid", myt: "raid", exp: "exp", rift: "rift", aby: "aby", surv: "war", march: "war", twin: "war"};
+    // 지금 틀 곡: 사냥 중이면 모드 곡(없으면 무대 곡), 메뉴면 첫 화면·이야기·메뉴 곡
+    var musForce = "", musNow = () => { if (musForce) return musForce; if (k.mode === "play" || k.mode === "dead" || k.mode === "win" || k.mode === "gd" && gdP === "play") return k.sp && MUSSP[k.sp] || "zone"; let v = AD.view; if (!AD.name || !v || ["names", "pin", "cls", "start", "new"].includes(v)) return "title"; if (typeof stOn !== "undefined" && stOn || Dt("stn") && !Dt("stn").hidden) return "story"; return "menu" };
+    var curMus = () => { let n = musNow(); return n === "zone" ? Zn0().mus : MUSX[n] };
+    // 시험용: 곡 하나를 정해 몇 초 녹음해 돌려준다 (제미나이 검수에 씀)
+    Cn.rec = async (name, sec = 20) => { Cn.start(); sndVol(); musForce = name; musKey = ""; let d = oe.createMediaStreamDestination(); Ni.connect(d); let R = new MediaRecorder(d.stream), B = []; R.ondataavailable = e => B.push(e.data); R.start(); await new Promise(r => setTimeout(r, sec * 1e3)); await new Promise(r => { R.onstop = r; R.stop() }); Ni.disconnect(d); musForce = ""; let b = new Blob(B, {type: R.mimeType}); return await new Promise(r => { let f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b) }) };
     /* ===== 장비 (2026-12-26 새 체계): 레벨 단계, 부위 역할, 에픽, 4개 세트, 보석 =====
        레벨이 기본 능력을, 등급이 옵션 줄 수와 특수 효과를 맡는다. 옛 장비는 r 표시가 없어서 84_save.js 의 advFix 가 새 규칙으로 바꾼다 */
     var ITV = 3, TIERS = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], tierI = lv => lv < 10 ? 0 : Math.min(10, lv / 10 | 0), tierOf = lv => TIERS[tierI(lv)], WEARUP = 10;
@@ -23169,7 +23204,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "c5d7dc69", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "5d9bd0f1", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     // 무대마다 그림 빛깔을 달리한다
     var ZHUE = {c: 170, l: 235, p: 70}, icItem = it => { let h = it.q === 4 ? (SETS[it.set] || {}).hr : it.q === 3 ? ZHUE[(EP[it.ep] || {}).z] : 0, s = icAt(it.q === 5 ? 3 : it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]); if (it.q === 5) h = 318; return h ? s.replace('style="', `style="filter:hue-rotate(${h}deg);`) : s };
@@ -24135,7 +24170,11 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var pend = "";
     function advMenu(v, x) {
         let b = Dt("mbox"), H = ""; let v0 = AD.view; AD.view = v; Dt("menu").dataset.v = v.startsWith("mail") ? "mail" : v; csSet(); martSet(T.cls);
-        if (v === "names") { let L = advNames(); H = `${giftIn ? `<p class="mt gin"><b>선물이 도착했습니다</b><br>${L.length ? "받을 사람을 고르세요" : "이 브라우저에는 저장된 캐릭터가 없습니다. 하던 게임이 있으면 그 앱이나 브라우저에서 열어, 우편함에 카톡 글을 붙여 넣으세요."}</p>` : ""}<p class="mt">${L.length ? "누가 할까요?" : "이름을 넣으면 시작합니다"}</p><div class="nms">${L.map((n, i) => { let d = advRead(n) || {}; return `<button data-n="${i}"><b>${advEsc(n)}</b><small>${CLS[topCls(d)[0]].n} · 레벨 ${topCls(d)[1]}${d.pin ? " · 비번" : ""}</small></button>` }).join("")}</div><form id="nf"><input id="nn" maxlength="8" placeholder="새 이름" autocomplete="off" aria-label="새 이름"><button class="btn">만들기</button></form><p class="er" id="ner" role="alert"></p>` }
+        // 첫 화면: 게임 시작하기 하나와 설정 (12-26)
+        if (v === "start") H = `<div class="st0"><button class="stgo" data-a="names"><span>게임 시작하기</span></button><small>화면을 눌러도 시작합니다</small></div><button class="stset" data-a="gset" aria-label="설정">설정</button>`;
+        // 캐릭터 고르기: 왼쪽 목록, 오른쪽은 고른 캐릭터의 그림이 크게
+        if (v === "names") { let L = advNames(); if (nmSel >= L.length) nmSel = -1; if (nmSel < 0 && L.length) nmSel = 0; martSet(T.cls); H = `${giftIn ? `<p class="mt gin"><b>선물이 도착했습니다</b><br>${L.length ? "받을 사람을 고르세요" : "이 브라우저에는 저장된 캐릭터가 없습니다. 하던 게임이 있으면 그 앱이나 브라우저에서 열어, 우편함에 카톡 글을 붙여 넣으세요."}</p>` : ""}<p class="mt">${L.length ? "캐릭터를 고르세요" : "첫 캐릭터를 만들어 주세요"}</p><div class="nms nl">${L.map((n, i) => { let d = advRead(n) || {}, [c, lv] = topCls(d); return `<button data-ns="${i}" class="${i === nmSel ? "on" : ""}"><img src="${aURL("h_" + c)}" alt=""><span><b>${advEsc(n)}${d.pin ? ' <u>비번</u>' : ""}</b><small>${CLS[c].n} · 레벨 ${lv}${d.pw ? ` · 전투력 ${(+d.pw).toLocaleString()}` : ""}</small></span></button>` }).join("")}<button data-a="new" class="nnew"><b>＋ 새 캐릭터 만들기</b></button></div>${L.length ? `<button class="btn big" data-n="${nmSel}">이 캐릭터로 시작</button>` : ""}` }
+        if (v === "new") H = `<p class="mt"><b>새 캐릭터 만들기</b></p><form id="nf"><input id="nn" maxlength="8" placeholder="이름 (8자까지)" autocomplete="off" aria-label="새 이름"></form><p class="mt">직업을 고르세요</p><div class="ncl">${RING.map(c => `<button data-nc="${c}" class="${c === ncSel ? "on" : ""}"><img src="${aURL("h_" + c)}" alt=""><span><b>${CLS[c].n}</b><small>${CLS[c].d}</small></span></button>`).join("")}</div><p class="er" id="ner" role="alert"></p><button class="btn big" data-a="mk">이 캐릭터로 시작</button>`;
         if (v === "pin") H = `<p class="mt">${advEsc(x)}, 비번 4자리</p><form id="pf"><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비번 4자리"><button class="btn">들어가기</button></form><p class="er" id="ner" role="alert"></p>`;
         if (v === "cls") H = `<p class="mt"><b>${advEsc(pend)}</b>, 누구로 시작할까요?</p><div class="pk3">${RING.map(c => `<button data-cl="${c}"><span><b>${CLS[c].n}</b><small>${CLS[c].d}</small></span></button>`).join("")}</div><p class="pk0">나머지 두 사람도 언제든 키울 수 있습니다</p>`;
         H = H || hubView(v);
@@ -24145,16 +24184,22 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             H = `<div class="zn z${z}"><h2>${S.n}</h2><p>${S.d}</p><p class="zel">${Object.entries(S.el).sort((a, b) => b[1] - a[1]).map(([e, n]) => `<span style="color:#${EL[e].h.toString(16).padStart(6, "0")}">${EL[e].n} ${n}%</span>`).join("")}</p></div><div class="fls">${Array.from({length: LASTF}, (_, i) => { let d = i + 1, lk = d > AD.max || stLock(d); return `<button data-fl="${d}" class="${lk ? "lk" : ""}${d === k.depth ? " on" : ""}"${lk ? " disabled" : ""}><b>${d}층</b><span>권장 ${reqAt(d).toLocaleString()}</span><em class="${canAuto(d) ? "up" : "dn"}">${stLock(d) ? `이야기 ${stLock(d)}막 후` : lk ? "잠김" : canAuto(d) ? "자동 가능" : "직접만"}</em></button>` }).join("")}</div><button class="btn big" data-a="go">${k.depth}층 입장</button><h4>여기서 잘 나오는 에픽</h4><div class="zit">${eps.map(([id, e]) => G(id, {s: e.s, wt: e.c, q: 3, ep: id}, `data-xe="${id}"`, e.n)).join("")}</div>${SETS.map((s, i) => s.z === z ? `<h4>${s.n} 세트</h4><div class="zit six">${SETSLOTS.map(a => G("s" + i + a, {s: a, q: 4, set: i}, `data-xs="${i}.${a}"`, SETN[a])).join("")}</div>` : "").join("")}<p class="none">흐린 것은 아직 못 얻은 장비입니다. 누르면 옵션이 나옵니다. 다른 에픽과 유니크는 모든 무대에서 나옵니다.</p>` }
         b.innerHTML = H; if (v0 !== v) Dt("menu").scrollTop = 0; bkUp(); let on = b.querySelector(".fls .on"); if (on) { let f = on.parentElement; f.scrollTop = on.offsetTop - f.offsetTop - f.clientHeight / 2 + 22 }
         let nf = Dt("nf"), pf = Dt("pf");
-        if (nf) nf.onsubmit = e => { e.preventDefault(); let n = advEsc(Dt("nn").value).trim().slice(0, 8); if (!n) return Dt("ner").textContent = "이름을 넣어 주세요"; if (advNames().includes(n)) return advTry(n); pend = n; advMenu("cls") };
+        if (nf) nf.onsubmit = e => { e.preventDefault(); newGo() };
         if (pf) { pf.onsubmit = e => { e.preventDefault(); let d = advRead(x) || {}; if (Dt("pn").value === d.pin) advPickName(x); else Dt("ner").textContent = "비번이 달라요", Dt("pn").value = "" }; Dt("pn").focus() }
     }
     var advTry = n => { let d = advRead(n) || {}; d.pin ? advMenu("pin", n) : advPickName(n) };
+    var nmSel = -1, ncSel = "k";
+    function newGo() { let n = advEsc(Dt("nn").value).trim().slice(0, 8); if (!n) return Dt("ner").textContent = "이름을 넣어 주세요"; if (advNames().includes(n)) return Dt("ner").textContent = "이미 있는 이름입니다. 캐릭터 고르기에서 골라 주세요"; advPickName(n, ncSel) }
+    // 첫 화면 설정: 기기마다 저장되는 소리 크기
+    function gsetOpen() { sndLoad(); let R = (a, t) => `<p class="mt">${t}</p><div class="r2">${["끔", "작게", "보통", "크게"].map((x, i) => `<button class="btn${SNDV[a] === i ? "" : " q"}" data-gx="${a}:${i}">${x}</button>`).join("")}</div>`; gDlg(`<h3>설정</h3>${R("mv", "음악 크기")}${R("sv", "효과음 크기")}<p class="none">진동, 화면 방향 같은 다른 설정은 게임에 들어가서 캐릭터 → 설정에 있습니다.</p>${gB("x", "닫기", 1)}`, {pick: v => { let [a, i] = v.split(":"); SNDV[a] = +i; advLS.set("adv1_" + a, +i); sndVol(); ee("item"); gsetOpen() }}) }
     Dt("mbox").addEventListener("click", e => {
-        let b = e.target.closest("button"); if (!b) return; let d = b.dataset; if (d.n) return advTry(advNames()[+d.n]); if (d.cl) return advPickName(pend, d.cl); if (d.sw) { if (d.sw !== T.cls) return swapCls(d.sw); ee("item"); return advMenu("chal") } if (d.fl) { k.depth = +d.fl; advSave(); let st = Dt("menu").scrollTop; advMenu("zone"); Dt("menu").scrollTop = st; return } if (d.z) { ee("click"); zonePick(d.z); advSave(); return advMenu("zone") } if (d.xe || d.xs) { Dt("menu").append(Dt("tip")); return codexPick(d) }
+        let b = e.target.closest("button"); if (!b) return; let d = b.dataset; if (d.ns !== void 0) { nmSel = +d.ns; return advMenu("names") } if (d.nc) { ncSel = d.nc; let n = Dt("nn") && Dt("nn").value; advMenu("new"); if (n) Dt("nn").value = n; return } if (d.a === "new") { ncSel = "k"; advMenu("new"); return Dt("nn") && Dt("nn").focus() } if (d.a === "mk") return newGo(); if (d.a === "gset") return gsetOpen(); if (d.n) return advTry(advNames()[+d.n]); if (d.cl) return advPickName(pend, d.cl); if (d.sw) { if (d.sw !== T.cls) return swapCls(d.sw); ee("item"); return advMenu("chal") } if (d.fl) { k.depth = +d.fl; advSave(); let st = Dt("menu").scrollTop; advMenu("zone"); Dt("menu").scrollTop = st; return } if (d.z) { ee("click"); zonePick(d.z); advSave(); return advMenu("zone") } if (d.xe || d.xs) { Dt("menu").append(Dt("tip")); return codexPick(d) }
         if (["names", "zones", "home", "chal"].includes(d.a)) advMenu(d.a); if (d.a === "eq") advOpen(); if (d.a === "story") return stOpen(); if (d.a === "go") trialGo()
     });
     Dt("tip").addEventListener("click", e => { if (k.mode === "menu" && (e.target.id === "tip" || e.target.closest("#tipX"))) advTip(null) });
     setInterval(() => { k.mode === "play" && advSave() }, 8000); addEventListener("pagehide", advSave);
+
+    Dt("menu").addEventListener("click", e => { if (k.mode === "menu" && AD.view === "start" && !e.target.closest("button,a,input")) { ee("click"); advMenu("names") } });
     /* ===== 가방 화면 ===== */
     var advSel = null, advTab = "bag", advCh = "bag", advRet = "play", FL = {g: "rec", op: {}}, advRr = null, advUn = null, gemJ = -1, advArm = 0, cdx = "ep", gemPick = null;
     var LEFT = ["n", "g", "r", "b", "f"], RIGHT = ["w", "h", "s", "a", "p"];
@@ -24319,7 +24364,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         else if (advTab === "book") P.innerHTML = codex();
         else {
             let R = (n, l, o, v) => `<div class="cf"><span>${l}</span><div>${o.map((t, i) => `<button data-c="${n}" data-v="${i}" class="${v === i ? "on" : ""}">${t}</button>`).join("")}</div></div>`;
-            P.innerHTML = (advRet === "play" ? '<div class="r2"><button class="btn q" data-a="quit">이 층에서 나가기</button></div><br>' : "") + R("ori", "화면 방향", ["자동 (폰 돌리는 대로)", "가로 고정", "세로 고정"], AD.ori) + R("route", "자동 사냥 길", ["지름길 (3~4분)", "방을 다 돌기 (7~8분)"], AD.route) + R("pick", "주울 장비", ["모두", "매직부터", "유니크부터", "세트·에픽만"], AD.pick) + R("sell", "주우면 바로 분해", ["안 함", "노멀", "매직 이하", "유니크 이하"], AD.sell) + R("equip", "더 좋으면 바로 입기", ["안 함", "입기"], AD.equip) + R("vib", "진동 (보스 처치·에픽)", ["끔", "켬"], AD.vib) + R("fs", "전체 화면", ["끔", "자동으로 켬"], AD.fs) + R("fx", "화면 효과", ["적게 (가벼움)", "보통", "가득"], AD.fx) + R("calm", "무서운 장면", ["그대로", "줄이기"], AD.calm) +
+            P.innerHTML = (advRet === "play" ? '<div class="r2"><button class="btn q" data-a="quit">이 층에서 나가기</button></div><br>' : "") + R("ori", "화면 방향", ["자동 (폰 돌리는 대로)", "가로 고정", "세로 고정"], AD.ori) + R("route", "자동 사냥 길", ["지름길 (3~4분)", "방을 다 돌기 (7~8분)"], AD.route) + R("pick", "주울 장비", ["모두", "매직부터", "유니크부터", "세트·에픽만"], AD.pick) + (sndLoad(), R("mv", "음악 크기", ["끔", "작게", "보통", "크게"], SNDV.mv) + R("sv", "효과음 크기", ["끔", "작게", "보통", "크게"], SNDV.sv)) + R("sell", "주우면 바로 분해", ["안 함", "노멀", "매직 이하", "유니크 이하"], AD.sell) + R("equip", "더 좋으면 바로 입기", ["안 함", "입기"], AD.equip) + R("vib", "진동 (보스 처치·에픽)", ["끔", "켬"], AD.vib) + R("fs", "전체 화면", ["끔", "자동으로 켬"], AD.fs) + R("fx", "화면 효과", ["적게 (가벼움)", "보통", "가득"], AD.fx) + R("calm", "무서운 장면", ["그대로", "줄이기"], AD.calm) +
                 `<div class="cf"><span>비번 (4자리, 비우면 없음)</span><form id="pinF"><input id="pinI" inputmode="numeric" maxlength="4" autocomplete="off" value="${AD.pin || ""}" aria-label="비번 4자리"><button class="btn q">저장</button></form></div><div class="cf"><span>다른 폰으로 옮기기</span><div><button data-a="exp">저장 코드 복사</button><button data-a="imp">코드 넣기</button></div><textarea id="codeI" hidden aria-label="저장 코드" placeholder="복사한 코드를 붙여 넣고 '코드 넣기'를 한 번 더 누르세요"></textarea></div><p class="none" id="cfm" role="status"></p>`;
             Dt("pinF").onsubmit = e => { e.preventDefault(); let v = Dt("pinI").value; if (v && !/^\d{4}$/.test(v)) return Dt("cfm").textContent = "숫자 4자리로 넣어 주세요"; AD.pin = v; advSave(); Dt("cfm").textContent = v ? "비번을 걸었습니다" : "비번을 없앴습니다" }
         }
@@ -24341,7 +24386,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (d.sx) { let [n, s] = d.sx.split("."); if (!(AD.mat.spc >= 30)) return advNote("세트 조각이 모자랍니다"); if (T.bag.length >= bagMax()) return advNote("가방에 자리가 없습니다"); AD.mat.spc -= 30; let x = advMake(T.lv, 4, s, {set: +n, an: 0}); T.bag.push(x); gotAdd(x); ee("legend"); Ic(); uo(); advSave(); advTip(x); return advNote(x.n + "을 얻었습니다") }
         if (d.pk !== void 0) return pkAct(d.pk, b); if (FL.pk && b.classList.contains("bgi")) { if (performance.now() - swSkip < 350) return; let x = advFind(d.id); if (!x) return; if (x.lk) return advNote("잠근 장비입니다"); FL.pk.has(d.id) ? FL.pk.delete(d.id) : FL.pk.add(d.id); return pkRe() }
         if (b.classList.contains("cell")) { let x = d.id && advFind(d.id); return b.closest(".col") ? slotTap(d.s) : x && advTip(x) } if (d.id) { let x = advFind(d.id); return x && advTip(x) }
-        if (d.t) { FL.pk = null; advTab = d.g ? advCh : d.t; Ic(); Dt("pane").scrollTop = 0 } if (d.bg) { FL.g = d.bg; FL.pk = null; Ic(); Dt("pane").scrollTop = 0 } if (d.op) { FL.op[d.op] ^= 1; return pkRe() } if (d.cx) { cdx = d.cx; Ic() } if (d.c) { AD[d.c] = +d.v; if (d.c === "vib") buzz(40); if (d.c === "fs") fsSet(!!AD.fs); if (d.c === "ori") { advLS.set("adv1_ori", AD.ori); Vm(); oriSet() } Ic(); advSave() }
+        if (d.t) { FL.pk = null; advTab = d.g ? advCh : d.t; Ic(); Dt("pane").scrollTop = 0 } if (d.bg) { FL.g = d.bg; FL.pk = null; Ic(); Dt("pane").scrollTop = 0 } if (d.op) { FL.op[d.op] ^= 1; return pkRe() } if (d.cx) { cdx = d.cx; Ic() } if (d.c && d.c in SNDV) { SNDV[d.c] = +d.v; advLS.set("adv1_" + d.c, SNDV[d.c]); sndVol(); ee("item"); Ic(); return } if (d.c) { AD[d.c] = +d.v; if (d.c === "vib") buzz(40); if (d.c === "fs") fsSet(!!AD.fs); if (d.c === "ori") { advLS.set("adv1_ori", AD.ori); Vm(); oriSet() } Ic(); advSave() }
         if (d.sk) { let L = AD.sl[T.cls], s = +d.sk, at = L.indexOf(s); if (at >= 0) L[at] = -1; else { let f = L.indexOf(-1); if (f >= 0) L[f] = s; else { Dt("tipB").innerHTML = `<b class="tt">${SK[T.cls][s].n}, 어느 버튼에 끼울까요?</b><div class="sl">${L.map((x, j) => `<button data-sp="${j}" data-sv="${s}"><span class="si">${skI(x)}</span><span><b>${j + 1}번 버튼</b><small>지금은 ${SK[T.cls][x].n}</small></span></button>`).join("")}</div>`; Dt("tip").hidden = !1; return } } skBtns(); ne = advStat(T.eq); bagDirty = 1; Ic(); uo(); advSave() }
         if (d.sp) { AD.sl[T.cls][+d.sp] = +d.sv; T.cd["s" + d.sp] = 1; skBtns(); ne = advStat(T.eq); bagDirty = 1; advTip(null); Ic(); uo(); advSave() }
         if (d.sh) { let s = SHOP[+d.sh], p = Math.round(s.p() * shopM()); if (k.gold < p) return advNote("금화가 모자랍니다"); if (b.dataset.sure !== "1") { for (let x of Dt("pane").querySelectorAll("[data-sh]")) if (x.dataset.sure) x.dataset.sure = "", x.textContent = x.dataset.t0; b.dataset.t0 = b.textContent; b.dataset.sure = "1"; b.textContent = "살까요?"; return } let m = s.f(); if (m) return advNote(m); k.gold -= p; ee("gold"); +d.sh < 5 && advNote(s.n + " 샀습니다"); Ic(); uo(); advSave() }
@@ -24882,7 +24927,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 시련 잠금: 21층은 이야기 2막, 26층은 3막을 끝내야 열린다. 필요한 막 번호를 돌려준다(0이면 열림). 이미 21층을 넘은 기록과 이야기가 아직 없는 무대는 잠그지 않는다
     var stLock = (d, z = k.zone) => !STA[z] ? 0 : d >= 26 && stBest(z) < 3 ? 3 : d >= 21 && (AD.mx[z] || 1) < 22 && stBest(z) < 2 ? 2 : 0;
 
-    var aURL = n => `a/${n}.webp?v=c5d7dc69`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
+    var aURL = n => `a/${n}.webp?v=5d9bd0f1`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
     document.body.insertAdjacentHTML("beforeend", `<div id="stn" hidden></div><div id="sty" hidden role="dialog" aria-label="이야기"><div id="syB"></div><div id="syL" hidden></div><canvas id="syC"></canvas><img id="syP" alt="" hidden><div id="syV"></div><div id="syF"></div><div id="syR"></div><div id="syX"><b id="syN"></b><p id="syT" aria-live="polite"></p><div id="syA"></div><i id="syM">▼</i></div><button id="syS" class="btn q" hidden>건너뛰기</button></div><div id="stT" role="status"></div>`);
     Dt("goal").insertAdjacentHTML("afterend", '<div id="stq"></div>');
 
@@ -25380,8 +25425,8 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let key = bg + c; if (msK2 === key) return; msK2 = key; let M = Dt("mart"), d = document.createElement("div"); d.className = "ms"; d.innerHTML = `<i style="background-image:url(${aURL(bg)})"></i><b class="h${c}" style="background-image:url(${aURL("hr_" + c)})"></b>`;
         for (let o of M.querySelectorAll(".ms")) o.classList.add("off"), setTimeout(() => o.remove(), 1300); M.insertBefore(d, M.querySelector(".fog"))
     }
-    var martSet = c => { if (!CLS[c]) c = "k"; if (!AD.view || AD.view === "names") return martPut(...MSC2[msJ % MSC2.length]); martPut(t3Bg(c), c) }, t3On = () => !!(TSC.gl && TSC.cur);
-    setInterval(() => { if (k.mode === "menu" && (!AD.view || AD.view === "names") && !document.hidden && Dt("stn").hidden) msJ++, martSet("k") }, 8000);
+    var martSet = c => { if (!CLS[c]) c = "k"; let v = AD.view; if (v === "names" && nmSel >= 0 && advNames()[nmSel]) { let d = advRead(advNames()[nmSel]) || {}, x = topCls(d)[0]; return martPut(t3Bg(x), x) } if (v === "new") return martPut(t3Bg(ncSel), ncSel); if (!v || v === "start" || v === "names") return martPut(...MSC2[msJ % MSC2.length]); martPut(t3Bg(c), c) }, t3On = () => !!(TSC.gl && TSC.cur);
+    setInterval(() => { if (k.mode === "menu" && (!AD.view || AD.view === "start") && !document.hidden && Dt("stn").hidden) msJ++, martSet("k") }, 8000);
     setTimeout(() => { for (let [a, b] of MSC2) for (let n of [a, "hr_" + b, "hd_" + b]) new Image().src = aURL(n) }, 5000);
     /* ===== 첫 화면 입체 장면: 장소와 인물 그림에 깊이를 줘서 실시간으로 그린다 =====
        기울이거나 손가락으로 밀면 시점이 돌고, 무기의 빛이 갑옷을 비추고, 안개와 불티가 인물 앞뒤로 지난다.
@@ -25452,13 +25497,13 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
         if (!TSC.cur) return; let M = Dt("mart"); if (!TSC.on) TSC.on = 1, M.classList.add("gl"); TSC.st += dt;
         let bag = k.mode === "bag", hs = bag ? Dt("dw") : M, W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 1.6) * TSC.q, c = TSC.c; if (c.parentNode !== hs) hs.insertBefore(c, hs.firstChild); if (bag) { W = hs.clientWidth; H = hs.clientHeight; if (W < 20 || H < 60) return }
         let w = Math.round(W * d), h = Math.round(H * d); if (c.width !== w || c.height !== h) c.width = w, c.height = h, g.viewport(0, 0, w, h);
-        let show = bag || ["names", "home", "pin"].includes(AD.view) || !AD.view; TSC.hero = po(TSC.hero + (show ? dt * 1.5 : -dt * 4), 0, 1); let o = 1 - Math.pow(1 - TSC.hero, 3);
+        let show = bag || ["start", "names", "new", "home", "pin"].includes(AD.view) || !AD.view; TSC.hero = po(TSC.hero + (show ? dt * 1.5 : -dt * 4), 0, 1); let o = 1 - Math.pow(1 - TSC.hero, 3);
         // 만지지 않으면 스스로 천천히 둘러본다
         let idle = po((now - TSC.last - 1200) / 1500, 0, 1), sx = Math.sin(TSC.t * .5) * .8, sy = Math.sin(TSC.t * .37 + 1) * .45, e = 1 - Math.exp(-dt * 5); TSC.x += (TSC.tx * (1 - idle) + sx * idle - TSC.x) * e; TSC.y += (TSC.ty * (1 - idle) + sy * idle - TSC.y) * e;
         t3Paint(w, h, W, H, TSC.cur.L, TSC.cur.c, bag, TSC.a, o, bag ? t3Gear() : AD.view === "home" ? (a => [a[0], a[1], a[2], a[3] * .55])(t3Gear()) : [0, 0, 0, 0])
     }
     function t3Paint(w, h, W, H, L, cl, box, al, o, au) {
-        let g = TSC.gl, q = T3H[cl], wide = !box && W > H, hh = box ? Math.min(H * 1.16, W * 1.5) : wide ? H * 1.1 : Math.min(H * .60, W * 1.32), hw = hh * 1172 / 900, cx = wide ? W * .72 : W * .5, top = box ? H * .085 : wide ? -H * .03 : H * .145, u = TSC.u;
+        let g = TSC.gl, q = T3H[cl], wide = !box && W > H, hh = box ? Math.min(H * 1.16, W * 1.5) : wide ? H * 1.1 : Math.min(H * .60, W * 1.32), hw = hh * 1172 / 900, st0 = !box && AD.view === "start", cx = wide && !st0 ? W * .72 : W * .5, top = box ? H * .085 : st0 ? (wide ? H * .17 : H * .24) : wide ? -H * .03 : H * .145, u = TSC.u;
         g.uniform2f(u.R, w, h); g.uniform2f(u.W, TSC.x, TSC.y); g.uniform1f(u.t, TSC.t); g.uniform1f(u.A, al); g.uniform1f(u.S, Math.min(1, TSC.st / 14)); g.uniform1f(u.O, o); g.uniform1f(u.P, wide ? 2 : 1); g.uniform4f(u.K, (cx - q[0] * hw) / W, top / H, hw / W, hh / H); g.uniform4f(u.L, q[1], q[2], q[0], 0); g.uniform3f(u.C, q[3], q[4], q[5]); g.uniform4f(u.E, ...au);
         L.forEach((x, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, x) }); g.drawArrays(g.TRIANGLES, 0, 3)
     }
@@ -25525,9 +25570,9 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     }
 
     /* ----- 뒤로: 어느 화면이든 왼쪽 위 같은 자리. 휴대폰의 뒤로 가기도 같은 일을 한다 ----- */
-    var BKM = {home: "names", pin: "names", cls: "names", chal: "home", zones: "chal", zone: "zones", more: "chal", raid: "chal", tr: "chal", exp: "chal", myth: "chal", hunt: "chal", rift: "chal", aby: "chal", mail: "chal", note: "more", ach: "more", look: "more", wing: "hunt"};
+    var BKM = {names: "start", new: "names", home: "names", pin: "names", cls: "names", chal: "home", zones: "chal", zone: "zones", more: "chal", raid: "chal", tr: "chal", exp: "chal", myth: "chal", hunt: "chal", rift: "chal", aby: "chal", mail: "chal", note: "more", ach: "more", look: "more", wing: "hunt"};
     document.body.insertAdjacentHTML("beforeend", '<button id="bk" hidden aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-8 8 8 8M6 12h15"/></svg><span>뒤로</span></button>');
-    var bkTo = () => { let v = AD.view || ""; return v === "names" ? "" : BKM[v] || (v.startsWith("mail") ? "mail" : "chal") }, bkVis = id => { let e = Dt(id); return e && !e.hidden };
+    var bkTo = () => { let v = AD.view || ""; return v === "start" ? "" : BKM[v] || (v.startsWith("mail") ? "mail" : "chal") }, bkVis = id => { let e = Dt(id); return e && !e.hidden };
     function backOne() {
         if (bkVis("adm")) return 1; if (bkVis("gd")) { let b = Dt("gd").querySelector('[data-g="x"]'); b && b.click(); return 1 } if (bkVis("brag")) { Dt("bragX").click(); return 1 } if (bkVis("tip")) { advTip(null); return 1 } if (bkVis("qm")) { qmClose(); return 1 }
         if (k.mode === "bag") { if (FL.pk) { FL.pk = null; Ic(); return 1 } advClose(); return 1 } if (SY) return 1;
@@ -25999,7 +26044,7 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
             ha = new $t(new Fs(s).rotateX(Math.PI / 2), new Ae({color: new yt(2.4, 1.7, .5), side: Ze, transparent: !0, opacity: .9})), Qe.add(ha);
             let q = tn(MAP.start.r, MAP.start.u - 1); T.x = q.x, T.z = q.z, T.face = .78, Xe.k.obj.position.set(T.x, 0, T.z), Xe.k.obj.rotation.y = T.face, qe.set(T.x, 0, T.z), vc(), await i("거의 다 됐습니다");
             for (let a in Xo) Xo[a][0].a.obj.visible = !0; AR[0].visible = OB[0].visible = chM[0].visible = !0; Dm(.01), Pi.compile(Qe, sn), Ui.render(); for (let a in Xo) Xo[a][0].a.obj.visible = !1; AR[0].visible = OB[0].visible = chM[0].visible = !1;
-            advStage(), advDress(Xe.k, T.eq), skBtns(), k.mode = "menu", Dt("ldw").hidden = !0, fo("menu"), advMenu("names"), giftAuto(), requestAnimationFrame(Im)
+            advStage(), advDress(Xe.k, T.eq), skBtns(), k.mode = "menu", Dt("ldw").hidden = !0, fo("menu"), advMenu(giftIn ? "names" : "start"), giftAuto(), requestAnimationFrame(Im)
         } catch (t) { console.error(t), Dt("ld").textContent = "이 기기에서 3D 화면을 열지 못했습니다. 크롬이나 사파리 최신 버전에서 다시 열어 주세요." }
     })();
 

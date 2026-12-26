@@ -55,9 +55,9 @@
     }
 
     /* ----- 뒤로: 어느 화면이든 왼쪽 위 같은 자리. 휴대폰의 뒤로 가기도 같은 일을 한다 ----- */
-    var BKM = {home: "names", pin: "names", cls: "names", chal: "home", zones: "chal", zone: "zones", more: "chal", raid: "chal", tr: "chal", exp: "chal", myth: "chal", hunt: "chal", rift: "chal", aby: "chal", mail: "chal", note: "more", ach: "more", look: "more", wing: "hunt"};
+    var BKM = {names: "start", new: "names", home: "names", pin: "names", cls: "names", chal: "home", zones: "chal", zone: "zones", more: "chal", raid: "chal", tr: "chal", exp: "chal", myth: "chal", hunt: "chal", rift: "chal", aby: "chal", mail: "chal", note: "more", ach: "more", look: "more", wing: "hunt"};
     document.body.insertAdjacentHTML("beforeend", '<button id="bk" hidden aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-8 8 8 8M6 12h15"/></svg><span>뒤로</span></button>');
-    var bkTo = () => { let v = AD.view || ""; return v === "names" ? "" : BKM[v] || (v.startsWith("mail") ? "mail" : "chal") }, bkVis = id => { let e = Dt(id); return e && !e.hidden };
+    var bkTo = () => { let v = AD.view || ""; return v === "start" ? "" : BKM[v] || (v.startsWith("mail") ? "mail" : "chal") }, bkVis = id => { let e = Dt(id); return e && !e.hidden };
     function backOne() {
         if (bkVis("adm")) return 1; if (bkVis("gd")) { let b = Dt("gd").querySelector('[data-g="x"]'); b && b.click(); return 1 } if (bkVis("brag")) { Dt("bragX").click(); return 1 } if (bkVis("tip")) { advTip(null); return 1 } if (bkVis("qm")) { qmClose(); return 1 }
         if (k.mode === "bag") { if (FL.pk) { FL.pk = null; Ic(); return 1 } advClose(); return 1 } if (SY) return 1;

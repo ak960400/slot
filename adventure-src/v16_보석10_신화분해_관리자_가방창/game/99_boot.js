@@ -13,7 +13,7 @@
             ha = new $t(new Fs(s).rotateX(Math.PI / 2), new Ae({color: new yt(2.4, 1.7, .5), side: Ze, transparent: !0, opacity: .9})), Qe.add(ha);
             let q = tn(MAP.start.r, MAP.start.u - 1); T.x = q.x, T.z = q.z, T.face = .78, Xe.k.obj.position.set(T.x, 0, T.z), Xe.k.obj.rotation.y = T.face, qe.set(T.x, 0, T.z), vc(), await i("거의 다 됐습니다");
             for (let a in Xo) Xo[a][0].a.obj.visible = !0; AR[0].visible = OB[0].visible = chM[0].visible = !0; Dm(.01), Pi.compile(Qe, sn), Ui.render(); for (let a in Xo) Xo[a][0].a.obj.visible = !1; AR[0].visible = OB[0].visible = chM[0].visible = !1;
-            advStage(), advDress(Xe.k, T.eq), skBtns(), k.mode = "menu", Dt("ldw").hidden = !0, fo("menu"), advMenu("names"), giftAuto(), requestAnimationFrame(Im)
+            advStage(), advDress(Xe.k, T.eq), skBtns(), k.mode = "menu", Dt("ldw").hidden = !0, fo("menu"), advMenu(giftIn ? "names" : "start"), giftAuto(), requestAnimationFrame(Im)
         } catch (t) { console.error(t), Dt("ld").textContent = "이 기기에서 3D 화면을 열지 못했습니다. 크롬이나 사파리 최신 버전에서 다시 열어 주세요." }
     })();
 

@@ -1,7 +1,7 @@
     /* ===== 소리와 음악 (전부 코드로 만든 소리라 저작권 문제가 없다) ===== */
     var oe, Ni, Ff, MG, RV, no = !0, Hf = 0, eo = 0, la = 0, bar0 = 0,
         Cn = {
-            get on() { return no },
+            get on() { return no }, get st() { return oe ? oe.state : "없음" }, get key() { return musKey },
             toggle() { return no = !no, Ni && (Ni.gain.value = no ? .55 : 0), no },
             mood(i) { if (i !== la) { la = i; if (i === 2) Hf = 0 } },
             start() {
@@ -12,12 +12,12 @@
                     // 동굴 울림
                     let L = oe.sampleRate * 2.6 | 0, ir = oe.createBuffer(2, L, oe.sampleRate); for (let c = 0; c < 2; c++) { let d = ir.getChannelData(c); for (let j = 0; j < L; j++) d[j] = (Math.random() * 2 - 1) * (1 - j / L) ** 3 }
                     MG = oe.createGain(); MG.gain.value = 1.35; MG.connect(Ni); RV = oe.createConvolver(); RV.buffer = ir; let rg0 = oe.createGain(); rg0.gain.value = .5; MG.connect(RV); RV.connect(rg0); rg0.connect(Ni);
-                    let e = oe.createBufferSource(); e.buffer = Ff, e.loop = !0; let n = oe.createBiquadFilter(); n.type = "lowpass", n.frequency.value = 130; let o = oe.createGain(); o.gain.value = .3, e.connect(n), n.connect(o), o.connect(Ni), e.start()
+                    let e = oe.createBufferSource(); e.buffer = Ff, e.loop = !0; let n = oe.createBiquadFilter(); n.type = "lowpass", n.frequency.value = 130; let o = oe.createGain(); o.gain.value = .3, e.connect(n), n.connect(o), o.connect(Ni), e.start(); sndVol()
                 } catch { oe = null }
             },
             tick() {
-                if (!oe || !no || oe.state !== "running") return; let i = oe.currentTime; if (k.mode === "bag") { eo = i + .1; return }
-                for (eo < i && (eo = i + .05); eo < i + .16;) { la === 2 ? musB(Hf, eo) : musA(Hf, eo, la); eo += la === 2 ? Zn0().mus.B : Zn0().mus.S; Hf++ }
+                if (!oe || !no || oe.state !== "running") return; let i = oe.currentTime, mn = musNow(), key = mn + (mn === "zone" ? k.zone : ""); if (key !== musKey) { musKey = key; Hf = 0; eo = i + .35 }
+                let U = curMus(), m = k.mode === "play" ? la : 0; for (eo < i && (eo = i + .05); eo < i + .16;) { m === 2 ? musB(Hf, eo) : musA(Hf, eo, m); eo += m === 2 ? U.B : U.S; Hf++ }
             }
         };
     var nt0 = n => 440 * 2 ** ((n - 69) / 12);
@@ -30,7 +30,7 @@
     var CHA = [[38, 53, 57, 62], [34, 53, 58, 62], [36, 52, 55, 60], [33, 52, 57, 61], [38, 53, 57, 65], [41, 53, 57, 60], [31, 50, 55, 58], [33, 49, 52, 57]],
         MEL = [[0, 74, 6], [6, 77, 2], [8, 76, 6], [16, 74, 4], [20, 70, 4], [24, 69, 8], [32, 72, 6], [38, 74, 2], [40, 76, 8], [48, 73, 12], [64, 81, 6], [70, 79, 2], [72, 77, 6], [80, 76, 4], [84, 77, 4], [88, 72, 8], [96, 74, 4], [100, 70, 4], [104, 67, 8], [112, 69, 14]];
     function musA(s, t, bt) {
-        let U = Zn0().mus, S = U.S, n = s % 128, b = n >> 4, q = n % 16, C = (U.cha || CHA)[b]; if (q === 0) { vox(nt0(C[0]), t, 16 * S, .075, "sawtooth", U.cut[0], .3); for (let x of C.slice(1)) vox(nt0(x), t, 16 * S, bt ? .016 : .02, "sawtooth", U.cut[1], .9) }
+        let U = curMus(), S = U.S, n = s % 128, b = n >> 4, q = n % 16, C = (U.cha || CHA)[b]; if (q === 0) { vox(nt0(C[0]), t, 16 * S, .075, "sawtooth", U.cut[0], .3); for (let x of C.slice(1)) vox(nt0(x), t, 16 * S, bt ? .016 : .02, "sawtooth", U.cut[1], .9) }
         if (U.bell && q % 8 === 4 && !bt) plk(nt0(C[1 + (b + (q >> 3)) % 3] + 24), t, 2.6, .02, "sine"), plk(nt0(C[1 + (b + (q >> 3)) % 3] + 31), t, 1.8, .007, "sine");
         if (U.beat && (q === 0 || q === 3 || q === 8)) drm(t, bt ? .3 : .2, 78); if (U.drip && [2, 9, 13].includes(q) && Math.random() < .5) plk(nt0(C[1] + 24 + (Math.random() * 7 | 0)), t, .22, .022, "sine"); if (U.drip && q === 0) vox(nt0(C[0] + 1), t, 16 * S, .02, "sawtooth", 180, 1.4);
         let lap = (s / 128 | 0) % 2; if (lap === (bt ? 0 : 1)) for (let [a, m, d] of U.mel || MEL) if (a === n) plk(nt0(m - 12), t, d * S * 1.6, .042), vox(nt0(m - 24), t, d * S, .014, "sawtooth", 260, .2);
@@ -40,7 +40,7 @@
     // 보스: 빠른 프리지안 리프와 쇠 소리
     var RIF = [0, 0, 1, 0, 0, 5, 0, 4, 0, 0, 1, 0, 7, 5, 4, 1], BCH = [38, 38, 39, 38, 43, 43, 39, 37], BML = [[0, 74, 12], [12, 75, 4], [16, 74, 8], [24, 70, 8], [32, 75, 12], [44, 79, 4], [48, 77, 16], [64, 79, 12], [76, 82, 4], [80, 81, 8], [88, 79, 8], [96, 75, 16], [112, 73, 16]];
     function musB(s, t) {
-        let U = Zn0().mus, S = U.B, n = s % 128, b = n >> 4, q = n % 16, R = (U.bch || BCH)[b]; plk(nt0(R + (U.rif || RIF)[q]), t, .15, .085, "sawtooth"); plk(nt0(R - 12 + (q % 4 ? 0 : 0)), t, .13, .06, "square");
+        let U = curMus(), S = U.B, n = s % 128, b = n >> 4, q = n % 16, R = (U.bch || BCH)[b]; plk(nt0(R + (U.rif || RIF)[q]), t, .15, .085, "sawtooth"); plk(nt0(R - 12 + (q % 4 ? 0 : 0)), t, .13, .06, "square");
         if ([0, 3, 6, 8, 11, 14].includes(q)) drm(t, q % 8 ? .4 : .62); if (q === 4 || q === 12) shk(t, .2, 1700, .14), drm(t, .3, 190); if (q % 2) shk(t, .035, 7e3, .04);
         if (q === 0) { for (let x of [0, 7, 12]) vox(nt0(R + 12 + x), t, 15 * S, .022, "sawtooth", 1100, .06); vox(nt0(R + 24 + (b % 4 === 2 ? 1 : 0)), t, 15 * S, .02, "triangle", 2e3, .3) } if ((s / 128 | 0) % 2) for (let [a, m, d] of BML) if (a === n) vox(nt0(m + U.bup - 12), t, d * S, .026, "sawtooth", 900, .06); if (b === 7 && q > 7) drm(t, .4, 120 + q * 8)
     }
@@ -52,7 +52,7 @@
     function Be(i, t, e, n, o = "sine", r = oe.currentTime, s = .004) {
         let a = oe.createOscillator(),
             p = oe.createGain();
-        a.type = o, a.frequency.setValueAtTime(i, r), a.frequency.exponentialRampToValueAtTime(Math.max(20, t), r + e), fm(p, r, s, n, e), a.connect(p), p.connect(Ni), a.start(r), a.stop(r + e + .05)
+        a.type = o, a.frequency.setValueAtTime(i, r), a.frequency.exponentialRampToValueAtTime(Math.max(20, t), r + e), fm(p, r, s, n, e), a.connect(p), p.connect(SF || Ni), a.start(r), a.stop(r + e + .05)
     }
 
     function Nn(i, t, e, n, o = "bandpass", r = 1, s = oe.currentTime, a = .004) {
@@ -60,7 +60,7 @@
         p.buffer = Ff;
         let f = oe.createBiquadFilter(),
             u = oe.createGain();
-        f.type = o, f.Q.value = r, f.frequency.setValueAtTime(i, s), f.frequency.exponentialRampToValueAtTime(t, s + e), fm(u, s, a, n, e), p.connect(f), f.connect(u), u.connect(Ni), p.start(s, Math.random()), p.stop(s + e + .05)
+        f.type = o, f.Q.value = r, f.frequency.setValueAtTime(i, s), f.frequency.exponentialRampToValueAtTime(t, s + e), fm(u, s, a, n, e), p.connect(f), f.connect(u), u.connect(SF || Ni), p.start(s, Math.random()), p.stop(s + e + .05)
     }
     var lg = (i, t) => {
             Be(120, 42, .28, .5 * t, "sine", i), Nn(400, 120, .09, .16 * t, "lowpass", 1, i)

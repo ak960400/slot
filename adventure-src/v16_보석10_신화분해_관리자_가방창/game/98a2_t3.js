@@ -6,8 +6,8 @@
         let key = bg + c; if (msK2 === key) return; msK2 = key; let M = Dt("mart"), d = document.createElement("div"); d.className = "ms"; d.innerHTML = `<i style="background-image:url(${aURL(bg)})"></i><b class="h${c}" style="background-image:url(${aURL("hr_" + c)})"></b>`;
         for (let o of M.querySelectorAll(".ms")) o.classList.add("off"), setTimeout(() => o.remove(), 1300); M.insertBefore(d, M.querySelector(".fog"))
     }
-    var martSet = c => { if (!CLS[c]) c = "k"; if (!AD.view || AD.view === "names") return martPut(...MSC2[msJ % MSC2.length]); martPut(t3Bg(c), c) }, t3On = () => !!(TSC.gl && TSC.cur);
-    setInterval(() => { if (k.mode === "menu" && (!AD.view || AD.view === "names") && !document.hidden && Dt("stn").hidden) msJ++, martSet("k") }, 8000);
+    var martSet = c => { if (!CLS[c]) c = "k"; let v = AD.view; if (v === "names" && nmSel >= 0 && advNames()[nmSel]) { let d = advRead(advNames()[nmSel]) || {}, x = topCls(d)[0]; return martPut(t3Bg(x), x) } if (v === "new") return martPut(t3Bg(ncSel), ncSel); if (!v || v === "start" || v === "names") return martPut(...MSC2[msJ % MSC2.length]); martPut(t3Bg(c), c) }, t3On = () => !!(TSC.gl && TSC.cur);
+    setInterval(() => { if (k.mode === "menu" && (!AD.view || AD.view === "start") && !document.hidden && Dt("stn").hidden) msJ++, martSet("k") }, 8000);
     setTimeout(() => { for (let [a, b] of MSC2) for (let n of [a, "hr_" + b, "hd_" + b]) new Image().src = aURL(n) }, 5000);
     /* ===== 첫 화면 입체 장면: 장소와 인물 그림에 깊이를 줘서 실시간으로 그린다 =====
        기울이거나 손가락으로 밀면 시점이 돌고, 무기의 빛이 갑옷을 비추고, 안개와 불티가 인물 앞뒤로 지난다.
@@ -78,13 +78,13 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
         if (!TSC.cur) return; let M = Dt("mart"); if (!TSC.on) TSC.on = 1, M.classList.add("gl"); TSC.st += dt;
         let bag = k.mode === "bag", hs = bag ? Dt("dw") : M, W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 1.6) * TSC.q, c = TSC.c; if (c.parentNode !== hs) hs.insertBefore(c, hs.firstChild); if (bag) { W = hs.clientWidth; H = hs.clientHeight; if (W < 20 || H < 60) return }
         let w = Math.round(W * d), h = Math.round(H * d); if (c.width !== w || c.height !== h) c.width = w, c.height = h, g.viewport(0, 0, w, h);
-        let show = bag || ["names", "home", "pin"].includes(AD.view) || !AD.view; TSC.hero = po(TSC.hero + (show ? dt * 1.5 : -dt * 4), 0, 1); let o = 1 - Math.pow(1 - TSC.hero, 3);
+        let show = bag || ["start", "names", "new", "home", "pin"].includes(AD.view) || !AD.view; TSC.hero = po(TSC.hero + (show ? dt * 1.5 : -dt * 4), 0, 1); let o = 1 - Math.pow(1 - TSC.hero, 3);
         // 만지지 않으면 스스로 천천히 둘러본다
         let idle = po((now - TSC.last - 1200) / 1500, 0, 1), sx = Math.sin(TSC.t * .5) * .8, sy = Math.sin(TSC.t * .37 + 1) * .45, e = 1 - Math.exp(-dt * 5); TSC.x += (TSC.tx * (1 - idle) + sx * idle - TSC.x) * e; TSC.y += (TSC.ty * (1 - idle) + sy * idle - TSC.y) * e;
         t3Paint(w, h, W, H, TSC.cur.L, TSC.cur.c, bag, TSC.a, o, bag ? t3Gear() : AD.view === "home" ? (a => [a[0], a[1], a[2], a[3] * .55])(t3Gear()) : [0, 0, 0, 0])
     }
     function t3Paint(w, h, W, H, L, cl, box, al, o, au) {
-        let g = TSC.gl, q = T3H[cl], wide = !box && W > H, hh = box ? Math.min(H * 1.16, W * 1.5) : wide ? H * 1.1 : Math.min(H * .60, W * 1.32), hw = hh * 1172 / 900, cx = wide ? W * .72 : W * .5, top = box ? H * .085 : wide ? -H * .03 : H * .145, u = TSC.u;
+        let g = TSC.gl, q = T3H[cl], wide = !box && W > H, hh = box ? Math.min(H * 1.16, W * 1.5) : wide ? H * 1.1 : Math.min(H * .60, W * 1.32), hw = hh * 1172 / 900, st0 = !box && AD.view === "start", cx = wide && !st0 ? W * .72 : W * .5, top = box ? H * .085 : st0 ? (wide ? H * .17 : H * .24) : wide ? -H * .03 : H * .145, u = TSC.u;
         g.uniform2f(u.R, w, h); g.uniform2f(u.W, TSC.x, TSC.y); g.uniform1f(u.t, TSC.t); g.uniform1f(u.A, al); g.uniform1f(u.S, Math.min(1, TSC.st / 14)); g.uniform1f(u.O, o); g.uniform1f(u.P, wide ? 2 : 1); g.uniform4f(u.K, (cx - q[0] * hw) / W, top / H, hw / W, hh / H); g.uniform4f(u.L, q[1], q[2], q[0], 0); g.uniform3f(u.C, q[3], q[4], q[5]); g.uniform4f(u.E, ...au);
         L.forEach((x, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, x) }); g.drawArrays(g.TRIANGLES, 0, 3)
     }
