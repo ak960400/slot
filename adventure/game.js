@@ -21792,7 +21792,7 @@ varying vec3 vRP;uniform sampler2D tN;uniform float uT,uH;`).replace("#include <
     var RIGS = {mixamo: {hips: "Hips", spine: "Spine", chest: "Spine2", head: "Head", ...Object.fromEntries([["l", "Left"], ["r", "Right"]].flatMap(([a, b]) => [["upperarm", "Arm"], ["lowerarm", "ForeArm"], ["hand", "Hand"], ["handslot", "Hand"], ["upperleg", "UpLeg"], ["lowerleg", "Leg"], ["foot", "Foot"]].map(([x, y]) => [x + a, b + y])))}};
 
     var Zo = (i, t) => { let e; return i.traverse(n => { !e && (n.name === t || n.userData.bn === t) && (e = n) }), e || (/^handslot/.test(t) ? Zo(i, "hand" + t.slice(-1)) : e) };
-    var glbGet = n => fetch("m/" + n + ".glb?v=24fdef86").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
+    var glbGet = n => fetch("m/" + n + ".glb?v=e3acfee9").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
 
     /* 뼈대가 다른 모델에 우리 동작을 옮겨 입힌다. 기본 자세가 달라도(A자세, T자세) 팔다리 방향을 먼저 맞춘 뒤 돌린다 */
     function retarget(dst, map, src, clips) {
@@ -22174,7 +22174,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT,sP;uniform vec3 sA,sB,sH;`
     }
     function texGet(n) {
         if (TEXC[n]) return TEXC[n]; let t = TEXC[n] = new He; t.wrapS = t.wrapT = Jn; t.colorSpace = Ue; t.anisotropy = 4;
-        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=24fdef86" }); return t
+        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=e3acfee9" }); return t
     }
     var floorPrep = (z, d) => { let F = STG[z].fl; return F ? Promise.all([...F.deep[dBand(d || k.depth || 1)].map(i => F.t[i]), F.t[F.t.length - 1], F.path, F.cover].map(n => texGet(n).ok)) : null };
     var floorOk = (z, d) => { let F = STG[z].fl; return !F || F.deep[dBand(d)].every(i => TEXC[F.t[i]] && TEXC[F.t[i]].fin) };
@@ -22395,7 +22395,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var HTINT = {m: {hair: [5.6, 11.8, 4.4], base: [.6, 3.2, 1.6], base3: [.5, 3.4, 1.6], cape: [.9, 4, 2]}, r: {hair: [.08, .08, .16]}, k: {cape: [.45, .7, .7], base3: [.6, 1, 1]}};
     var FACEY = {k: 1.93436, m: 1.79674, r: 1.86809}, faceT = {};
     function faceMat(m, c) {
-        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=24fdef86`; tx.ok = {value: 0} }
+        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=e3acfee9`; tx.ok = {value: 0} }
         let b = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (n, r) => { b.call(m, n, r); n.uniforms.tFc = {value: tx}; n.uniforms.uFy = {value: FACEY[c]}; n.uniforms.uFo = tx.ok; n.vertexShader = n.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFc=position;vFz=normal.z;");
             n.fragmentShader = n.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;uniform sampler2D tFc;uniform float uFy,uFo;").replace("#include <color_fragment>", `#include <color_fragment>
 	  {vec2 u=vec2(vFc.x/.34+.5,.42-(vFc.y-uFy)/.34);if(uFo>.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 q=texture2D(tFc,u);diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb*.86,q.a*smoothstep(.02,.4,vFz));}}`) }; m.customProgramCacheKey = () => key + "face"; m.roughness = Math.max(m.roughness, .62)
@@ -23210,7 +23210,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "24fdef86", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "e3acfee9", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     // 무대마다 그림 빛깔을 달리한다
     var ZHUE = {c: 170, l: 235, p: 70}, icItem = it => { let h = it.q === 4 ? (SETS[it.set] || {}).hr : it.q === 3 ? ZHUE[(EP[it.ep] || {}).z] : 0, s = icAt(it.q === 5 ? 3 : it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]); if (it.q === 5) h = 318; return h ? s.replace('style="', `style="filter:hue-rotate(${h}deg);`) : s };
@@ -24939,7 +24939,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 시련 잠금: 21층은 이야기 2막, 26층은 3막을 끝내야 열린다. 필요한 막 번호를 돌려준다(0이면 열림). 이미 21층을 넘은 기록과 이야기가 아직 없는 무대는 잠그지 않는다
     var stLock = (d, z = k.zone) => !STA[z] ? 0 : d >= 26 && stBest(z) < 3 ? 3 : d >= 21 && (AD.mx[z] || 1) < 22 && stBest(z) < 2 ? 2 : 0;
 
-    var aURL = n => `a/${n}.webp?v=24fdef86`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
+    var aURL = n => `a/${n}.webp?v=e3acfee9`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
     document.body.insertAdjacentHTML("beforeend", `<div id="stn" hidden></div><div id="sty" hidden role="dialog" aria-label="이야기"><div id="syB"></div><div id="syL" hidden></div><canvas id="syC"></canvas><img id="syP" alt="" hidden><div id="syV"></div><div id="syF"></div><div id="syR"></div><div id="syX"><b id="syN"></b><p id="syT" aria-live="polite"></p><div id="syA"></div><i id="syM">▼</i></div><button id="syS" class="btn q" hidden>건너뛰기</button></div><div id="stT" role="status"></div>`);
     Dt("goal").insertAdjacentHTML("afterend", '<div id="stq"></div>');
 
@@ -26208,3 +26208,19 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     })();
 
 })();
+    /* ===== 가로 화면 최적화 (12-26): 휴대폰을 눕혔을 때(높이가 낮은 가로) 메뉴를 넓게 쓰고 칸을 촘촘히.
+       다른 창과 같은 파일을 고치지 않으려고 page.css 대신 여기서 스타일을 넣는다 ===== */
+    document.head.insertAdjacentHTML("beforeend", `<style id="landcss">
+@media (orientation:landscape) and (max-height:560px){
+#menu:not([data-v=start],[data-v=names],[data-v=new],[data-v=home],[data-v=pin],[data-v=cls])>div:not(#mart){width:min(94vw,1100px)!important;max-width:none!important;margin:0 auto!important}
+.chl{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important}.rdl{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}#mbox [data-hb=next]{padding:6px 12px!important;min-height:0!important;margin-bottom:6px!important}
+.chl .mode{min-height:62px!important;padding:7px 9px!important}.chl .mode b{font-size:18px!important}.chl .mode small{font-size:12px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rdl button{min-height:70px!important;padding:7px 9px!important}.rdl b{font-size:15px!important}.rdl small{font-size:12px!important}
+.mor{grid-template-columns:repeat(4,minmax(0,1fr))!important}.mor .btn{min-height:46px!important}
+.myg{grid-template-columns:repeat(10,minmax(0,1fr))!important}.myg .cell{width:38px!important;height:38px!important}
+.zn{padding:6px 12px!important}.zn h2{font-size:20px!important}#menu .zn p:not(.zel){display:none}#menu:has(.zn) .fls{max-height:calc(100vh - 190px)!important;margin:6px 0!important}
+.zns{grid-template-columns:repeat(4,minmax(0,1fr))!important}.zns button{min-height:0!important}
+.xpl{gap:6px!important}
+#menu .mt{margin:4px 0!important}
+}
+</style>`);
