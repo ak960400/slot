@@ -21792,7 +21792,7 @@ varying vec3 vRP;uniform sampler2D tN;uniform float uT,uH;`).replace("#include <
     var RIGS = {mixamo: {hips: "Hips", spine: "Spine", chest: "Spine2", head: "Head", ...Object.fromEntries([["l", "Left"], ["r", "Right"]].flatMap(([a, b]) => [["upperarm", "Arm"], ["lowerarm", "ForeArm"], ["hand", "Hand"], ["handslot", "Hand"], ["upperleg", "UpLeg"], ["lowerleg", "Leg"], ["foot", "Foot"]].map(([x, y]) => [x + a, b + y])))}};
 
     var Zo = (i, t) => { let e; return i.traverse(n => { !e && (n.name === t || n.userData.bn === t) && (e = n) }), e || (/^handslot/.test(t) ? Zo(i, "hand" + t.slice(-1)) : e) };
-    var glbGet = n => fetch("m/" + n + ".glb?v=35cbe3eb").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
+    var glbGet = n => fetch("m/" + n + ".glb?v=2467e500").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
 
     /* 뼈대가 다른 모델에 우리 동작을 옮겨 입힌다. 기본 자세가 달라도(A자세, T자세) 팔다리 방향을 먼저 맞춘 뒤 돌린다 */
     function retarget(dst, map, src, clips) {
@@ -22174,7 +22174,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT,sP;uniform vec3 sA,sB,sH;`
     }
     function texGet(n) {
         if (TEXC[n]) return TEXC[n]; let t = TEXC[n] = new He; t.wrapS = t.wrapT = Jn; t.colorSpace = Ue; t.anisotropy = 4;
-        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=35cbe3eb" }); return t
+        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=2467e500" }); return t
     }
     var floorPrep = (z, d) => { let F = STG[z].fl; return F ? Promise.all([...F.deep[dBand(d || k.depth || 1)].map(i => F.t[i]), F.t[F.t.length - 1], F.path, F.cover].map(n => texGet(n).ok)) : null };
     var floorOk = (z, d) => { let F = STG[z].fl; return !F || F.deep[dBand(d)].every(i => TEXC[F.t[i]] && TEXC[F.t[i]].fin) };
@@ -22395,7 +22395,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var HTINT = {m: {hair: [5.6, 11.8, 4.4], base: [.6, 3.2, 1.6], base3: [.5, 3.4, 1.6], cape: [.9, 4, 2]}, r: {hair: [.08, .08, .16]}, k: {cape: [.45, .7, .7], base3: [.6, 1, 1]}};
     var FACEY = {k: 1.93436, m: 1.79674, r: 1.86809}, faceT = {};
     function faceMat(m, c) {
-        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=35cbe3eb`; tx.ok = {value: 0} }
+        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=2467e500`; tx.ok = {value: 0} }
         let b = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (n, r) => { b.call(m, n, r); n.uniforms.tFc = {value: tx}; n.uniforms.uFy = {value: FACEY[c]}; n.uniforms.uFo = tx.ok; n.vertexShader = n.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFc=position;vFz=normal.z;");
             n.fragmentShader = n.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;uniform sampler2D tFc;uniform float uFy,uFo;").replace("#include <color_fragment>", `#include <color_fragment>
 	  {vec2 u=vec2(vFc.x/.34+.5,.42-(vFc.y-uFy)/.34);if(uFo>.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 q=texture2D(tFc,u);diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb*.86,q.a*smoothstep(.02,.4,vFz));}}`) }; m.customProgramCacheKey = () => key + "face"; m.roughness = Math.max(m.roughness, .62)
@@ -23067,7 +23067,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function advStat(eq, lv = T.lv, cls = T.cls, sl = AD.sl[cls]) {
         let C = CLS[cls], i = {atk: 10 + lv * 1.3, hp: 100 + lv * 9, def: 1 + lv * .5, crit: 6 + C.crit, cd: 60 + C.crit * 3, as: 0, ms: 0, sk: 0, cdr: 0, bd: 0, all: 0, ra: 0, gf: 0, mf: 0, atkp: 0, hpp: 0, defp: 0, lsp: 0, fx: {}, fl: {}, act: [], sm: {}, cm: {}};
         for (let t of Object.values(eq)) if (t) { for (let e in t.st) i[e] = (i[e] || 0) + t.st[e]; t.fx && (i.fx[t.fx] = 1); t.my && (i.fx[t.my] = 1); t.my2 && (i.fx[t.my2] = 1) }
-        let P = AD.pets && AD.pets[AD.pet]; if (P) i[PET[P.sp].k] += petVal(P); growAdd(i, lv);
+        petAdd(i); growAdd(i, lv);
         let S = i.set = advSets(eq); i.dr = C.dr * (i.fx.thorn ? .85 : 1);
         S.forEach((n, si) => { if (n >= 6) i.six = si; for (let c of [2, 4, 6]) if (n >= c) { let x = SETS[si].x[c]; i.dr *= x.dr || 1; for (let e in x.add) i[e] += x.add[e]; if (x.fl) for (let e of x.fl.split(" ")) i.fl[e] = 1; if (x.act) i.act.push({...x.act, id: si}); Object.assign(i.sm, x.sm); Object.assign(i.cm, x.cm) } }); growSk(i, cls);
         i.def = i.def * (1 + i.defp / 100); if (cls === "k") i.atk += i.def * .15; i.atk = Math.round(i.atk * (1 + i.atkp / 100) * C.atk); i.hp = Math.round(i.hp * (1 + i.hpp / 100) * C.hp); i.def = Math.round(i.def);
@@ -23210,7 +23210,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "35cbe3eb", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "2467e500", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     // 무대마다 그림 빛깔을 달리한다
     var ZHUE = {c: 170, l: 235, p: 70}, icItem = it => { let h = it.q === 4 ? (SETS[it.set] || {}).hr : it.q === 3 ? ZHUE[(EP[it.ep] || {}).z] : 0, s = icAt(it.q === 5 ? 3 : it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]); if (it.q === 5) h = 318; return h ? s.replace('style="', `style="filter:hue-rotate(${h}deg);`) : s };
@@ -23287,7 +23287,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
 
     /* ===== 상태 ===== */
     var Nt, Xe, Yo, wm, $f = new D, LASTF = 100,
-        BUF = {atk: 0, luck: 0, gold: 0},
+        BUF = {atk: 0, luck: 0, gold: 0, xp: 0, oil: 0},
         AD = {got: {}, mx: {c: 1, f: 1, l: 1, p: 1}, dp: {}, pity: 0, epity: 0, bagX: 0, mat: {}, name: "", auto: !1, hold: 0, sell: 0, pick: 0, equip: 1, route: 0, vib: 1, died: 0, block: null, bolts: [], fire: [], stk: 0, dir: 0, sx: 0, sz: 0, sT: 0, tot: {k: 0, e: 0, s: 0, b: 0}, stone: 0, gem: {}, pets: [], pet: -1, eggs: [], sl: {k: [0, 1, -1, -1], m: [0, 1, -1, -1], r: [0, 1, -1, -1]}, mail: {r: [], s: []}, alt: {}, sw: null},
         k = {mode: "load", zone: "c", depth: 1, room: 0, gold: 0, kills: 0, play: 0, slow: 1, stop: 0, shake: 0, queue: [], boss: null, won: 0},
         T = {x: 0, z: 0, r: .45, face: 0, cls: "k", lv: 1, xp: 0, hp: 100, pot: 3, eq: Object.fromEntries(SLOTS.map(x => [x, null])), bag: [], cd: {s0: 0, s1: 0, s2: 0, s3: 0, roll: 0, pot: 0}, cm: {}, st: "idle", t: 0, combo: 0, inv: 0, buf: 0, y: 0, cry: 0, rapid: 0, calm: 9};
@@ -23347,7 +23347,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function wave(m) { k.story && stWave(m); m.waves[m.wave++].forEach((x, i) => k.queue.push({t: i * .22, k: x, R: m})) }
 
     /* ===== 피해 ===== */
-    var advMul = (i, e) => (1 + ne.all / 100) * (i.el || i.k.big ? 1 + ne.bd / 100 : 1) * (e.sk ? 1 + ne.sk / 100 : 1) * hitMul(i) * (k.ml || 1) * (i.dt || 1) * (i.wk > k.play ? 1.1 : 1) * (1 + .02 * AD.stk) * (AD.seal > 0 ? 1.12 : 1) * (T.cry > 0 ? 1.35 : 1) * (BUF.atk > 0 ? 1.2 : 1) * (ne.fx.exec && i.hp < i.max * .3 ? 1.6 : 1);
+    var advMul = (i, e) => (1 + ne.all / 100) * (i.el || i.k.big ? (1 + ne.bd / 100) * (BUF.oil > 0 ? 1.25 : 1) : 1) * (e.sk ? 1 + ne.sk / 100 : 1) * hitMul(i) * (k.ml || 1) * (i.dt || 1) * (i.wk > k.play ? 1.1 : 1) * (1 + .02 * AD.stk) * (AD.seal > 0 ? 1.12 : 1) * (T.cry > 0 ? 1.35 : 1) * (BUF.atk > 0 ? 1.2 : 1) * (ne.fx.exec && i.hp < i.max * .3 ? 1.6 : 1);
     var gap = () => k.sp === "tr" ? 1 : po(reqAt(k.depth) / ne.pw, 1, 5);      // 권장 전투력에 모자란 만큼 맞으면 더 아프고, 때려도 덜 들어간다
     function ya(i, t, e = {}) {
         if (!alive(i) || i.st === "spawn" && i.k.big) return !1;
@@ -23366,7 +23366,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         i.st = "dead", i.t = 0, i.hp = 0, k.kills++, advKill(i); let ow = CU | 0; hSw(0); Em2(i); hSw(ow) }
     function Em2(i) {
         mv(i, 2); btAdd("kill", 1); i.el && btAdd("elite", 1); let t = i.k.big; i.mark && (i.mark.on = !1, i.mark.m.visible = !1, i.mark = null);
-        i.a.play(t ? "Death_A" : "Death_C_Skeletons", {dur: t ? 1.2 : .9, loop: !1, fade: .05, restart: !0}), Nt.burst(i.x, 1, i.z, t ? 50 : 22, {sp: 6, up: 1.2, l: .8, s: .25}), Nt.chips(i.x, 1, i.z, t ? 18 : 7, t ? 5522495 : 13812912, t ? 8 : 5, t ? .28 : .13), ptXp(i.k.xp * fxp(DD()) * (i.el ? 3 : 1) * (k.story ? 1.5 : 1));
+        i.a.play(t ? "Death_A" : "Death_C_Skeletons", {dur: t ? 1.2 : .9, loop: !1, fade: .05, restart: !0}), Nt.burst(i.x, 1, i.z, t ? 50 : 22, {sp: 6, up: 1.2, l: .8, s: .25}), Nt.chips(i.x, 1, i.z, t ? 18 : 7, t ? 5522495 : 13812912, t ? 8 : 5, t ? .28 : .13), ptXp(i.k.xp * fxp(DD()) * (i.el ? 3 : 1) * (k.story ? 1.5 : 1) * (BUF.xp > 0 ? 2 : 1)); petXp(i);
         if (i.af === "boom") Jo.push({x: i.x, z: i.z, t: 0, w: 1.1, on: !1, d: i.dmg * 1.4, r: 3, E: i.E, still: 1});
         if (i.kind === "boss") { Pg(i); return }
         let q = Math.random, drop = (o, n = 1) => { for (let j = 0; j < n; j++) Zn.push(ga(o(), i.x, i.z)) };
@@ -23390,9 +23390,9 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function xm(i, t) { let e = T.hp; T.hp = Math.min(ne.hp, T.hp + i), !t && T.hp > e && ro(T.x, 2.3, T.z, "+" + Math.round(T.hp - e), "#7dff9a", 1.1) }
     function ts(i, E = "f", pure) {
         if (T.inv > 0 || T.st === "dead" || k.mode !== "play") return !1; k.lh = pure === 1 ? 1 : 0; if (!pure && mythHurt()) return !0;
-        let K = Kdef(T.lv), i0 = i / (12 * dR(reqAt(k.depth) / 100)); i = pure ? i : Math.max(1, Math.round(i * Ot(.9, 1.1) * K / (K + ne.def) * ne.dr * (1 - ne[EL[E].r] / 100) * (T.cry > 0 ? .75 : 1) * (T.st === "rush" ? .6 : 1) * (T.cls === "k" ? po(.72 - .012 * (DD() - 20), .52, .72) : 1) * gap() ** .9));
+        let K = Kdef(T.lv), i0 = i / (12 * dR(reqAt(k.depth) / 100)); i = pure ? i : Math.max(1, Math.round(i * Ot(.9, 1.1) * K / (K + ne.def) * ne.dr * (1 - ne[EL[E].r] / 100) * (T.cry > 0 ? .75 : 1) * (T.st === "rush" ? .6 : 1) * (T.pg > 0 ? .7 : 1) * (T.cls === "k" ? po(.72 - .012 * (DD() - 20), .52, .72) : 1) * gap() ** .9));
         // 장비가 좋아도 한 대에 생명력의 몇 %는 단다. 권장 전투력을 크게 넘으면 줄어든다
-        if (!pure) i = Math.max(i, Math.round(ne.hp * .04 * i0 * ne.dr * (T.cry > 0 ? .75 : 1) * (T.st === "rush" ? .6 : 1) * po(1.5 * reqAt(k.depth) / ne.pw, .25, 1)));
+        if (!pure) i = Math.max(i, Math.round(ne.hp * .04 * i0 * ne.dr * (T.cry > 0 ? .75 : 1) * (T.st === "rush" ? .6 : 1) * (T.pg > 0 ? .7 : 1) * po(1.5 * reqAt(k.depth) / ne.pw, .25, 1)));
         // 마법사 보호막: 생명력이 40% 아래로 떨어질 때 저절로 켜진다 (최대 생명력의 30%, 6초, 25초마다)
         if (T.cls === "m") {
             if (!(AD.shT > 0) && T.hp - i < ne.hp * .4) { AD.sh = ne.hp * .3; AD.shL = 6; AD.shT = 25; ro(T.x, 3, T.z, "보호막!", "#8fd8ff", 1.5); ee("level"); Nt.blast(T.x, T.z, 3.2, [.5, 1.6, 2.8], .6) }
@@ -23514,7 +23514,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var bagDirty = 1, bagUp = !1;
     function uo() {
         if (CU) return;
-        let i = po(T.hp / ne.hp, 0, 1); Dt("hpf").style.transform = `scaleX(${i})`, Dt("hpt").textContent = Math.ceil(T.hp).toLocaleString() + " / " + Math.round(ne.hp).toLocaleString(), Dt("xpf").style.transform = `scaleX(${T.lv >= 100 ? 1 : po(T.xp / xc(), 0, 1)})`, Dt("lv").textContent = T.lv, Dt("gold").textContent = k.gold.toLocaleString(), Dt("hst").textContent = AD.stone.toLocaleString(), Dt("hgm").textContent = gemCount().toLocaleString(), Dt("potn").textContent = T.pot, Dt("low").style.opacity = i < .3 && i > 0 ? 1 : 0;
+        let i = po(T.hp / ne.hp, 0, 1); Dt("hpf").style.transform = `scaleX(${i})`, Dt("hpt").textContent = Math.ceil(T.hp).toLocaleString() + " / " + Math.round(ne.hp).toLocaleString(), Dt("xpf").style.transform = `scaleX(${T.lv >= 100 ? 1 : po(T.xp / xc(), 0, 1)})`, Dt("lv").textContent = T.lv, Dt("gold").textContent = k.gold.toLocaleString(), Dt("hst").textContent = AD.stone.toLocaleString(), Dt("hgm").textContent = gemCount().toLocaleString(), Dt("potn").textContent = potN(), Dt("low").style.opacity = i < .3 && i > 0 ? 1 : 0;
         if (bagDirty) { bagDirty = 0; bagUp = T.bag.some(advBest); Dt("bagB").classList.toggle("new", bagUp); { let n = T.bag.length, m = bagMax(), b = Dt("bagN"); b.textContent = n + "/" + m; b.className = n >= m ? "fu" : n >= m * .9 ? "ne" : "" } hudFloor() }
     }
     var gemCount = () => Object.values(AD.gem).reduce((a, x) => a + x, 0);
@@ -23522,12 +23522,12 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function zg() {
         for (let i of ["s0", "s1", "s2", "s3", "roll", "pot"]) { let t = Dt("b_" + i), e = T.cd[i] / (T.cm[i] || 1); t.style.setProperty("--c", (e * 360).toFixed(0) + "deg"); let n = T.cd[i] > 1 ? Math.ceil(T.cd[i]) : ""; t._t !== n && (t._t = n, t.lastElementChild.textContent = n) }
         k.boss && k.boss.on && (Dt("bf").style.transform = `scaleX(${po(k.boss.hp / k.boss.max, 0, 1)})`)
-        let b = [["atk", "공격"], ["luck", "행운"], ["gold", "금화"]].filter(x => BUF[x[0]] > 0).map(x => `${x[1]} ${Math.ceil(BUF[x[0]] / 60)}분`).concat(zoneTxt() || []).join(" · "); Dt("buf")._t !== b && (Dt("buf")._t = b, Dt("buf").textContent = b)
+        let b = [["atk", "공격"], ["luck", "행운"], ["gold", "금화"], ["xp", "경험치"], ["oil", "보스용 기름"]].filter(x => BUF[x[0]] > 0).map(x => `${x[1]} ${Math.ceil(BUF[x[0]] / 60)}분`).concat(zoneTxt() || []).join(" · "); Dt("buf")._t !== b && (Dt("buf")._t = b, Dt("buf").textContent = b)
     }
 
     /* ===== 한 프레임 ===== */
     function $g(i) {
-        hSw(0); k.play += i; for (let b in BUF) BUF[b] = Math.max(0, BUF[b] - i); T.cry -= i; T.rapid -= i; T.calm += i;
+        hSw(0); k.play += i; for (let b in BUF) BUF[b] = Math.max(0, BUF[b] - i); T.cry -= i; T.pg = (T.pg || 0) - i; T.rapid -= i; T.calm += i;
         stTick(i), k.sp && spTick(i), advAuto(i), advFx(i), Vg(i), HR.length && ptTick(i), shots(i), Ng(i), Bg(i), petTick(i), zoneTick(i);
         for (let t = Zn.length - 1; t >= 0; t--) {
             let e = Zn[t]; e.t += i; let n = Math.min(1, e.t / .45); n < 1 && (e.x = e.sx + (e.tx - e.sx) * n, e.z = e.sz + (e.tz - e.sz) * n);
@@ -23571,7 +23571,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     Dt("offY").onclick = () => { if (!ao) return; let x = ao; if (Dt("offY").dataset.on) { es(); k.mode === "play" && advOpen(); advBrag(x) } else Sc(ao), ee("item"), advSave() };
     Dt("offN").onclick = es; Dt("fsB").onclick = () => fsSet(!Qg()); _c || (Dt("fsB").hidden = !0, navigator.standalone || (Dt("ios").hidden = !1));
     Dt("sndB").onclick = () => { Dt("sndB").classList.toggle("off", !Cn.toggle()) };
-    Dt("rev").onclick = () => { if (k.out) { k.out = 0; return goFloor(k.depth) } k.rv++; fo(null), Hg() };
+    Dt("rev").onclick = () => { if (k.out) { k.out = 0; return goFloor(k.depth) } if (k.chm) k.chm = 0, mAdd("rvc", -1), advSave(); k.rv++; fo(null), Hg() };
     var goFloor = d => { if (!k.hd) k.sp = ""; if (ZL.cur !== k.zone) { Dt("ldw").hidden = !1; Dt("ld").textContent = Zn0().n + " 여는 중"; return zoneSet(k.zone).then(() => { Dt("ldw").hidden = !0; ZL.cur === k.zone && goFloor(d) }).catch(e => { console.error(e); Dt("ld").textContent = "무대를 불러오지 못했습니다. 인터넷을 확인해 주세요." }) } ZL.job = null; d = po(d, 1, LASTF); if (!k.story && !k.sp && stLock(d)) { let a = stLock(d); d = a > 2 ? 25 : 20; stToast(`"네가 누군지 알고 오너라." 스토리 서리 ${a}막을 끝내면 ${d + 1}층이 열립니다`) } if (!floorOk(k.zone, d)) { Dt("ldw").hidden = !1; return floorPrep(k.zone, d).then(() => { Dt("ldw").hidden = !0; goFloor(d) }) } k.depth = d; k.story || k.sp || (AD.max = Math.max(AD.max, k.depth)); fo(null); k.mode = "play"; Mm(); advSave() };
     Dt("deep").onclick = () => goFloor(k.skip > k.depth ? k.skip : k.depth + 1); Dt("again").onclick = () => goFloor(k.depth);
     var goHome = skip => { tryOff(); skip = skip === 1; advSetAuto(!1); advSave(); wipe(); for (let n of Zn) n.g.visible = !1; Zn.length = 0; let s0 = tn(MAP.start.r, MAP.start.u - 1); T.x = s0.x; T.z = s0.z; T.face = .78; dm = 0; T.st = "idle"; T.y = 0; T.hp = ne.hp; Xe.k.play(idleA()); Xe.k.obj.position.set(T.x, 0, T.z); Xe.k.obj.rotation.set(0, T.face, 0); qe.set(T.x, 0, T.z); Cn.mood(0); k.mode = "menu"; fo("menu"); stLeave(); advMenu("chal"); stOn && (skip ? stOn = 0 : stTown()) };
@@ -23749,7 +23749,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
 
     function Lm(i) {
         if (T.st === "dead" || k.mode !== "play" || T.cd[i] > 0) return !1;
-        if (i === "pot") { if (!T.pot || T.hp >= ne.hp) return !1; T.pot--, T.cm.pot = T.cd.pot = 3, xm(ne.hp * (ne.fx.flask ? 1 : .45)), ee("potion"); if (ne.fx.flask) setBurst({c: [2.4, .5, .5], r: 5.5, d: 4, s: "boom"}); for (let t = 0; t < 24; t++) Nt.spark(T.x + Ot(-.5, .5), Ot(0, 1), T.z + Ot(-.5, .5), {vy: Ot(1, 4), g: 0, l: .8, s: .18, c: [.4, 2, .6]}); uo(); return !0 }
+        if (i === "pot") { if (!potN() || T.hp >= ne.hp) return !1; let ph = potUse(); T.cm.pot = T.cd.pot = 3, xm(ne.hp * (ne.fx.flask ? 1 : ph)), ee("potion"); if (ne.fx.flask) setBurst({c: [2.4, .5, .5], r: 5.5, d: 4, s: "boom"}); for (let t = 0; t < 24; t++) Nt.spark(T.x + Ot(-.5, .5), Ot(0, 1), T.z + Ot(-.5, .5), {vy: Ot(1, 4), g: 0, l: .8, s: .18, c: [.4, 2, .6]}); uo(); return !0 }
         if (i === "roll") { if (["roll", "slam", "dash", "leap", "blink", "bound"].includes(T.st)) return !1; T.cm.roll = T.cd.roll = Math.max(.6, (T.cls === "k" ? 2 : 1.6) * (ne.fx.roll ? .5 : 1) * (1 - ne.cdr / 100)), T.st = "roll", T.t = 0, T.inv = .42, T.hs = new Set, mythRoll(), ne.fx.ashes && ((x, z) => da(.3, () => vm(x, z, 3.4, ne.atk * 3)))(T.x, T.z), (ae.x || ae.y) && (T.face = ba()), Xe.k.play("Dodge_Forward", {dur: .42, loop: !1, fade: .04, restart: !0}), ee("roll"), Nt.burst(T.x, .2, T.z, 10, {sp: 3, l: .4, s: .2, c: [.7, .4, .25]}); return !0 }
         let S = SK[T.cls][AD.sl[T.cls][+i[1]]]; if (!S || T.lv < S.lv || T.st !== "idle" && T.st !== "atk") return !1; T.cm[i] = T.cd[i] = advCd(S); SKF[S.id](); skCast(S, i); mythSkill(); sixCast(); if (ne.fx.after) AD.aft = 1; if (ne.fx.ember) for (let j = 0; j < 3; j++) shot({a: T.face + (j - 1) * .9, sp: 12, l: 1.4, d: ne.atk * 1.1, home: 9, sz: .75, c: [2.6, .7, .1], e: {pr: 1, noLs: 1, kb: 1}}); return !0
     }
@@ -23785,28 +23785,119 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         for (let p of Me) if (p.st !== "dead" && !["roll", "slam", "dash", "leap", "rush", "blink"].includes(T.st)) { let f = qn(p, T), u = p.r + T.r * .8; f < u && f > .01 && (T.x += (T.x - p.x) / f * (u - f) * .6, T.z += (T.z - p.z) / f * (u - f) * .6) }
         t.obj.position.set(T.x, T.y || 0, T.z), t.obj.rotation.y = T.face, CU || Rc.position.set(T.x + .6, 2.6 + hgt(T.x, T.z), T.z + .6)
     }
-    /* ===== 펫 ===== */
+    /* ===== 펫 (콘텐츠 개편 2차) =====
+       {sp 종류, q 등급, l 레벨 1~100, p 쌓인 경험, x 초월 0~5, b 갈래 다섯(-1 아직, 0, 1), h 뒤에서 돕는 중}
+       레벨 10까지의 힘은 옛 펫과 똑같다. 그 위로는 천천히, 초월하면 한 번에 오른다 */
     var PET = [
-        {n: "불도마뱀", k: "all", v: [3, 5, 9, 15], c: 0xff6a1a}, {n: "잿빛 까마귀", k: "mf", v: [8, 14, 24, 40], c: 0x8a8a9a}, {n: "아기 골렘", k: "ra", v: [2, 3, 5, 8], c: 0x7a5a48}, {n: "도깨비불", k: "crit", v: [2, 3, 5, 8], c: 0x4ab8ff}
-    ], PQ = ["보통", "좋은", "귀한", "전설의"], PC = ["#ffffff", "#7f8bff", "#ffe14a", "#ff8a1c"], petVal = P => Math.round(PET[P.sp].v[P.q] * (1 + .06 * ((P.l || 1) - 1)) * 10) / 10, petN = P => PQ[P.q] + " " + PET[P.sp].n;
+        {n: "불도마뱀", k: "all", v: [3, 5, 9, 15], c: 0xff6a1a, r: "3초마다 불덩이를 뱉습니다", b: [["두 갈래 불", "불덩이를 두 개 뱉습니다"], ["달라붙는 불", "맞은 적이 4초 동안 탑니다"]]},
+        {n: "잿빛 까마귀", k: "mf", v: [8, 14, 24, 40], c: 0x2c2c3a, r: "싸우는 동안 7초마다 금화를 물어 옵니다", b: [["반짝이는 것", "넷에 한 번 강화석도 물어 옵니다"], ["쪼기", "금화를 물어 올 때 적을 쪼아 다치게 합니다"]]},
+        {n: "아기 골렘", k: "ra", v: [2, 3, 5, 8], c: 0x7a5a48, r: "다치면 8초마다 생명력을 채워 줍니다", b: [["돌 껍질", "저항이 8% 더 오릅니다"], ["땅울림", "채워 줄 때 주위 적을 밀어내며 다치게 합니다"]]},
+        {n: "도깨비불", k: "crit", v: [2, 3, 5, 8], c: 0x4ab8ff, r: "4초마다 적을 느리고 약하게 만듭니다", b: [["깊은 밤", "훨씬 넓게 퍼집니다"], ["홀림", "약해진 적이 1초 동안 멈춥니다. 보스는 멈추지 않습니다"]]},
+        {n: "새끼 용", k: "sk", v: [5, 8, 13, 20], c: 0xd83a2a, r: "5초마다 불길을 내뿜어 여럿을 태웁니다", b: [["얼어붙는 숨결", "맞은 적이 2초 동안 느려집니다"], ["긴 숨결", "불길이 절반 더 아픕니다"]]},
+        {n: "검은 곰", k: "hpp", v: [3, 5, 8, 13], c: 0x8a6040, r: "6초마다 땅을 내리쳐 적을 잠깐 멈춥니다", b: [["큰 발", "더 넓게 내리칩니다"], ["버티기", "방어력이 12% 더 오릅니다"]]},
+        {n: "달사슴", k: "cdr", v: [1, 2, 3, 5], c: 0xd8b070, r: "10초마다 스킬이 더 빨리 돌아오게 합니다", b: [["달빛", "1초 더 빨리 돌아옵니다"], ["숲의 숨", "그때마다 생명력을 5% 채웁니다"]]},
+        {n: "잿빛 늑대", k: "cd", v: [6, 10, 16, 26], c: 0x9aa4b0, r: "2.5초마다 가까운 적을 물어뜯습니다", b: [["피 냄새", "생명력이 40% 아래인 적은 두 배로 뭅니다"], ["무리 사냥", "한 번에 셋을 뭅니다"]]}
+    ], PQ = ["보통", "좋은", "귀한", "전설의"], PC = ["#ffffff", "#7f8bff", "#ffe14a", "#ff8a1c"];
+    var PETMAX = 100, PXS = [5, 10, 20, 40, 80], PXL = [20, 40, 60, 80, 100], PEF = [.5, 0, 0, 0, .5, .35, .1, .52];
+    // 갈래: 20레벨마다 하나. 셋째는 종류마다 다르다. 언제든 공짜로 바꾼다
+    var PBR = [[["날랜 발", "펫 기술을 25% 더 자주 씁니다"], ["깊은 힘", "펫 기술이 40% 더 세집니다"]], [["사냥 본능", "내 공격력이 6% 오릅니다"], ["지키는 본능", "내 생명력이 8% 오릅니다"]], null, [["물어 오기", "더 멀리 있는 것도 줍고 금화를 20% 더 얻습니다"], ["보물 냄새", "좋은 장비가 25% 더 잘 나옵니다"]], [["별의 포효", "30초마다 주위 적 모두에게 공격력 2000% 피해를 줍니다"], ["별의 보호", "생명력이 절반 아래로 내려가면 2.5초 동안 다치지 않습니다 (40초마다)"]]], petBr = (P, j) => PBR[j] || PET[P.sp].b;
+    var petL = P => P.l || 1, petXx = P => P.x | 0, petB = (P, j) => petL(P) >= PXL[j] && P.b ? P.b[j] ?? -1 : -1, petGr = (l, a, b) => l <= 10 ? 1 + a * (l - 1) : 1 + a * 9 + b * (l - 10), petUp = P => 1 + .12 * petXx(P);
+    var petVal = P => Math.round(PET[P.sp].v[P.q] * petGr(petL(P), .06, .012) * petUp(P) * 10) / 10, petN = P => PQ[P.q] + " " + PET[P.sp].n + (petXx(P) ? " " + "★".repeat(petXx(P)) : "");
+    var petPow = (P, b = .025) => petGr(petL(P), .1, b) * (1 + .25 * P.q) * petUp(P) * (petB(P, 0) === 1 ? 1.4 : 1);
+    function petFix(p) { return {sp: p.sp | 0, q: p.q | 0, l: advNum(p.l, 1, PETMAX, 1) | 0, p: advNum(p.p, 0, 1e4, 0) | 0, x: advNum(p.x, 0, 5, 0) | 0, b: PXL.map((_, j) => { let v = p.b && p.b[j]; return v === 0 || v === 1 ? v : -1 }), ...(p.h ? {h: 1} : {})} }
+    // 뒤에서 돕는 펫: 데리고 다니는 펫이 20레벨이면 하나, 50이면 둘. 능력의 30%를 보탠다
+    var petSl = () => { let P = AD.pets[AD.pet]; return P ? (petL(P) >= 20) + (petL(P) >= 50) : 0 }, petHp = () => AD.pets.filter((p, i) => p.h && i !== AD.pet).slice(0, petSl()), petHv = p => Math.round(petVal(p) * 3) / 10;
+    function petAdd(i) {
+        let P = AD.pets && AD.pets[AD.pet]; if (!P) return; let all = 0, put = (a, v) => { a === "all" ? all += v : i[a] += v }; put(PET[P.sp].k, petVal(P)); for (let h of petHp()) put(PET[h.sp].k, petHv(h));
+        i.pal = Math.min(GROWCAP, all); i.all += i.pal; let b = [0, 1, 2, 3].map(j => petB(P, j)); if (b[1] === 0) i.atkp += 6; if (b[1] === 1) i.hpp += 8; if (b[2] === 0 && P.sp === 2) i.ra += 8; if (b[2] === 1 && P.sp === 5) i.defp += 12; if (b[3] === 0) i.gf += 20; if (b[3] === 1) i.mf += 25;
+        i.pef = PEF[P.sp] * petPow(P) * (b[0] === 0 ? 1.33 : 1)
+    }
+
+    /* ----- 자라기: 함께 사냥하면 저절로, 먹이를 주면 바로 ----- */
+    var petNeed = P => 20 + petL(P) * 6, petCost = P => { let l = petL(P), r = 1 - Math.min(.95, (P.p | 0) / petNeed(P)); return {g: Math.ceil(400 * l * (P.q + 1) * r), s: Math.ceil(4 * (l <= 10 ? l : 10 + (l - 10) * .3) * (P.q + 1) * r)} };
+    function petGain(P, n) {
+        if (!P || petL(P) >= PETMAX) return 0; let l0 = petL(P); P.p = (P.p | 0) + n; while (petL(P) < PETMAX && P.p >= petNeed(P)) P.p -= petNeed(P), P.l = petL(P) + 1; if (petL(P) >= PETMAX) P.p = 0; let u = petL(P) - l0; if (!u) return 0;
+        ne = advStat(T.eq); bagDirty = 1; if (k.mode === "play" && petO) ro(petO.position.x, 2, petO.position.z, `펫 레벨 ${petL(P)}`, "#ffd98a", 1.1), ee("item"); if (PXL.some(x => l0 < x && petL(P) >= x)) stToast(`${petN(P)}: 새 갈래를 고를 수 있습니다. 펫 칸을 보세요`); return u
+    }
+    function petXp(i) { petGain(AD.pets[AD.pet], i.kind === "boss" ? 25 : i.k.big ? 6 : i.el ? 4 : 1) }
+    var petTodo = () => { let P = AD.pets[AD.pet]; return P && (PXL.some((x, j) => petL(P) >= x && petB(P, j) < 0) || petCanX(P)) ? 1 : 0 }, petXg = P => 20000 * 2 ** petXx(P), petCanX = P => petXx(P) < 5 && petL(P) >= PXL[petXx(P)] && mtN("star") >= PXS[petXx(P)] && k.gold >= petXg(P);
+
+    /* ----- 모습: 앞의 넷은 도형, 뒤의 넷은 3D 모델 (assets/m/pet_*.glb, 발이 바닥, 앞이 +z, 길이 1) ----- */
+    var PETM = {}, PETF = {4: ["pet_dragon", 1.35, .75], 5: ["pet_bear", 1.35, 0], 6: ["pet_deer", 1.75, 0], 7: ["pet_wolf", 1.4, 0]};
+    var petIc = sp => sp < 4 ? icAt(1, 12 + sp) : `<img class="pic" src="${aURL("pet" + sp)}" alt="">`;
     function petMesh() {
-        if (petO) { Qe.remove(petO); petO = null } let P = AD.pets[AD.pet]; if (!P) return; let g = petO = new pn, S = PET[P.sp], m = new Ne({color: S.c, emissive: S.c, emissiveIntensity: P.sp === 3 ? 1.6 : .25 + P.q * .2, flatShading: !0, roughness: .6}), eye = new Ae({color: new yt(5, 2.4, .4)}), add = (G, x, y, z, M = m) => { let o = new $t(G, M); o.position.set(x, y, z); o.castShadow = !0; g.add(o); return o };
+        if (petO) { Qe.remove(petO); petO = null } let P = AD.pets[AD.pet]; if (!P) return; let g = petO = new pn, S = PET[P.sp], sc = 1 + P.q * .1 + petXx(P) * .07, F = PETF[P.sp]; g.scale.setScalar(sc); g.position.set(T.x + 1, F ? F[2] : 1.5, T.z); Qe.add(g);
+        if (F) { (PETM[F[0]] = PETM[F[0]] || glbGet(F[0])).then(G => { if (petO !== g) return; let o = G.scene.clone(!0); o.scale.setScalar(F[1]); o.traverse(m => { if (m.isMesh) m.castShadow = !0 }); g.add(o); g.body = o }).catch(e => { delete PETM[F[0]]; console.warn("펫 모델:", e.message) }); return }
+        let m = new Ne({color: S.c, emissive: S.c, emissiveIntensity: P.sp === 3 ? 1.6 : .25 + P.q * .2, flatShading: !0, roughness: .6}), eye = new Ae({color: new yt(5, 2.4, .4)}), add = (G, x, y, z, M = m) => { let o = new $t(G, M); o.position.set(x, y, z); o.castShadow = !0; g.add(o); return o };
         if (P.sp === 0) { add(new Ci(.24, 0), 0, 0, 0).scale.set(.8, .7, 1.5); add(new Ci(.17, 0), 0, .12, .36); add(advCone(.08, .55, 5), 0, 0, -.52).rotation.x = -1.6; for (let i = 0; i < 3; i++) add(advCone(.07, .26, 4), 0, .26, .15 - i * .18, eye) }
-        if (P.sp === 1) { add(new Ci(.2, 0), 0, 0, 0).scale.set(.8, .8, 1.4); add(new Ci(.14, 0), 0, .12, .28); add(advCone(.05, .2, 4), 0, .1, .45, eye).rotation.x = 1.57; g.wings = [1, -1].map(d => { let w = add(new Ai(.55, .03, .26), d * .34, .05, 0); w.userData.d = d; return w }) }
+        if (P.sp === 1) { add(new Ci(.2, 0), 0, 0, 0).scale.set(.8, .8, 1.4); add(new Ci(.14, 0), 0, .12, .28); add(advCone(.05, .2, 4), 0, .1, .45, eye).rotation.x = 1.57; g.wings = [1, -1].map(d => { let w = new pn; w.position.set(d * .1, .06, 0); w.userData.d = d; for (let j = 0; j < 5; j++) { let f = add(advCone(.07, .62 - j * .07, 4), 0, 0, 0); f.scale.z = .25; f.rotation.set(Math.PI / 2, 0, 0); let q = new pn; q.rotation.y = d * (1.45 - j * .3); f.position.set(0, 0, .3 - j * .03); q.add(f); w.add(q) } g.add(w); return w }) }
         if (P.sp === 2) { add(ui(.28, 0, .3, 2), 0, 0, 0); add(ui(.17, 0, .3, 5), 0, .33, .05); for (let d of [1, -1]) add(ui(.13, 0, .3, d + 3), d * .34, -.05, .05); }
-        if (P.sp === 3) { add(new Ci(.2, 1), 0, 0, 0); add(advCone(.16, .4, 6), 0, .26, 0) } for (let d of [.07, -.07]) add(new Yi(.035, 5, 4), d, P.sp === 2 ? .36 : .16, P.sp === 0 ? .5 : P.sp === 1 ? .38 : .2, eye);
-        g.scale.setScalar(1 + P.q * .1); g.position.set(T.x + 1, 1.5, T.z); Qe.add(g)
+        if (P.sp === 3) { add(new Ci(.2, 1), 0, 0, 0); add(advCone(.16, .4, 6), 0, .26, 0) } for (let d of [.07, -.07]) add(new Yi(.035, 5, 4), d, P.sp === 2 ? .36 : .16, P.sp === 0 ? .5 : P.sp === 1 ? .38 : .2, eye)
     }
     function petTick(i) {
-        if (!petO) return; petAct(i); AD.pa = (AD.pa || 0) + i; let best = null, bd = 12; if (T.st !== "dead") for (let z of Zn) if (z.t > .6 && !z.mag && !(z.it && !petWant(z.it))) { let d = qn(z, T); if (d < bd) bd = d, best = z }
-        let tx = best ? best.x : T.x + Math.cos(AD.pa * .7) * 1.4, tz = best ? best.z : T.z + Math.sin(AD.pa * .7) * 1.4, p = petO.position, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), s = Math.min(d, (best ? 15 : 4 + d * 2) * i); if (d > .05) { p.x += dx / d * s; p.z += dz / d * s; petO.rotation.y += jo(petO.rotation.y, Math.atan2(dx, dz)) * Math.min(1, i * 8) }
-        p.y = 1.35 + Math.sin(AD.pa * 3) * .15; if (petO.wings) for (let w of petO.wings) w.rotation.z = Math.sin(AD.pa * 14) * .7 * w.userData.d; if (best && d < .6) best.mag = best.pet = 1;
-        if (AD.pets[AD.pet].q > 0 && Math.random() < .3) Nt.spark(p.x, p.y, p.z, {sp: .5, g: 0, l: .5, s: .16, c: [2, 1.2, .4]})
+        lookTick(i); if (!petO) return; petAct(i); let P = AD.pets[AD.pet], F = PETF[P.sp]; AD.pa = (AD.pa || 0) + i; let best = null, bd = petB(P, 3) === 0 ? 20 : 12, J = AD.pl && (AD.pl.t -= i) > 0 ? AD.pl : null; if (T.st !== "dead" && !J) for (let z of Zn) if (z.t > .6 && !z.mag && !(z.it && !petWant(z.it))) { let d = qn(z, T); if (d < bd) bd = d, best = z }
+        let R = F ? 2 : 1.4, tx = J ? J.x : best ? best.x : T.x + Math.cos(AD.pa * .7) * R, tz = J ? J.z : best ? best.z : T.z + Math.sin(AD.pa * .7) * R, p = petO.position, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz); if (d > 25) p.x = T.x, p.z = T.z, d = 0;
+        let s = Math.min(d, (J ? 20 : best ? 15 : 4 + d * 2) * i); if (d > .05) { p.x += dx / d * s; p.z += dz / d * s; petO.rotation.y += jo(petO.rotation.y, Math.atan2(dx, dz)) * Math.min(1, i * 8) }
+        let v = Math.min(1, s / Math.max(.001, i) / 6), w = AD.pw0 = (AD.pw0 || 0) + i * (4 + v * 9);
+        if (!F) p.y = 1.35 + Math.sin(AD.pa * 3) * .15; else { p.y = F[2] + (F[2] ? Math.sin(AD.pa * 3) * .14 : Math.abs(Math.sin(w)) * .16 * v); if (petO.body) petO.body.rotation.set(Math.sin(w * 2) * .1 * v + (J ? -.25 : 0), 0, Math.sin(w) * .07 * v), petO.body.scale.setScalar(F[1] * (1 + Math.sin(AD.pa * 2.4) * .012)) }
+        if (petO.wings) for (let w of petO.wings) w.rotation.z = Math.sin(AD.pa * 14) * .7 * w.userData.d; if (best && d < .6) best.mag = best.pet = 1;
+        let c = petGlow(); if ((P.q > 0 || petXx(P) || c) && Math.random() < .3 + petXx(P) * .08) Nt.spark(p.x + Ot(-.3, .3), p.y + Ot(.1, .7), p.z + Ot(-.3, .3), {sp: .5, vy: petXx(P) ? 1 : 0, g: 0, l: .6, s: .16 + petXx(P) * .02, c: c || (petXx(P) ? [1.6, 1.8, 2.8] : [2, 1.2, .4])})
     }
+
+    /* ----- 펫 기술 ----- */
+    function petAct(i) {
+        let P = AD.pets[AD.pet]; if (!P || !petO || T.st === "dead") return; AD.pcd = (AD.pcd || 0) - i; AD.pu = (AD.pu || 0) - i; let u = petB(P, 4); if (AD.pcd > 0 && (u < 0 || AD.pu > 0)) return;
+        let L = Me.filter(m => alive(m) && m.st !== "spawn" && qn(m, T) < 9).sort((a, b) => qn(a, T) - qn(b, T)), p = petO.position, w = petPow(P), a = ne.atk, b = petB(P, 2), E = {pr: 1, noLs: 1, kb: 1}, cd = s => AD.pcd = s * (petB(P, 0) === 0 ? .75 : 1), leap = m => AD.pl = {x: m.x, z: m.z, t: .35};
+        if (AD.pu <= 0 && u === 0 && L.length) { AD.pu = 30; Nt.blast(p.x, p.z, 9, [1.6, 1.9, 2.8], .8); Rn(.5); ee("roar"); hitR(p.x, p.z, 9, a * 20, {...E, kb: 6}) }
+        if (AD.pu <= 0 && u === 1 && T.hp < ne.hp * .5) { AD.pu = 40; T.inv = Math.max(T.inv, 2.5); Nt.blast(T.x, T.z, 4, [1.6, 1.9, 2.8], .8); Nt.safe(T.x, T.z, 2, 2.5); ro(T.x, 3, T.z, "별의 보호", "#c8d8ff", 1.4); ee("level") }
+        if (AD.pcd > 0) return;
+        if (P.sp === 2) { if (T.hp >= ne.hp * .95) return AD.pcd = .5; cd(8); xm(ne.hp * Math.min(.18, .03 * petPow(P, .01))); Nt.blast(T.x, T.z, 2, [.6, 2.4, .8], .5); if (b === 1) Nt.blast(T.x, T.z, 4.5, [1.6, 1.1, .6], .5), hitR(T.x, T.z, 4.5, a * 1.2 * w, {...E, kb: 7}); return }
+        if (!L.length) return AD.pcd = .4; let m = L[0];
+        if (P.sp === 0) { cd(3); for (let j = 0; j < (b === 0 ? 2 : 1); j++) shot({x: p.x, z: p.z, a: Math.atan2(m.x - p.x, m.z - p.z) + (b === 0 ? j * .7 - .35 : 0), sp: 14, l: 1, d: a * (b === 0 ? .95 : 1.5) * w, home: 8, sz: 1, c: [2.6, .7, .1], e: E}); if (b === 1) da(.4, () => { if (alive(m)) m.dot = 4, m.dd = Math.max(a * .3 * w, m.dd || 0) }) }
+        if (P.sp === 1) { cd(7); Zn.push(ga({gold: gold(12 * w)}, m.x, m.z)); if (b === 0 && Math.random() < .25) Zn.push(ga({stone: 1 + (DD() / 10 | 0)}, m.x, m.z)); if (b === 1) leap(m), ya(m, a * 1.5 * w, E) }
+        if (P.sp === 3) { cd(4); let r = b === 0 ? 7.5 : 4; Nt.blast(m.x, m.z, r, [.4, 1.4, 2.8], .5); for (let q of L) if (qn(q, m) < r) q.wk = k.play + 3, q.slow = Math.max(q.slow, 1.5), b === 1 && q.kind !== "boss" && (q.stun = Math.max(q.stun, 1)) }
+        if (P.sp === 4) { cd(5); let dx = m.x - p.x, dz = m.z - p.z; for (let j = 0; j < 26; j++) { let q = Math.random(); Nt.spark(p.x + dx * q + Ot(-.4, .4), 1.1 + (1 - q) * .4, p.z + dz * q + Ot(-.4, .4), {vx: dx * 1.4, vz: dz * 1.4, vy: Ot(-.5, 1), g: 0, l: .45, s: .55, c: b === 0 ? [.5, 1.5, 2.8] : [2.7, .8, .12]}) } ee("fire"); hitR(m.x, m.z, 3.2, a * 1.7 * (b === 1 ? 1.5 : 1) * w, {...E, slow: b === 0 ? 2 : 0}) }
+        if (P.sp === 5) { cd(6); leap(m); let r = b === 0 ? 5 : 3.4, x = m.x, z = m.z; da(.28, () => { Nt.crack(x, z, r * .8, 1.2); Nt.blast(x, z, r, [.55, .36, .18], .45); ee("stone"); Rn(.25); hitR(x, z, r, a * 1.6 * w, {...E, kb: 4, stun: .8}) }) }
+        if (P.sp === 6) { if (!["s0", "s1", "s2", "s3"].some(x => T.cd[x] > 1)) return AD.pcd = .5; cd(10); let c = Math.min(2.5, .7 + .16 * w) + (b === 0 ? 1 : 0); for (let x of ["s0", "s1", "s2", "s3"]) T.cd[x] = Math.max(0, T.cd[x] - c); b === 1 && xm(ne.hp * .05); for (let j = 0; j < 22; j++) Nt.spark(T.x + Ot(-.8, .8), Ot(0, 1.6), T.z + Ot(-.8, .8), {vy: Ot(.6, 2), g: 0, l: .8, s: .24, c: [1.4, 1.9, 2.6]}); ro(T.x, 2.8, T.z, `스킬 ${c.toFixed(1)}초 당김`, "#c8e0ff", .95) }
+        if (P.sp === 7) { cd(2.5); leap(m); for (let q of L.slice(0, b === 1 ? 3 : 1)) da(.18, () => { if (!alive(q)) return; Nt.trail(q.x, .9, q.z, Ot(0, 6), 2.4, 1.6, 0xe8f0ff, .18, .2); ya(q, a * 1.3 * w * (b === 1 ? .7 : 1) * (b === 0 && q.hp < q.max * .4 ? 2 : 1), E) }) }
+    }
+    function petNew(P) { P = petFix(P); delete P.h; if (AD.pets.length >= 60) { let n = 3 * (P.q + 1); mAdd("pfd", n); return `펫 자리가 가득 차 펫 먹이 ${n}개로 받았습니다` } AD.pets.push(P); if (AD.pet < 0) AD.pet = AD.pets.length - 1; petMesh(); ne = advStat(T.eq); bagDirty = 1; return "" }
     var petWant = it => RANK[it.q] >= AD.pick || advBest(it);
     function hatch() {
         let e = AD.eggs[0]; if (!e || --e.n > 0) return; AD.eggs.shift(); let P = {sp: Math.random() * PET.length | 0, q: e.q}, m = petNew(P); ee("legend"); oo(petN(P) + " 부화!", m || "가방의 펫 칸에서 데리고 다닐 수 있습니다", 3200); advSave()
     }
+
+    /* ----- 펫 칸 ----- */
+    // 합치는 데 쓰이는 것: 함께 다니는 펫, 돕는 펫, 초월한 펫은 빼고 약한 것부터
+    var petMg = q => AD.pets.filter((p, i) => p.q === q && i !== AD.pet && !p.h && !petXx(p)).sort((a, b) => petL(a) - petL(b));
+    var petFree = p => p.q === 3 ? [["star", 3], ["pfd", 8]] : [["pfd", 2 * (p.q + 1)]];
+    function petMain(P) {
+        let c = petCost(P), l = petL(P), x = petXx(P), n = petNeed(P), f = mtN("pfd"), mx = l >= PETMAX;
+        return `<div class="ptc on big">${`<span class="si">${petIc(P.sp)}</span>`}<div><b style="color:${PC[P.q]}">${petN(P)} <i>레벨 ${l}/${PETMAX}</i></b><small>${stTxt(PET[P.sp].k, petVal(P))}</small><small>${PET[P.sp].r}</small></div>
+        ${mx ? "" : `<div class="pxb"><i style="width:${Math.min(100, (P.p | 0) / n * 100)}%"></i><span>${P.p | 0}/${n} · 함께 사냥하면 자랍니다</span></div><div class="r2"><button class="btn${k.gold >= c.g && AD.stone >= c.s ? "" : " q"}" data-pq="up">바로 한 레벨<small>금화 ${c.g.toLocaleString()} · 강화석 ${c.s}</small></button><button class="btn${f ? "" : " q"}" data-pq="fd">펫 먹이 주기<small>${f ? `${f}개 있음 · 경험 +150` : "잡화상과 보스에게서 얻습니다"}</small></button></div>`}
+        <div class="pbr">${PXL.map((v, j) => { let B = petBr(P, j), s = petB(P, j); return l < v ? `<p class="none">레벨 ${v}: ${B[0][0]} 또는 ${B[1][0]}</p>` : `<h5>레벨 ${v} 갈래${s < 0 ? " · 하나를 고르세요" : ""}</h5><div class="r2">${B.map((b, y) => `<button class="btn q${s === y ? " on" : ""}" data-pq="br:${j}.${y}">${b[0]}<small>${b[1]}</small></button>`).join("")}</div>` }).join("")}</div>
+        <div class="pxz"><b>초월 ${x}/5</b><small>${x >= 5 ? "끝까지 초월했습니다." : `한 번마다 펫의 모든 힘이 12% 오르고 몸이 커집니다. 다음 초월: 레벨 ${PXL[x]}, 별의 눈물 ${mtN("star")}/${PXS[x]}, 금화 ${petXg(P).toLocaleString()}`}</small>${x >= 5 ? "" : `<div class="r2"><button class="btn${petCanX(P) ? "" : " q"}" data-pq="x">초월하기</button><button class="btn q" data-mi="star">별의 눈물 얻는 법</button></div>`}</div></div>`
+    }
+    function petTab() {
+        let P = AD.pets[AD.pet], H = petHp(), sl = petSl(), E = AD.eggs[0], O = AD.pets.map((p, i) => [p, i]).filter(x => x[1] !== AD.pet).sort((a, b) => (b[0].h | 0) - (a[0].h | 0) || b[0].q - a[0].q || petL(b[0]) - petL(a[0]));
+        return `${E ? `<div class="shp">${icX("egg")}<div><b>${PQ[E.q]} 알${AD.eggs.length > 1 ? ` 외 ${AD.eggs.length - 1}개` : ""}</b><small>${E.n}마리 더 잡으면 부화합니다</small></div></div>` : ""}${P ? petMain(P) : '<p class="none">아직 펫이 없습니다. 보스와 정예, 상자, 의뢰에서 알이 나옵니다.</p>'}
+        ${P ? `<h4 class="bth">뒤에서 돕는 펫 ${H.length}/${sl} <small>${sl < 2 ? `데리고 다니는 펫이 레벨 ${sl ? 50 : 20}이 되면 한 자리 늘어납니다. ` : ""}능력의 30%를 보탭니다</small></h4>` : ""}
+        ${[0, 1, 2].map(q => { let n = petMg(q).length; return n >= 3 ? `<button class="btn" data-pq="mg:${q}">${PQ[q]} 펫 셋을 합쳐 ${PQ[q + 1]} 펫 얻기 (${n}마리)</button>` : "" }).join("")}
+        ${O.map(([p, i]) => { let h = H.includes(p); return `<div class="ptc${h ? " hp" : ""}"><span class="si">${petIc(p.sp)}</span><div><b style="color:${PC[p.q]}">${petN(p)} <i>레벨 ${petL(p)}</i></b><small>${stTxt(PET[p.sp].k, petVal(p))}${h ? ` · 돕는 힘 +${petHv(p)}%` : ""}</small><small>${PET[p.sp].r}</small></div><div class="r3"><button class="btn" data-pq="go:${i}">데리고 가기</button>${h ? `<button class="btn q" data-pq="he:${i}">그만 돕기</button>` : `<button class="btn q" data-pq="he:${i}"${sl ? "" : " disabled"}>돕게 하기</button>`}<button class="btn q" data-pq="fr:${i}">놓아주기</button></div></div>` }).join("")}
+        <p class="none">같은 등급 셋을 합치면 한 등급 위가 나오고, 셋 가운데 가장 높은 레벨을 이어받습니다. 함께 다니거나 돕는 펫, 초월한 펫은 합치는 데 쓰지 않습니다. 놓아주면 펫 먹이를, 전설 펫이면 별의 눈물도 받습니다.</p>`
+    }
+    Dt("pane").addEventListener("click", e => {
+        let b = e.target.closest("[data-pq]"); if (!b || b.disabled) return; let [a, v] = b.dataset.pq.split(":"), P = AD.pets[AD.pet], sure = t => { if (b.dataset.sure === "1") return 1; b.dataset.sure = "1"; b.textContent = t; return 0 };
+        if (a === "go") { let n = AD.pets[+v]; if (!n) return; if (n.h) { delete n.h; if (P) P.h = 1 } AD.pet = +v; petMesh(); return growRe() }
+        if (a === "he") { let n = AD.pets[+v]; if (!n) return; if (petHp().includes(n)) delete n.h; else { let H = petHp(); for (let p of AD.pets) if (p.h && !H.includes(p)) delete p.h; if (H.length >= petSl()) delete H[H.length - 1].h; n.h = 1 } return growRe() }
+        if (a === "fr") { let n = AD.pets[+v]; if (!n) return; let R = petFree(n); if (!sure("정말 놓아주기")) return advNote(`되돌릴 수 없습니다. 받는 것: ${R.map(([m, c]) => `${MATN[m][0]} ${c}개`).join(", ")}`); AD.pets.splice(+v, 1); AD.pet = AD.pets.indexOf(P); for (let [m, c] of R) mAdd(m, c); ee("item"); growRe(); return advNote(R.map(([m, c]) => `${MATN[m][0]} ${c}개`).join(", ") + "를 받았습니다") }
+        if (a === "mg") { let q = +v, L = petMg(q).slice(0, 3); if (L.length < 3) return; AD.pets = AD.pets.filter(p => !L.includes(p)); let N = petFix({sp: um(L).sp, q: q + 1, l: Math.max(...L.map(petL))}); AD.pets.push(N); AD.pet = P ? AD.pets.indexOf(P) : AD.pets.length - 1; P || petMesh(); AD.ext.pmN = (AD.ext.pmN | 0) + 1; ee("legend"); growRe(); return advNote(josa(petN(N), "이", "가") + " 나왔습니다!") }
+        if (!P) return;
+        if (a === "up") { let c = petCost(P); if (k.gold < c.g || AD.stone < c.s) return advNote("금화나 강화석이 모자랍니다"); k.gold -= c.g; AD.stone -= c.s; petGain(P, petNeed(P) - (P.p | 0)); ee("level"); growRe(); return advNote(`${josa(PET[P.sp].n, "이", "가")} 레벨 ${petL(P)}이 되었습니다`) }
+        if (a === "fd") { if (!mtN("pfd")) return matInfo("pfd"); mAdd("pfd", -1); let u = petGain(P, 150); ee(u ? "level" : "item"); growRe(); return advNote(u ? `레벨 ${petL(P)}이 되었습니다` : "잘 먹었습니다. 경험 +150") }
+        if (a === "br") { let [j, y] = v.split("."); P.b = P.b || [-1, -1, -1, -1, -1]; P.b[+j] = +y; ee("item"); return growRe() }
+        if (a === "x") { let x = petXx(P); if (petL(P) < PXL[x]) return advNote(`레벨 ${PXL[x]}이 되면 할 수 있습니다`); if (mtN("star") < PXS[x]) return matInfo("star"); if (k.gold < petXg(P)) return advNote("금화가 모자랍니다"); k.gold -= petXg(P); mAdd("star", -PXS[x]); P.x = x + 1; petMesh(); ee("legend"); fxFlash("#c8d8ff", 900); growRe(); return advNote(`${PET[P.sp].n} 초월 ${P.x}단계!`) }
+    });
     /* ===== 몬스터 행동 ===== */
     var Zf = (i, t, e, n) => { i.x += Math.sin(t) * e * n, i.z += Math.cos(t) * e * n };
     var mAtk = {husk: ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Chop"], miner: ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal"], warrior: ["2H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal"], srogue: ["1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Chop"]};
@@ -24000,7 +24091,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let e = () => {
             let n = i.x + Ot(-2, 2), o = i.z + Ot(-2, 2); Nt.blast(n, o, 3), Nt.burst(n, Ot(1, 4), o, 40, {sp: 9, up: 1, l: .9, s: .4}), Nt.chips(n, 2, o, 10, 5522495, 9, .35), ee("boom"), Rn(.7); if (++t <= 5) return da(.26, e);
             k.slow = 1; if (k.story) { fxBossDead(i); return stLoot(i) } if (k.sp) { fxBossDead(i); return (SPE[k.sp] || raidEnd)(i) } { for (let s = 1 + (Math.random() < .5) + (Math.random() < .25); s > 0; s--) Jr(advDrop("boss", 1), i.x, i.z); let L = bossRare(), S = L.filter(x => x.q === 4).length; for (let x of L) Jr(x, i.x, i.z); S && da(1.2, () => { oo(S > 1 ? "세트 장비가 두 개!" : "세트 장비가 나왔습니다!", L.find(x => x.q === 4).n, 1500); ee("epic"); buzz(120) }) } if (DD() >= RARE) { AD.mat.spc = (AD.mat.spc || 0) + 5; da(1.6, () => ro(T.x, 2.6, T.z, "세트 조각 +5", "#7dffa0", 1.1)) } for (let s = 0; s < 7; s++) Zn.push(ga({gold: gold(55)}, i.x, i.z)); Zn.push(ga({stone: 8}, i.x, i.z)); Math.random() < .5 && Zn.push(ga(rgem(), i.x, i.z)); Math.random() < (AD.pets.length || AD.eggs.length ? .1 : .5) && Zn.push(ga({egg: 1}, i.x, i.z));
-            AD.max = Math.max(AD.max, Math.min(LASTF, k.depth + 1)); io("전리품을 챙기세요"), oo(josa(i.nm, "을", "를") + " 쓰러뜨렸습니다", "전리품을 챙기세요", 3e3), k.won = 6; fxBossDead(i); trialMat(); gateWin(i); firstClear(); advSave()
+            AD.max = Math.max(AD.max, Math.min(LASTF, k.depth + 1)); io("전리품을 챙기세요"), oo(josa(i.nm, "을", "를") + " 쓰러뜨렸습니다", "전리품을 챙기세요", 3e3), k.won = 6; fxBossDead(i); trialMat(); gateWin(i); bmMeet(); firstClear(); advSave()
         }; da(.26, e)
     }
     /* ===== 장비 특수 효과 ===== */
@@ -24104,7 +24195,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function advDead() {
         deadUi(); if (k.story) return stDead(); if (k.sp && SPD[k.sp]) return SPD[k.sp](); if (k.sp) { if (AD.auto && ++AD.died < 4) setTimeout(() => k.mode === "dead" && Dt("rev").click(), 1600); return }
         if (!AD.auto) return; AD.died++;
-        if (AD.died >= 2 && k.depth > 1) { AD.block = {d: k.depth, pw: ne.pw}; AD.died = 0; setTimeout(() => { if (k.mode !== "dead") return; goFloor(k.depth - 1); oo(k.depth + "층에서 사냥합니다", "전투력이 오르면 다시 내려갑니다", 3200) }, 1600) } else setTimeout(() => k.mode === "dead" && Dt("rev").click(), 1600)
+        if (AD.died >= 2 && k.depth > 1 && !k.chm) { AD.block = {d: k.depth, pw: ne.pw}; AD.died = 0; setTimeout(() => { if (k.mode !== "dead") return; goFloor(k.depth - 1); oo(k.depth + "층에서 사냥합니다", "전투력이 오르면 다시 내려갑니다", 3200) }, 1600) } else setTimeout(() => k.mode === "dead" && Dt("rev").click(), 1600)
     }
     function advWin() { AD.died = 0; advSave(); if (!AD.auto) { Dt("winA").textContent = ""; return } let nx = autoNext(); Dt("winA").textContent = nx ? "자동 사냥: 곧 다음 층으로 갑니다" : k.depth < LASTF ? `자동 사냥: 전투력이 오를 때까지 이 층을 돕니다` : "자동 사냥: 이 층을 다시 돕니다"; setTimeout(() => k.mode === "win" && AD.auto && goFloor(nx ? Math.max(k.skip | 0, k.depth + 1) : k.depth), 2600) }
     Dt("autoB").onclick = () => {
@@ -24134,7 +24225,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         d = d || {}; let old = d.v === 1; T.cls = CLS[d.cls] ? d.cls : "k"; T.lv = advNum(d.lv, 1, 1e4, 1) | 0; if (old) T.lv = Math.min(50, T.lv); T.lv = Math.min(100, T.lv); T.xp = old ? 0 : advNum(d.xp, 0, 1e12, 0); k.gold = Math.floor(advNum(d.gold, 0, 1e12, 0)); T.pot = advNum(d.pot, 0, 9, 3) | 0;
         AD.pity = advNum(d.pity, 0, 99, 0); AD.tot = {k: 0, e: 0, s: 0, b: 0}; for (let x in AD.tot) AD.tot[x] = advNum((d.tot || {})[x], 0, 1e9, 0); AD.stone = advNum(d.stone, 0, 1e9, old ? 50 : 0) | 0; AD.gem = {}; for (let g in d.gem || {}) if (GEM[g[0]] && +g.slice(1) >= 1 && +g.slice(1) <= GEMMAX) { let u = g[0] + (d.v >= 3 ? Math.min(GEMMAX, +g.slice(1)) : gemOld(+g.slice(1))); AD.gem[u] = (AD.gem[u] || 0) + (advNum(d.gem[g], 0, 1e6, 0) | 0) }
         AD.epity = advNum(d.epity, 0, 99, 0); AD.bagX = advNum(d.bagX, 0, 10, 0) | 0; AD.mat = {}; for (let m in d.mat || {}) if (/^\w{1,12}$/.test(m)) AD.mat[m] = advNum(d.mat[m], 0, 1e7, 0) | 0; AD.ext = d.ext && typeof d.ext === "object" ? d.ext : {}; AD.tut = d.tut && typeof d.tut === "object" ? d.tut : {}; if (d.v && d.v < 3) AD.tut.old = 1, AD.tut.conv = 1;
-        AD.pets = (d.pets || []).filter(p => p && PET[p.sp] && PQ[p.q]).map(p => ({sp: p.sp, q: p.q, l: advNum(p.l, 1, 10, 1) | 0})).slice(0, 60); AD.pet = AD.pets[d.pet] ? d.pet : AD.pets.length ? 0 : -1; AD.eggs = (d.eggs || []).filter(e => e && PQ[e.q]).map(e => ({q: e.q, n: advNum(e.n, 1, 999, 150)})).slice(0, 50);
+        AD.pets = (d.pets || []).filter(p => p && PET[p.sp] && PQ[p.q]).map(petFix).slice(0, 60); AD.pet = AD.pets[d.pet] ? d.pet : AD.pets.length ? 0 : -1; AD.eggs = (d.eggs || []).filter(e => e && PQ[e.q]).map(e => ({q: e.q, n: advNum(e.n, 1, 999, 150)})).slice(0, 50);
         for (let c in CLS) { let s = d.sl && d.sl[c]; AD.sl[c] = [0, 1, 2, 3].map(i => { let v = s ? s[i] : i < 2 ? i : -1; return SK[c][v] ? v : -1 }); if (!s && T.lv >= 6) AD.sl[c][2] = 2 }
         AD.alt = {}; for (let c in CLS) if (c !== T.cls && d.alt && d.alt[c] && typeof d.alt[c] === "object") AD.alt[c] = d.alt[c]; castEq = 1;
         { let m = d.mail || {}; AD.mail = {h: (Array.isArray(m.h) ? m.h : []).slice(0, 200).map(x => advFix(x)).filter(Boolean).map(packIt), n: (Array.isArray(m.n) ? m.n : []).filter(q => q && typeof q.id === "string").slice(0, 30).map(q => ({id: advEsc(q.id).slice(0, 20), f: advEsc(q.f || "").slice(0, 12), t: advEsc(q.t || "").slice(0, 80), g: advNum(q.g, 0, 1e6, 0) | 0, s: advNum(q.s, 0, 1e4, 0) | 0})), r: (Array.isArray(m.r) ? m.r : []).filter(x => typeof x === "string").slice(-300), s: (Array.isArray(m.s) ? m.s : []).slice(0, 20).map(q => { let p = q && mDec(q.c); return p && {t: p.t, d: mList(p), c: q.c, x: mText(p, q.c)} }).filter(Boolean)} }
@@ -24247,7 +24338,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (mode !== "re" && !AD.stash.includes(i)) H = tiHtml(i, mode);
         else if (mode === "en") { let mx = i.e >= ENMAX, [s, g] = mx ? [0, 0] : enCost(i), u = mx ? null : enUp(i), gp = Math.min(100, i.p || 0), dp = u ? on ? advPw({...T.eq, [i.s]: u}) - ne.pw : usable(i) ? itPw(u) - itPw(i) : 0 : 0; H = `<div class="tw">${advHtml(i)}</div><div class="enb"><b>강화 +${i.e}${mx ? " (최고)" : ` → +${i.e + 1}`}</b>${mx ? "" : `<div class="enl">${Object.keys(u.st).filter(a => u.st[a] !== i.st[a]).map(a => `<span>${lm[a][0]} ${r1(i.st[a]).toLocaleString()} → <b>${r1(u.st[a]).toLocaleString()}${lm[a][1]}</b></span>`).join("")}${dp > 0 ? `<span class="up">전투력 +${dp.toLocaleString()}</span>` : ""}</div>${ENP[i.e] < 100 ? `<div class="eng"><i style="width:${gp}%"></i><span>${gp >= 100 ? "이번에는 반드시 성공합니다" : `성공 확률 ${ENP[i.e]}% · 실패해도 게이지가 차고, 다 차면 반드시 됩니다`}</span></div>` : "<p>반드시 성공합니다.</p>"}<p>강화석 ${s} (가진 것 ${AD.stone.toLocaleString()}) · 금화 ${g.toLocaleString()}</p><p class="none">+5, +10, +15가 되면 한 번 더 크게 오르고 장비에 빛이 납니다. 강화는 새 장비로 이어지지 않습니다.</p>`}</div><div class="tb">${mx ? "" : `<button class="btn" data-a="enGo">강화하기</button>${i.e < 10 ? `<button class="btn q" data-a="enTen">+${i.e < 5 ? 5 : 10}까지 한 번에</button>` : ""}`}<button class="btn q" data-a="back">뒤로</button></div>` }
         else if (mode === "gem") { let L = gemList(); if (gemJ >= i.sk) gemJ = -1; H = `<div class="tw">${advHtml(i)}</div><p class="none">${GEMGN[GEMG(i.s)]}에 박으면 나는 효과입니다. 보석은 언제든 공짜로 뺄 수 있습니다. 자리를 고르고 보석을 누르면 바로 바뀝니다.</p><div class="gmr">${Array.from({length: i.sk}, (_, j) => { let g = i.g[j]; return `<button data-gj="${j}" class="${gemJ === j ? "on" : ""}">${g ? icX("g" + g.t) + `<b style="color:${GEM[g.t].c}">${GEM[g.t].n} ${g.l}단계</b><small>${stTxt(...gemAt(g.t, gemL(g.l, i), i.s)) + (g.l > gemCap(i) ? ` (이 장비는 ${gemCap(i)}단계까지)` : "")}</small>` : `<i class="hole"></i><small>빈자리 ${j + 1}</small>`}</button>` }).join("")}</div><div class="r2">${i.g.some(Boolean) ? '<button class="btn q" data-a="gOut">모두 빼기</button>' : ""}<button class="btn q" data-a="gAuto">알아서 박기</button></div><div class="gmr">${L.map(([t, l, c]) => `<button data-gi="${t + l}">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${stTxt(...gemAt(t, gemL(l, i), i.s))}</small><small>${c}개</small></button>`).join("") || '<p class="none">가진 보석이 없습니다. 정예와 보스, 상자에서 나옵니다.</p>'}</div><div class="tb"><button class="btn q" data-a="back">뒤로</button></div>` }
-        else if (mode === "re") { let v = {...i, o: advRr.o, g: [...i.g]}; advCalc(v); let c = (x, t) => `<div class="cc"><em>${t}</em>${x.o.map(o => `<p class="op"><span>${stTxt(o.k, enV(o.k, o.v, enO(i.e || 0)))}</span><i class="sta">${starTxt(o)}</i></p>`).join("")}</div>`, P = x => on ? advPw({...T.eq, [i.s]: x}) : usable(i) ? itPw(x) : 0, d = P(v) - P(i); H = `<b class="tt">${i.n}, 어느 옵션으로 할까요?</b><div class="c2">${c(i, "원래 옵션")}${c(v, "새 옵션")}</div>${usable(i) ? `<strong class="cw">새 옵션이면 전투력 ${arr(d)}</strong>` : ""}<div class="tb"><button class="btn" data-a="reY">새 옵션 쓰기</button><button class="btn q" data-a="reN">원래대로 두기</button>${advRr.j !== void 0 ? `<button class="btn q" data-a="rl2">한 번 더<small>재련석 ${reCost(i)} (${mtN("re")}개)</small></button>` : `<button class="btn q" data-a="re">한 번 더<small>금화 ${advRe(i).toLocaleString()}</small></button>`}</div>` }
+        else if (mode === "re") { let v = {...i, o: advRr.o, g: [...i.g]}; advCalc(v); let c = (x, t) => `<div class="cc"><em>${t}</em>${x.o.map(o => `<p class="op"><span>${stTxt(o.k, enV(o.k, o.v, enO(i.e || 0)))}</span><i class="sta">${starTxt(o)}</i></p>`).join("")}</div>`, P = x => on ? advPw({...T.eq, [i.s]: x}) : usable(i) ? itPw(x) : 0, d = P(v) - P(i); H = `<b class="tt">${i.n}, 어느 옵션으로 할까요?</b><div class="c2">${c(i, "원래 옵션")}${c(v, "새 옵션")}</div>${usable(i) ? `<strong class="cw">새 옵션이면 전투력 ${arr(d)}</strong>` : ""}<div class="tb"><button class="btn" data-a="reY">새 옵션 쓰기</button><button class="btn q" data-a="reN">원래대로 두기</button>${advRr.j !== void 0 ? `<button class="btn q" data-a="rl2">한 번 더<small>재련석 ${reCost(i)} (${mtN("re")}개)</small></button>` : advRr.kj !== void 0 ? `<button class="btn q" data-a="kl2">한 번 더<small>보호 돌 1개 (${mtN("olk")}개) · 금화 ${advRe(i).toLocaleString()}</small></button>` : `<button class="btn q" data-a="re">한 번 더<small>금화 ${advRe(i).toLocaleString()}</small></button>`}</div>` }
         else {
             let c = on ? null : T.eq[i.s];
             let vs = c && usable(i), stz = AD.stash.includes(i); if (stz) H = `<div class="tw">${advHtml(i)}</div><div class="tb"><button class="btn" data-a="stOut">가방으로 꺼내기</button></div>`; else H = `${sameRow(i)}<div class="tw">${advHtml(i, c, 0, !!vs)}</div>${on ? `<div class="oth">${otherList(i)}</div>` : vs ? `<details class="oth"${innerWidth >= 640 ? " open" : ""}><summary>입고 있는 것과 자세히 비교</summary>${cmpHtml(i, c)}</details>` : '<div class="oth"></div>'}<div class="tb">${on ? '<button class="btn q" data-a="off">벗기</button>' : usable(i) ? '<button class="btn" data-a="on">장착</button>' : ""}<button class="btn q" data-a="en">강화</button>${i.sk ? '<button class="btn q" data-a="gem">보석</button>' : ""}${i.q === 5 ? `<button class="btn q" data-a="carve">효과 새기기</button>` : (i.q === 3 ? `<button class="btn q" data-a="carve">효과 바꾸기<small>에픽 정수 ${CXN}개 (${mtN("ep")}개)</small></button>` : "") + (i.o.length ? `<button class="btn q" data-a="re">옵션 바꾸기<small>금화 ${advRe(i).toLocaleString()}</small></button>${T.lv >= 20 || mtN("re") ? `<button class="btn q" data-a="rl">한 줄 재련<small>재련석 ${reCost(i)}</small></button>` : ""}` : "")}<button class="btn q" data-a="brag">자랑하기</button><button class="btn q" data-a="lock">${i.lk ? "잠금 풀기" : "잠그기"}</button>${on ? "" : `<button class="btn q" data-a="stIn">보관함에</button>${i.q === 5 ? `<button class="btn q" data-a="sell"${i.lk ? " disabled" : ""}><span>분해</span><small>${i.lk ? "잠금을 풀어야 합니다 · " : ""}${myBack(i)}</small></button>` : `<button class="btn q" data-a="sell"${i.lk ? " disabled" : ""}><span>분해</span><small>강화석 ${advStone(i)} · 금화 ${advSell(i).toLocaleString()}</small></button>`}`}</div>`
@@ -24282,14 +24373,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 빈자리에 전투력이 가장 많이 오르는 보석을 채운다
     function gemAuto(L) { let n = 0; for (let x of L) for (let j = 0; j < x.sk; j++) { if (x.g[j]) continue; let best = null, bp = -1; for (let [t, l] of gemList()) { let y = {...x, g: [...x.g]}; y.g[j] = {t, l}; advCalc(y); let p = advPw({...T.eq, [x.s]: y}) + gemL(l, x) * .01 - l * .001; if (p > bp) bp = p, best = {t, l} } if (!best) return n; AD.gem[best.t + best.l]--; x.g[j] = best; advCalc(x); n++ } return n }
     function gemMerge(all) { let n = 0, go = 1; while (go) { go = 0; for (let g in AD.gem) { let l = +g.slice(1); if (l < GEMMAX && AD.gem[g] >= 3) { let c = all ? Math.floor(AD.gem[g] / 3) : 1; AD.gem[g] -= c * 3; let u = g[0] + (l + 1); AD.gem[u] = (AD.gem[u] || 0) + c; n += c; go = 1 } } } return n }
-    var shopM = () => 1 + .12 * (Math.max(...ZK.map(z => AD.mx[z] > 1 ? AD.mx[z] + off(z) : 1)) - 1), SHOP = [
-        {n: "물약", d: "아홉 개까지 들 수 있습니다", ic: "potion", p: () => 60, f: () => T.pot >= 9 ? "물약이 가득 찼습니다" : (T.pot++, 0)},
-        {n: "힘의 주문서", d: "10분 동안 주는 피해 20% 증가", ic: "scroll", p: () => 350, f: () => (BUF.atk = Math.min(7200, BUF.atk + 600), 0)},
-        {n: "행운의 주문서", d: "10분 동안 좋은 장비가 1.5배 잘 나옵니다", ic: "scroll", p: () => 500, f: () => (BUF.luck = Math.min(7200, BUF.luck + 600), 0)},
-        {n: "재물의 주문서", d: "10분 동안 금화 2배", ic: "scroll", p: () => 300, f: () => (BUF.gold = Math.min(7200, BUF.gold + 600), 0)},
-        {n: "강화석 10개", d: "장비 강화에 씁니다", ic: "stone", p: () => 450, f: () => (AD.stone += 10, 0)},
-        {n: "보석 1단계", d: "다섯 종류 가운데 하나", ic: "gr", p: () => 600, f: () => { let g = um(Object.keys(GEM)) + 1; AD.gem[g] = (AD.gem[g] || 0) + 1; advNote(gemN(g) + "를 얻었습니다"); return 0 }}
-    ];
+    var shopM = () => 1 + .12 * (Math.max(...ZK.map(z => AD.mx[z] > 1 ? AD.mx[z] + off(z) : 1)) - 1);
     var rg = (a, b, u) => a === b ? `${a.toLocaleString()}${u}` : `${a.toLocaleString()}~${b.toLocaleString()}${u}`;
     function codex() {
         let lv = Math.max(1, DD() * 2), H = `<div class="ft">${[["ep", "에픽"], ["set", "세트"], ["base", "기본 능력"], ["opt", "랜덤 옵션"], ["gem", "보석"], ["en", "강화"], ["rate", "나올 확률"]].map(([a, t]) => `<button data-cx="${a}" class="${cdx === a ? "on" : ""}" style="--q:#ffc658">${t}</button>`).join("")}</div>`;
@@ -24338,7 +24422,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function bagHtml() {
         let n = T.bag.length, m = bagMax(), g = FL.g, H = `<div class="bgt">${BG.map(([a, t]) => `<button data-bg="${a}" class="${g === a ? "on" : ""}">${t}${a === "mat" ? "" : `<small>${bagGrp(a).length}</small>`}</button>`).join("")}</div><div class="bgc ${n >= m ? "fu" : n >= m * .9 ? "ne" : ""}"><span>${n}/${m}칸</span><i><b style="width:${Math.min(100, n / m * 100)}%"></b></i>${advUn ? '<button class="btn q" data-a="undo">되돌리기</button>' : ""}${n >= m * .9 ? '<button class="btn" data-a="sellM">가방이 차요 · 분해</button>' : ""}</div>`;
         if (g === "mat") {
-            let mt = Object.keys(MATN).filter(x => AD.mat[x] > 0); return H + `<div class="gmr">${gemList().map(([t, l, c]) => `<button data-mi="gem">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${c}개</small></button>`).join("")}<button data-mi="stone">${icX("stone")}<b>강화석</b><small>${AD.stone.toLocaleString()}개</small></button></div>${mt.map(x => `<div class="shp">${MIC[x] ? `<img class="pic" src="${aURL(MIC[x])}" alt="">` : icX("chest")}<div${MINF[x] ? ` data-mi="${x}"` : ""}><b>${MATN[x][0]} ${AD.mat[x]}개</b><small>${MATN[x][1]}</small></div>${x === "bagx" && AD.bagX < 10 ? '<button class="btn" data-a="bagX">쓰기</button>' : x === "spc" && AD.mat.spc >= 30 ? '<button class="btn" data-a="spc">바꾸기</button>' : ""}</div>`).join("")}<h4>보관함 ${AD.stash.length}/100 <small>세 직업이 같이 씁니다</small></h4><div id="inv">${AD.stash.map(x => advCell(x, x.s)).join("") || '<p class="none">비어 있습니다. 장비를 눌러 "보관함에"를 누르면 들어갑니다.</p>'}</div>`
+            let mt = Object.keys(MATN).filter(x => AD.mat[x] > 0); return H + `<div class="gmr">${gemList().map(([t, l, c]) => `<button data-mi="gem">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${c}개</small></button>`).join("")}<button data-mi="stone">${icX("stone")}<b>강화석</b><small>${AD.stone.toLocaleString()}개</small></button></div>${mt.map(x => `<div class="shp">${MIC[x] ? `<img class="pic" src="${aURL(MIC[x])}" alt="">` : icX(MICX[x] || "chest")}<div${MINF[x] ? ` data-mi="${x}"` : ""}><b>${MATN[x][0]} ${AD.mat[x]}개</b><small>${MATN[x][1]}</small></div>${x === "bagx" && AD.bagX < 10 ? '<button class="btn" data-a="bagX">쓰기</button>' : x === "spc" && AD.mat.spc >= 30 ? '<button class="btn" data-a="spc">바꾸기</button>' : ""}</div>`).join("")}<h4>보관함 ${AD.stash.length}/100 <small>세 직업이 같이 씁니다</small></h4><div id="inv">${AD.stash.map(x => advCell(x, x.s)).join("") || '<p class="none">비어 있습니다. 장비를 눌러 "보관함에"를 누르면 들어갑니다.</p>'}</div>`
         }
         let L = bagSort(bagGrp(g)), C = g === "set" ? SETS.map((s, i) => [s.n + " · " + CLS[s.cl].n, L.filter(x => x.set === i), "t" + i]) : g === "rec" ? [["지금 것보다 좋은 장비", L, "rec"]] : BGS[g].map(s => [zf[s], L.filter(x => x.s === s), s]);
         if (FL.pk) for (let id of [...FL.pk]) T.bag.some(x => x.id === id && !x.lk) || FL.pk.delete(id); let PK = FL.pk && T.bag.filter(x => FL.pk.has(x.id));
@@ -24355,7 +24439,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var cleanL = v => T.bag.filter(x => bare(x) && !advBest(x) && myW(x) && (x.q < 2 || v > 0 && x.q === 2 || v > 1 && x.q > 2 && T.eq[x.s] && T.eq[x.s].lv >= x.lv + 20));
     function cleanOpen() { advSel = null; Dt("tipB").innerHTML = `<b class="tt">어떻게 정리할까요?</b><p class="none">잠근 것, 강화한 것, 보석을 박은 것, 지금 것보다 좋은 것은 남깁니다. 정리한 뒤에도 되돌릴 수 있습니다.</p>${CLN.map(([t, x], v) => { let L = cleanL(v); return `<button class="skl" data-a="cleanGo" data-v="${v}"${L.length ? "" : " disabled"}><span><b>${t} · ${L.length}개</b><small>${x}</small><p>강화석 +${L.reduce((a, x) => a + advStone(x), 0).toLocaleString()} · 금화 +${L.reduce((a, x) => a + advSell(x), 0).toLocaleString()}</p></span></button>` }).join("")}`; Dt("tip").hidden = !1; Dt("tipB").scrollTop = 0 }
     // 세로 화면에서 인물을 접으면 물건이 두 배로 보인다. 인물이 필요 없는 칸은 저절로 접힌다
-    var foldNo = ["shop", "book", "conf", "skill"], foldSet = () => { let u = AD.ext.fold ? 1 : 0, f = u || foldNo.includes(advTab); Dt("bag").classList.toggle("fold", !!f); Dt("fold").textContent = u ? "인물 펴기" : "인물 접기"; Dt("fold").hidden = foldNo.includes(advTab) };
+    var foldNo = ["shop", "pet", "book", "conf", "skill"], foldSet = () => { let u = AD.ext.fold ? 1 : 0, f = u || foldNo.includes(advTab); Dt("bag").classList.toggle("fold", !!f); Dt("fold").textContent = u ? "인물 펴기" : "인물 접기"; Dt("fold").hidden = foldNo.includes(advTab) };
     // 골라서 분해: 가로로 밀면 지나간 것이 모두 골라진다
     var swP = null; Dt("pane").addEventListener("pointerdown", e => { let b = FL.pk && e.target.closest(".bgi"); swP = b ? {x: e.clientX, y: e.clientY, on: 0, b, add: !FL.pk.has(b.dataset.id)} : null }); addEventListener("pointermove", e => { if (!swP || !FL.pk) return; if (!swP.on) { let dx = Math.abs(e.clientX - swP.x), dy = Math.abs(e.clientY - swP.y); if (dy > 10 && dy > dx) return void (swP = null); if (dx < 14) return; swP.on = 1; swT(swP.b) } let t = document.elementFromPoint(e.clientX, e.clientY), b = t && t.closest("#pane .bgi"); b && swT(b) }); addEventListener("pointerup", () => { if (swP && swP.on) { swSkip = performance.now(); pkRe() } swP = null }); addEventListener("pointercancel", () => { if (swP && swP.on) pkRe(); swP = null });
     var swSkip = 0, swT = b => { let x = advFind(b.dataset.id); if (!x || x.lk) return; swP.add ? FL.pk.add(x.id) : FL.pk.delete(x.id); b.classList.toggle("pk", swP.add) };
@@ -24371,7 +24455,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             let sl = AD.sl[T.cls]; P.innerHTML = `<p class="none">스킬을 누르면 네 칸 가운데 어디에 끼울지 고릅니다. 이미 낀 것을 누르면 빠집니다.</p><div class="r2"><button class="btn" data-a="skB">추천 스킬 끼우기</button></div><br>${skO(T.cls).map(i => { let s = SK[T.cls][i], lk = T.lv < s.lv, at = sl.indexOf(i); return `<button class="skl${lk ? " lk" : ""}${at >= 0 ? " on" : ""}" data-sk="${i}"${lk ? " disabled" : ""}><span class="si">${skI(i)}</span><span><b>${s.n}${s.sp ? ' <i class="spt">달리기</i>' : s.lv >= 90 ? ' <i class="spt ult">필살기</i>' : ""}</b><small>${lk ? `레벨 ${s.lv}에 열립니다` : `재사용 ${advCd(s).toFixed(1)}초${at >= 0 ? ` · ${at + 1}번 버튼` : ""}`}</small><p>${s.d}</p>${ne.sk && s.d.includes("공격력") ? `<small>내 스킬 피해 ${ne.sk}% 증가가 더해집니다</small>` : ""}</span></button>` }).join("")}${skTab()}`
         } else if (advTab === "gem") {
             let L = gemList(); P.innerHTML = `<div class="r2"><button class="btn" data-a="gAll">입은 장비에 알아서 박기</button><button class="btn q" data-a="mg">모두 합치기</button></div><p class="none">같은 보석 셋이 한 단계 위 보석 하나가 됩니다. 장비를 눌러 '보석'에서 박으세요.</p><div class="gmr">${L.map(([t, l, c]) => `<button data-gm="${t + l}">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${["w", "a", "j"].map(p => GEMGN[p] + " " + lm[GEM[t].k[p][0]][0] + " +" + GEM[t].k[p][l] + "%").join("<br>")}</small><small>${c}개${c >= 3 && l < GEMMAX ? " · 눌러서 합치기" : ""}</small></button>`).join("") || '<p class="none">아직 보석이 없습니다. 정예와 보스, 상자에서 나옵니다.</p>'}</div>`
-        } else if (advTab === "shop") P.innerHTML = SHOP.map((s, i) => { let p = Math.round(s.p() * shopM()); return `<div class="shp">${icX(s.ic)}<div><b>${s.n}</b><small>${s.d}</small></div><button class="btn${k.gold < p ? " q" : ""}" data-sh="${i}">금화 ${p.toLocaleString()}</button></div>` }).join("") + `<p class="none">에픽과 세트는 팔지 않습니다. 사냥으로만 얻을 수 있습니다.</p>`;
+        } else if (advTab === "shop") P.innerHTML = shopTab();
         else if (advTab === "pet") P.innerHTML = petTab();
         else if (advTab === "book") P.innerHTML = codex();
         else {
@@ -24401,8 +24485,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (d.t) { FL.pk = null; advTab = d.g ? advCh : d.t; Ic(); Dt("pane").scrollTop = 0 } if (d.bg) { FL.g = d.bg; FL.pk = null; Ic(); Dt("pane").scrollTop = 0 } if (d.op) { FL.op[d.op] ^= 1; return pkRe() } if (d.cx) { cdx = d.cx; Ic() } if (d.c && d.c in SNDV) { SNDV[d.c] = +d.v; advLS.set("adv1_" + d.c, SNDV[d.c]); sndVol(); ee("item"); Ic(); return } if (d.c) { AD[d.c] = +d.v; if (d.c === "vib") buzz(40); if (d.c === "fs") fsSet(!!AD.fs); if (d.c === "ori") { advLS.set("adv1_ori", AD.ori); Vm(); oriSet() } Ic(); advSave() }
         if (d.sk) { let L = AD.sl[T.cls], s = +d.sk, at = L.indexOf(s); if (at >= 0) L[at] = -1; else { let f = L.indexOf(-1); if (f >= 0) L[f] = s; else { Dt("tipB").innerHTML = `<b class="tt">${SK[T.cls][s].n}, 어느 버튼에 끼울까요?</b><div class="sl">${L.map((x, j) => `<button data-sp="${j}" data-sv="${s}"><span class="si">${skI(x)}</span><span><b>${j + 1}번 버튼</b><small>지금은 ${SK[T.cls][x].n}</small></span></button>`).join("")}</div>`; Dt("tip").hidden = !1; return } } skBtns(); ne = advStat(T.eq); bagDirty = 1; Ic(); uo(); advSave() }
         if (d.sp) { AD.sl[T.cls][+d.sp] = +d.sv; T.cd["s" + d.sp] = 1; skBtns(); ne = advStat(T.eq); bagDirty = 1; advTip(null); Ic(); uo(); advSave() }
-        if (d.sh) { let s = SHOP[+d.sh], p = Math.round(s.p() * shopM()); if (k.gold < p) return advNote("금화가 모자랍니다"); if (b.dataset.sure !== "1") { for (let x of Dt("pane").querySelectorAll("[data-sh]")) if (x.dataset.sure) x.dataset.sure = "", x.textContent = x.dataset.t0; b.dataset.t0 = b.textContent; b.dataset.sure = "1"; b.textContent = "살까요?"; return } let m = s.f(); if (m) return advNote(m); k.gold -= p; ee("gold"); +d.sh < 5 && advNote(s.n + " 샀습니다"); Ic(); uo(); advSave() }
-        if (d.pt) { AD.pet = +d.pt; petMesh(); advRe2() } if (d.gm) { if (AD.gem[d.gm] < 3 || +d.gm.slice(1) >= GEMMAX) return advNote("같은 보석이 셋 있어야 합니다"); AD.gem[d.gm] -= 3; let u = d.gm[0] + (+d.gm.slice(1) + 1); AD.gem[u] = (AD.gem[u] || 0) + 1; ee("item"); advNote(gemN(u) + "가 되었습니다"); Ic(); uo(); advSave() }
+        if (d.gm) { if (AD.gem[d.gm] < 3 || +d.gm.slice(1) >= GEMMAX) return advNote("같은 보석이 셋 있어야 합니다"); AD.gem[d.gm] -= 3; let u = d.gm[0] + (+d.gm.slice(1) + 1); AD.gem[u] = (AD.gem[u] || 0) + 1; ee("item"); advNote(gemN(u) + "가 되었습니다"); Ic(); uo(); advSave() }
         if (d.gj) { let j = +d.gj; if (gemJ === j && i.g[j]) { gemBack(i.g[j]); i.g[j] = null; advCalc(i); advRe2() } gemJ = gemJ === j ? -1 : j; return advTip(i, "gem") }
         if (d.gi) { let f = gemJ; if (f < 0) for (let j = 0; j < i.sk; j++) if (!i.g[j]) { f = j; break } if (f < 0) return advNote("바꿀 자리를 먼저 눌러 고르세요"); if (!(AD.gem[d.gi] > 0)) return; if (i.g[f]) gemBack(i.g[f]); gemJ = -1; AD.gem[d.gi]--; i.g[f] = {t: d.gi[0], l: +d.gi.slice(1)}; ee("item"); advCalc(i); advRe2(); advTip(i, "gem") }
         let a = d.a; if (!a) return;
@@ -24416,7 +24499,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             if (!n || why && i.e === e0) return advNote(why); ee(ok ? i.e % 5 === 0 ? "legend" : "forge" : "crackd"); ok ? i.e % 5 === 0 && buzz(80) : buzz(30); advCalc(i); advRe2(); advTip(i, "en"); let c = Dt("tipB").querySelector(".ih .cell"); c.classList.add(ok ? "okA" : "noA"); return advNote(why ? `+${i.e}까지 했습니다. ${why}` : ok ? `성공! +${i.e}${i.e % 5 === 0 ? ". 장비가 빛납니다" : ""}` : `실패. 게이지가 ${i.p}%까지 찼습니다`)
         }
         if (a === "sell") { if (i.q >= 3 && advArm !== i.id) { advArm = i.id; b.firstChild.textContent = "정말 분해"; return } let [g, s] = salvage([i]); ee("gold"); advTip(null); Ic(); uo(); advSave(); advNote(`강화석 +${s}, 금화 +${g.toLocaleString()}`) }
-        if (a === "carve") return i.q === 3 ? epCarve(i) : HACT.mc(i.s); if (a === "rl") return reDlg(i); if (a === "rl2" && advRr) return reLine(i, advRr.j); if (a === "re") { let g = advRe(i); if (k.gold < g) return advNote("금화가 모자랍니다"); k.gold -= g; let v = {...i, g: [...i.g]}; advOpts(v); advRr = {i, o: v.o}; ee("level"); Ic(); uo(); advSave(); return advTip(i, "re") }
+        if (a === "enDu") { if (!mtN("edst")) return matInfo("edst"); if ((i.p || 0) >= 100) return advNote("게이지가 이미 다 찼습니다"); mAdd("edst", -1); i.p = Math.min(100, (i.p || 0) + 20); ee("forge"); advSave(); return advTip(i, "en") } if (a === "kl") return keepDlg(i); if (a === "kl2" && advRr) return keepLine(i, advRr.kj); if (a === "carve") return i.q === 3 ? epCarve(i) : HACT.mc(i.s); if (a === "rl") return reDlg(i); if (a === "rl2" && advRr) return reLine(i, advRr.j); if (a === "re") { let g = advRe(i); if (k.gold < g) return advNote("금화가 모자랍니다"); k.gold -= g; let v = {...i, g: [...i.g]}; advOpts(v); advRr = {i, o: v.o}; ee("level"); Ic(); uo(); advSave(); return advTip(i, "re") }
         if (a === "reY" && advRr) { i.o = advRr.o; advRr = null; advCalc(i); ee("item"); advRe2(); advTip(i) } if (a === "reN") { advRr = null; advTip(i) }
         if (a === "gOut") { for (let g of i.g) g && gemBack(g); i.g = []; gemJ = -1; advCalc(i); advRe2(); return advTip(i, "gem") } if (a === "gAuto") { let n = gemAuto([i]); n && ee("item"); advRe2(); advTip(i, "gem"); return advNote(n ? `보석 ${n}개를 박았습니다` : "빈자리나 보석이 없습니다") }
         if (a === "fold") { AD.ext.fold = AD.ext.fold ? 0 : 1; advSave(); return foldSet() } if (a === "skB") return skBest(); if (a === "note") return noteFor(advTab); if (a === "gAll") { let n = gemAuto(Object.values(T.eq).filter(Boolean)); n && ee("legend"); advRe2(); return advNote(n ? `입은 장비에 보석 ${n}개를 박았습니다` : "빈자리나 보석이 없습니다") }
@@ -24491,10 +24574,10 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let tabs = [["info", "정보"], ["en", `강화 +${i.e}`], ...(i.sk ? [["gem", "보석"]] : []), ["more", "더 보기"]], P = "";
         if (t === "info") P = `${sameRow(i)}${on ? `<div class="oth">${otherList(i)}</div>` : vs ? cmpHtml(i, c) : `<p class="none">${usable(i) ? `${zf[i.s]} 자리가 비어 있습니다. 입으면 전투력 ${arr(advPw({...T.eq, [i.s]: i}) - ne.pw)}` : noUse(i)}</p>`}`;
         if (t === "en") { let mx = i.e >= ENMAX, [s, g] = mx ? [0, 0] : enCost(i), u = mx ? null : enUp(i), gp = Math.min(100, i.p || 0), dp = u ? on ? advPw({...T.eq, [i.s]: u}) - ne.pw : usable(i) ? itPw(u) - itPw(i) : 0 : 0;
-            P = `<div class="enb"><b>강화 +${i.e}${mx ? " (최고)" : ` → +${i.e + 1}`}</b>${mx ? "" : `<div class="enl">${Object.keys(u.st).filter(a => u.st[a] !== i.st[a]).map(a => `<span>${lm[a][0]} ${r1(i.st[a]).toLocaleString()} → <b>${r1(u.st[a]).toLocaleString()}${lm[a][1]}</b></span>`).join("")}${dp > 0 ? `<span class="up">전투력 +${dp.toLocaleString()}</span>` : ""}</div>${ENP[i.e] < 100 ? `<div class="eng"><i style="width:${gp}%"></i><span>${gp >= 100 ? "이번에는 반드시 성공합니다" : `성공 확률 ${ENP[i.e]}% · 실패해도 게이지가 차고, 다 차면 반드시 됩니다`}</span></div>` : "<p>반드시 성공합니다.</p>"}<p>강화석 ${s} (가진 것 ${AD.stone.toLocaleString()}) · 금화 ${g.toLocaleString()}</p>`}</div>${mx ? "" : `<div class="r2"><button class="btn" data-a="enGo">강화하기</button>${i.e < 10 ? `<button class="btn q" data-a="enTen">+${i.e < 5 ? 5 : 10}까지 한 번에</button>` : ""}</div><p class="none">+5, +10, +15가 되면 한 번 더 크게 오르고 장비에 빛이 납니다.</p>`}` }
+            P = `<div class="enb"><b>강화 +${i.e}${mx ? " (최고)" : ` → +${i.e + 1}`}</b>${mx ? "" : `<div class="enl">${Object.keys(u.st).filter(a => u.st[a] !== i.st[a]).map(a => `<span>${lm[a][0]} ${r1(i.st[a]).toLocaleString()} → <b>${r1(u.st[a]).toLocaleString()}${lm[a][1]}</b></span>`).join("")}${dp > 0 ? `<span class="up">전투력 +${dp.toLocaleString()}</span>` : ""}</div>${ENP[i.e] < 100 ? `<div class="eng"><i style="width:${gp}%"></i><span>${gp >= 100 ? "이번에는 반드시 성공합니다" : `성공 확률 ${ENP[i.e]}% · 실패해도 게이지가 차고, 다 차면 반드시 됩니다`}</span></div>` : "<p>반드시 성공합니다.</p>"}<p>강화석 ${s} (가진 것 ${AD.stone.toLocaleString()}) · 금화 ${g.toLocaleString()}</p>`}</div>${mx ? "" : `<div class="r2"><button class="btn" data-a="enGo">강화하기</button>${i.e < 10 ? `<button class="btn q" data-a="enTen">+${i.e < 5 ? 5 : 10}까지 한 번에</button>` : ""}${ENP[i.e] < 100 ? `<button class="btn q" data-a="enDu">강화 가루 뿌리기<small>게이지 +20% · ${mtN("edst")}개 있음</small></button>` : ""}</div><p class="none">+5, +10, +15가 되면 한 번 더 크게 오르고 장비에 빛이 납니다.</p>`}` }
         if (t === "gem") { let L = gemList(); if (gemJ >= i.sk) gemJ = -1;
             P = `<p class="none">${GEMGN[GEMG(i.s)]}에 박으면 나는 효과입니다. 자리를 고르고 보석을 누르면 바로 바뀝니다. 언제든 공짜로 뺍니다.</p><div class="gmr">${Array.from({length: i.sk}, (_, j) => { let g = i.g[j]; return `<button data-gj="${j}" class="${gemJ === j ? "on" : ""}">${g ? icX("g" + g.t) + `<b style="color:${GEM[g.t].c}">${GEM[g.t].n} ${g.l}단계</b><small>${stTxt(...gemAt(g.t, g.l, i.s))}</small>` : `<i class="hole"></i><small>빈자리 ${j + 1}</small>`}</button>` }).join("")}</div><div class="r2">${i.g.some(Boolean) ? '<button class="btn q" data-a="gOut">모두 빼기</button>' : ""}<button class="btn q" data-a="gAuto">알아서 박기</button></div><div class="gmr">${L.map(([t, l, c]) => `<button data-gi="${t + l}">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${stTxt(...gemAt(t, l, i.s))}</small><small>${c}개</small></button>`).join("") || '<p class="none">가진 보석이 없습니다. 정예와 보스, 상자에서 나옵니다.</p>'}</div>` }
-        if (t === "more") P = `<div class="tb">${i.q === 5 ? `<button class="btn q" data-a="carve">효과 새기기</button>` : (i.q === 3 ? `<button class="btn q" data-a="carve">효과 바꾸기<small>에픽 정수 ${CXN}개 (${mtN("ep")}개)</small></button>` : "") + (i.o.length ? `<button class="btn q" data-a="re">옵션 바꾸기<small>금화 ${advRe(i).toLocaleString()}</small></button>${T.lv >= 20 || mtN("re") ? `<button class="btn q" data-a="rl">한 줄 재련<small>재련석 ${reCost(i)}</small></button>` : ""}` : "")}<button class="btn q" data-a="brag">자랑하기</button>${on ? "" : '<button class="btn q" data-a="stIn">보관함에</button>'}</div>`;
+        if (t === "more") P = `<div class="tb">${i.q === 5 ? `<button class="btn q" data-a="carve">효과 새기기</button>` : (i.q === 3 ? `<button class="btn q" data-a="carve">효과 바꾸기<small>에픽 정수 ${CXN}개 (${mtN("ep")}개)</small></button>` : "") + (i.o.length ? `<button class="btn q" data-a="re">옵션 바꾸기<small>금화 ${advRe(i).toLocaleString()}</small></button>${i.o.length > 1 && (T.lv >= 20 || mtN("olk")) ? `<button class="btn q" data-a="kl">한 줄 지키고 바꾸기<small>옵션 보호 돌 ${mtN("olk")}개 있음</small></button>` : ""}${T.lv >= 20 || mtN("re") ? `<button class="btn q" data-a="rl">한 줄 재련<small>재련석 ${reCost(i)}</small></button>` : ""}` : "")}<button class="btn q" data-a="brag">자랑하기</button>${on ? "" : '<button class="btn q" data-a="stIn">보관함에</button>'}</div>`;
         let F = `${on ? '<button class="btn q" data-a="off">벗기</button>' : usable(i) ? '<button class="btn" data-a="on">장착</button>' : ""}<button class="btn q" data-a="lock">${i.lk ? "잠금 풀기" : "잠그기"}</button>${on ? "" : `<button class="btn q" data-a="sell"${i.lk ? " disabled" : ""}><span>분해</span><small>${i.lk ? "잠금을 풀어야 합니다" : i.q === 5 ? myBack(i) : `강화석 ${advStone(i)} · 금화 ${advSell(i).toLocaleString()}`}</small></button>`}`;
         return `<div class="ti"><div class="tiL">${advHtml(i, c, 0, !!vs)}</div><div class="tiR"><div class="tiT">${tabs.map(([k, n]) => `<button data-a="ti" data-v="${k}" class="${t === k ? "on" : ""}">${n}</button>`).join("")}</div><div class="tiP">${P}</div></div><div class="tiF">${F}</div></div>`
     }
@@ -24515,7 +24598,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             let g = i.g || []; by(g.length); for (let x of g) by(x ? 1 + MGM.indexOf(x.t) * 16 + x.l : 0); if (v4 && i.q === 5) by(i.tr | 0), by(i.cs === void 0 || i.cs === null ? 0 : i.cs + 1), by(MSL.indexOf(i.m2) + 1)      // ADVG4: 신화의 초월·새김·두 번째 고유
         }
         nu(p.pe.length); for (let x of p.pe) by(x.sp | x.q << 4); nu(p.eg.length); for (let x of p.eg) by(x.q), nu(x.n);
-        let M = Object.entries(p.gm).filter(x => x[1] > 0); nu(M.length); for (let [a, n] of M) by(MGM.indexOf(a[0]) * 16 + +a.slice(1)), nu(n); if (v4) { let T2 = Object.entries(p.mt || {}).filter(x => x[1] > 0); nu(T2.length); for (let [a, n] of T2) st(a), nu(n) }
+        let M = Object.entries(p.gm).filter(x => x[1] > 0); nu(M.length); for (let [a, n] of M) by(MGM.indexOf(a[0]) * 16 + +a.slice(1)), nu(n); if (v4) { let T2 = Object.entries(p.mt || {}).filter(x => x[1] > 0); nu(T2.length); for (let [a, n] of T2) st(a), nu(n) } for (let x of p.pe) { let b = x.b || []; nu(petL(x)); by(petXx(x)); by(PXL.reduce((a, _, j) => a | (b[j] >= 0 ? 1 << j : 0), 0)); by(PXL.reduce((a, _, j) => a | (b[j] === 1 ? 1 << j : 0), 0)) }
         let b = mB64(B); return `ADVG${v4 ? 4 : 3}.${b}.${mH6(b)}`
     }
     function mDec2(b, v3, v4) {
@@ -24526,21 +24609,21 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             if (i.q === 3) { [i.ep, i.cx] = st().split(","); i.n = (i.an ? "고대의 " : "") + (EP[i.ep] ? EP[i.ep].n : "") } else if (i.q === 4) { i.set = by(); i.n = SETS[i.set] ? (i.an ? "고대의 " : "") + SETS[i.set].n + "의 " + SETN[i.s] : "" } else if (!v3) { let x = by(); i.n = x === 255 ? st() : (i.q ? PRE[i.q][x] + " " : "") + NAMES[i.s === "w" ? "w" + i.wt : i.s][i.q] }
             for (let c = by(); c--;) { let a = MKEY[by()]; i.base[a] = nu() / (v3 ? 10 : 1) } for (let c = by(); c--;) { let k = MKEY[by()], v = nu() / (v3 ? 10 : 1), t = by(); i.o.push({k, v, t: t & 127, x2: t >> 7}) } for (let c = by(); c--;) { let x = by(); i.g.push(x ? {t: MGM[x - 1 >> 4], l: x - 1 & 15} : null) } if (v4 && i.q === 5) { i.tr = by(); let c = by(); if (c) i.cs = c - 1; let m = by(); if (m) i.m2 = MSL[m - 1] } p.i.push(i)
         }
-        for (let c = nu(); c--;) { let x = by(); p.pe.push({sp: x & 15, q: x >> 4}) } for (let c = nu(); c--;) p.eg.push({q: by(), n: nu()}); for (let c = nu(); c--;) { let x = by(); p.gm[MGM[x >> 4] + (x & 15)] = nu() } if (v4) for (let c = nu(); c--;) { let a = st(); p.mt[a] = nu() } return p
+        for (let c = nu(); c--;) { let x = by(); p.pe.push({sp: x & 15, q: x >> 4}) } for (let c = nu(); c--;) p.eg.push({q: by(), n: nu()}); for (let c = nu(); c--;) { let x = by(); p.gm[MGM[x >> 4] + (x & 15)] = nu() } if (v4) for (let c = nu(); c--;) { let a = st(); p.mt[a] = nu() } if (at < B.length) for (let x of p.pe) { x.l = nu(); x.x = by(); let m = by(), s = by(); x.b = PXL.map((_, j) => m >> j & 1 ? s >> j & 1 : -1) } return p
     }
     function mDec(t) {          // 카톡 글을 통째로 붙여도 코드만 찾아낸다
         t = String(t).replace(/\s+/g, ""); let j = null, m = t.match(/ADVG[234]\.([\w-]+)\.([0-9a-z]{6})/), v3 = m && m[0][4] >= "3", v4 = m && m[0][4] === "4", o = m ? null : t.match(/ADVG1\.([\w-]+)\.([0-9a-z]+)\./);
         try { if (m) { if (mH6(m[1]) !== m[2]) return null; j = mDec2(m[1], v3, v4) } else if (o) { if (mHash(o[1]) !== o[2]) return null; j = JSON.parse(decodeURIComponent(escape(atob(o[1].replace(/-/g, "+").replace(/_/g, "/"))))) } } catch { return null }
         if (!j || typeof j.id !== "string" || !Array.isArray(j.i)) return null; let gm = {}; for (let a in j.gm || {}) if (GEM[a[0]] && +a.slice(1) >= 1 && +a.slice(1) <= GEMMAX) { let u = a[0] + (v3 ? Math.min(GEMMAX, +a.slice(1)) : gemOld(+a.slice(1))); gm[u] = (gm[u] || 0) + Math.floor(advNum(j.gm[a], 0, 1e7, 0)) } let mt = {}; for (let a in j.mt || {}) if (MATN[a]) mt[a] = Math.floor(advNum(j.mt[a], 0, 1e7, 0))
-        return {id: advEsc(j.id).slice(0, 30), f: advEsc(j.f).slice(0, 8), t: advEsc(j.t).slice(0, 8), g: Math.floor(advNum(j.g, 0, 1e12, 0)), s: Math.floor(advNum(j.s, 0, 1e9, 0)), mt, i: j.i.slice(0, MAILMAX).map(x => advFix(x)).filter(Boolean), pe: (j.pe || []).filter(x => PET[x.sp] && PQ[x.q]).slice(0, 60), eg: (j.eg || []).filter(x => PQ[x.q]).map(x => ({q: x.q, n: advNum(x.n, 1, 999, 150)})).slice(0, 50), gm}
+        return {id: advEsc(j.id).slice(0, 30), f: advEsc(j.f).slice(0, 8), t: advEsc(j.t).slice(0, 8), g: Math.floor(advNum(j.g, 0, 1e12, 0)), s: Math.floor(advNum(j.s, 0, 1e9, 0)), mt, i: j.i.slice(0, MAILMAX).map(x => advFix(x)).filter(Boolean), pe: (j.pe || []).filter(x => PET[x.sp] && PQ[x.q]).map(petFix).slice(0, 60), eg: (j.eg || []).filter(x => PQ[x.q]).map(x => ({q: x.q, n: advNum(x.n, 1, 999, 150)})).slice(0, 50), gm}
     }
-    var mParts = (p, sp) => [...p.i.map(x => sp(x.n + (x.e ? " +" + x.e : ""), advCol(x))), ...(p.pe || []).map(x => sp("펫 " + petN(x), PC[x.q])), ...(p.eg || []).map(x => sp(PQ[x.q] + " 알", PC[x.q])), ...Object.entries(p.gm || {}).filter(x => x[1] > 0).map(([a, n]) => sp(`${GEM[a[0]].n} ${a.slice(1)}단계 ${n}개`, GEM[a[0]].c)), ...Object.entries(p.mt || {}).filter(x => x[1] > 0 && MATN[x[0]]).map(([a, n]) => sp(`${MATN[a][0]} ${n.toLocaleString()}개`)), p.g ? sp("금화 " + p.g.toLocaleString()) : "", p.s ? sp("강화석 " + p.s.toLocaleString()) : ""].filter(Boolean);
+    var mParts = (p, sp) => [...p.i.map(x => sp(x.n + (x.e ? " +" + x.e : ""), advCol(x))), ...(p.pe || []).map(x => sp("펫 " + petN(x) + (petL(x) > 1 ? ` 레벨 ${petL(x)}` : ""), PC[x.q])), ...(p.eg || []).map(x => sp(PQ[x.q] + " 알", PC[x.q])), ...Object.entries(p.gm || {}).filter(x => x[1] > 0).map(([a, n]) => sp(`${GEM[a[0]].n} ${a.slice(1)}단계 ${n}개`, GEM[a[0]].c)), ...Object.entries(p.mt || {}).filter(x => x[1] > 0 && MATN[x[0]]).map(([a, n]) => sp(`${MATN[a][0]} ${n.toLocaleString()}개`)), p.g ? sp("금화 " + p.g.toLocaleString()) : "", p.s ? sp("강화석 " + p.s.toLocaleString()) : ""].filter(Boolean);
     var mList = p => mParts(p, (t, c) => `<span${c ? ` style="color:${c}"` : ""}>${t}</span>`).join(", "), mAny = p => p.i.length || p.g || p.s || (p.pe || []).length || (p.eg || []).length || Object.values(p.gm || {}).some(Boolean) || Object.values(p.mt || {}).some(Boolean);
     var mURL = c => (location.protocol === "https:" ? location.origin + location.pathname.replace(/index\.html$/, "") : "https://ak960400.github.io/slot/adventure/") + "#g=" + c;
     var mText = (p, c) => { let L = mParts(p, t => t), n = L.length; return `[드레드나이트 선물] ${p.f} → ${p.t}\n${L.slice(0, 6).join(", ")}${n > 6 ? ` 외 ${n - 6}가지` : ""}\n아래 링크를 누르면 받을 수 있어요. 안 열리면 이 글을 통째로 복사해서 게임 우편함 → 선물 받기에 붙여 넣으세요.\n${/^ADVG1/.test(c) ? c : mURL(c)}` };
     // 받은 장비 넣기: 지금 직업이 못 쓰는 무기와 가방에 안 들어가는 것은 우편함 보관함에 남긴다 (보관함은 세 직업이 같이 쓴다)
     function mPut(L) { let keep = [], n = 0; for (let i of L) if (myW(i) && T.bag.length < bagMax()) T.bag.push(i), gotAdd(i), n++; else keep.push(packIt(i)); AD.mail.h = keep.concat(AD.mail.h || []).slice(0, 200); bagDirty = 1; return n }
-    function petGet(P) { let m0 = petNew({sp: P.sp, q: P.q}); return m0 ? petN(P) + ": " + m0 : ""; let o = AD.pets.findIndex(x => x.sp === P.sp); if (o >= 0 && AD.pets[o].q >= P.q) { let n = 20 * (P.q + 1); AD.stone += n; return `${petN(P)}: 이미 같거나 더 좋은 펫이 있어 강화석 ${n}개로 받았습니다` } if (o >= 0) AD.pets[o] = {...P}; else AD.pets.push({...P}), o = AD.pets.length - 1; if (AD.pet < 0) AD.pet = o; petMesh(); ne = advStat(T.eq); return "" }
+    function petGet(P) { let m0 = petNew(P); return m0 ? petN(P) + ": " + m0 : ""; let o = AD.pets.findIndex(x => x.sp === P.sp); if (o >= 0 && AD.pets[o].q >= P.q) { let n = 20 * (P.q + 1); AD.stone += n; return `${petN(P)}: 이미 같거나 더 좋은 펫이 있어 강화석 ${n}개로 받았습니다` } if (o >= 0) AD.pets[o] = {...P}; else AD.pets.push({...P}), o = AD.pets.length - 1; if (AD.pet < 0) AD.pet = o; petMesh(); ne = advStat(T.eq); return "" }
     function mHeld() { let L = (AD.mail.h || []).map(x => advFix(x)).filter(Boolean); AD.mail.h = []; return mPut(L) }
     // 링크로 들어온 선물
     function giftHash() { let m = location.hash.match(/g=(ADVG[\w.-]+)/); if (!m) return; giftIn = m[1]; try { history.replaceState(null, "", location.pathname + location.search) } catch { } if (k.mode === "menu") { if (AD.name && giftFor()) { advMenu("mailG"); Dt("mTk").click() } else if (AD.name && !advNames().includes((mDec(giftIn) || {}).t)) advMenu("mailG"); else giftAuto() } else if (AD.name) advNote("선물이 왔습니다. 첫 화면 우편함에서 받으세요") }
@@ -24561,7 +24644,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (v === "mailS") {
             let near = advNames().filter(n => n !== AD.name), tab = MB.tab, L = tab === "i" ? mGear() : [];
             let P = tab === "i" ? `<div class="mqk"><button data-mq="top">에픽·세트 모두</button><button data-mq="uni">유니크 모두</button><button data-mq="none">모두 풀기</button></div><div id="mInv">${L.map(i => { let c = advCell(i, i.s); if (advOn(i)) c = c.replace("</button>", "<u>입음</u></button>"); return MB.i.includes(i) ? c.replace('class="cell', 'class="cell pk') : c }).join("") || '<p class="mt">아직 장비가 없습니다.</p>'}</div>`
-                : tab === "p" ? `<div class="gpl">${AD.pets.map((p, i) => `<button data-mp="${i}" class="${MB.pe.includes(p) ? "pk" : ""}"><span class="si">${icAt(1, 12 + p.sp)}</span><b style="color:${PC[p.q]}">${petN(p)}</b><small>${stTxt(PET[p.sp].k, petVal(p))}${AD.pet === i ? " · 데리고 있음" : ""}</small></button>`).join("")}${AD.eggs.map((g, i) => `<button data-me="${i}" class="${MB.eg.includes(g) ? "pk" : ""}"><span class="si">${icX("egg")}</span><b style="color:${PC[g.q]}">${PQ[g.q]} 알</b><small>${g.n}마리 남음</small></button>`).join("")}${AD.pets.length || AD.eggs.length ? "" : '<p class="mt">가진 펫과 알이 없습니다.</p>'}</div>` : `<div class="mgl">${mGems()}</div>`;
+                : tab === "p" ? `<div class="gpl">${AD.pets.map((p, i) => `<button data-mp="${i}" class="${MB.pe.includes(p) ? "pk" : ""}"><span class="si">${petIc(p.sp)}</span><b style="color:${PC[p.q]}">${petN(p)}</b><small>${stTxt(PET[p.sp].k, petVal(p))}${AD.pet === i ? " · 데리고 있음" : ""}</small></button>`).join("")}${AD.eggs.map((g, i) => `<button data-me="${i}" class="${MB.eg.includes(g) ? "pk" : ""}"><span class="si">${icX("egg")}</span><b style="color:${PC[g.q]}">${PQ[g.q]} 알</b><small>${g.n}마리 남음</small></button>`).join("")}${AD.pets.length || AD.eggs.length ? "" : '<p class="mt">가진 펫과 알이 없습니다.</p>'}</div>` : `<div class="mgl">${mGems()}</div>`;
             return `<p class="mt"><b>누구에게 보낼까요?</b></p>${near.length ? `<div class="mto">${near.map(n => `<button data-mt="${advNames().indexOf(n)}">${advEsc(n)}</button>`).join("")}</div>` : ""}<input id="mTo" maxlength="8" placeholder="받는 사람 이름" autocomplete="off" aria-label="받는 사람 이름" value="${MB.t}"><div class="mtb">${[["i", "장비"], ["p", "펫 · 알"], ["g", "보석"]].map(([a, t]) => `<button data-mk="${a}" class="${tab === a ? "on" : ""}">${t}</button>`).join("")}</div>${P}<p class="mt">장비 <b id="mN">${MB.i.length}/${MAILMAX}</b></p><p id="mSel">${mSum()}</p><div class="r2"><label>금화<input id="mG" type="number" inputmode="numeric" min="0" max="${k.gold}" placeholder="0" value="${MB.g || ""}"><small>가진 것 ${k.gold.toLocaleString()}</small></label><label>강화석<input id="mS" type="number" inputmode="numeric" min="0" max="${AD.stone}" placeholder="0" value="${MB.s || ""}"><small>가진 것 ${AD.stone.toLocaleString()}</small></label></div><p class="er" id="ner" role="alert"></p><button class="btn big" data-m="go" id="mGo">${navigator.share ? "카톡으로 보내기" : "선물 만들기"}</button>${bk("mail")}`
         }
         if (v === "mailD") return `<p class="mt"><b>${x.t}에게 보낼 선물이 준비됐습니다</b></p><p id="mSel">${x.d}</p>${navigator.share ? `<button class="btn big" data-ms="${M.s.indexOf(x)}">카톡으로 보내기</button><div class="r2"><button class="btn q" data-mc="${M.s.indexOf(x)}">글 복사</button><button class="btn q" data-a="mail">우편함</button></div>` : `<button class="btn big" data-mc="${M.s.indexOf(x)}">글 복사</button>`}<p class="mt" id="mMsg" role="status">받는 사람은 카톡에 온 링크를 누르면 됩니다.</p><textarea id="mOut" readonly aria-label="선물 글">${advEsc(x.x)}</textarea>${bk("mail")}`;
@@ -24666,7 +24749,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let m = admLv(100); AD.ext.skl = AD.ext.skl || {}; for (let s of SK[T.cls]) AD.ext.skl[s.id] = 10; AD.ext.wg = 5;
         for (let z of ZK) AD.mx[z] = Math.max(AD.mx[z] || 1, LASTF); AD.max = Math.max(AD.max || 1, AD.mx[k.zone]); AD.bagX = 10;
         for (let s of SLOTS) { let x = T.eq[s]; if (!x) continue; if (x.q === 5) x = T.eq[s] = mythMake(s, {...x, tr: 5, e: ENMAX}); x.e = ENMAX; advCalc(x); x.g = Array.from({length: x.sk}, (_, j) => x.g[j] && x.g[j].l >= GEMMAX ? x.g[j] : {t: admGemOf(s), l: GEMMAX}); advCalc(x) }
-        PET.forEach((p, i) => { AD.pets.some(y => y.sp === i && y.q === PQ.length - 1 && petL(y) >= PETMAX) || petNew({sp: i, q: PQ.length - 1, l: PETMAX}) });
+        PET.forEach((p, i) => { AD.pets.some(y => y.sp === i && y.q === PQ.length - 1 && petL(y) >= PETMAX) || petNew({sp: i, q: PQ.length - 1, l: PETMAX, x: 5}) });
         setEq(() => { }); ne = advStat(T.eq); T.hp = ne.hp; skBtns(); advDress(Xe.k, T.eq); growRe && growRe();
         return m + ". 스킬 모두 10단계, 날개 최고, 네 무대 끝 층, 가방 최대, 입은 장비 강화 +" + ENMAX + "·보석 " + GEMMAX + "단계, 신화 초월 5, 펫 최고까지 했습니다. 전투력 " + ne.pw.toLocaleString()
     }
@@ -24736,7 +24819,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (x === "gemA") { let n = v("aC", 1, 99999), l = v("aV", 1, GEMMAX); for (let g in GEM) AD.gem[g + l] = (AD.gem[g + l] || 0) + n; say(`보석 다섯 가지 ${l}단계를 ${n}개씩 넣었습니다`) }
         if (x === "pet") { let P = {sp: +Dt("aO").value, q: +Dt("aD").value, l: v("aP3", 1, PETMAX)}, m = petNew(P); if (!m) AD.pet = AD.pets.length - 1, petMesh(); say(m || petN(P) + "을 데리고 다닙니다") }
         if (x === "petA") { let q = +Dt("aD").value, l = v("aP3", 1, PETMAX), m = ""; PET.forEach((p, i) => m = petNew({sp: i, q, l}) || m); say(m || `펫 ${PET.length}마리를 넣었습니다`) }
-        if (x === "all") { k.gold = Math.min(1e13, k.gold + 1e10); AD.stone = Math.min(1e10, AD.stone + 1e7); for (let m of admMats()) AD.mat[m] = Math.min(1e8, (AD.mat[m] || 0) + 1e6); for (let g in GEM) AD.gem[g + GEMMAX] = (AD.gem[g + GEMMAX] || 0) + 999; PET.forEach((p, i) => { AD.pets.some(y => y.sp === i && y.q === PQ.length - 1 && petL(y) >= PETMAX) || petNew({sp: i, q: PQ.length - 1, l: PETMAX}) }); AD.bagX = 10; say(`금화 100억, 강화석 1천만, 재료 100만씩, ${GEMMAX}단계 보석 999개씩, 최고 펫을 넣었습니다`) }
+        if (x === "all") { k.gold = Math.min(1e13, k.gold + 1e10); AD.stone = Math.min(1e10, AD.stone + 1e7); for (let m of admMats()) AD.mat[m] = Math.min(1e8, (AD.mat[m] || 0) + 1e6); for (let g in GEM) AD.gem[g + GEMMAX] = (AD.gem[g + GEMMAX] || 0) + 999; PET.forEach((p, i) => { AD.pets.some(y => y.sp === i && y.q === PQ.length - 1 && petL(y) >= PETMAX) || petNew({sp: i, q: PQ.length - 1, l: PETMAX, x: 5}) }); AD.bagX = 10; say(`금화 100억, 강화석 1천만, 재료 100만씩, ${GEMMAX}단계 보석 999개씩, 최고 펫을 넣었습니다`) }
         // 선물 만들기 (제한 없음, 내 것을 빼지 않음)
         if (x === "fTo") { admGiftKeep(); admGift.t = b.dataset.n; return admMain() }
         if (x === "boxC") { admGiftKeep(); admBox = []; return admMain() }
@@ -24939,7 +25022,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 시련 잠금: 21층은 이야기 2막, 26층은 3막을 끝내야 열린다. 필요한 막 번호를 돌려준다(0이면 열림). 이미 21층을 넘은 기록과 이야기가 아직 없는 무대는 잠그지 않는다
     var stLock = (d, z = k.zone) => !STA[z] ? 0 : d >= 26 && stBest(z) < 3 ? 3 : d >= 21 && (AD.mx[z] || 1) < 22 && stBest(z) < 2 ? 2 : 0;
 
-    var aURL = n => `a/${n}.webp?v=35cbe3eb`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
+    var aURL = n => `a/${n}.webp?v=2467e500`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
     document.body.insertAdjacentHTML("beforeend", `<div id="stn" hidden></div><div id="sty" hidden role="dialog" aria-label="이야기"><div id="syB"></div><div id="syL" hidden></div><canvas id="syC"></canvas><img id="syP" alt="" hidden><div id="syV"></div><div id="syF"></div><div id="syR"></div><div id="syX"><b id="syN"></b><p id="syT" aria-live="polite"></p><div id="syA"></div><i id="syM">▼</i></div><button id="syS" class="btn q" hidden>건너뛰기</button></div><div id="stT" role="status"></div>`);
     Dt("goal").insertAdjacentHTML("afterend", '<div id="stq"></div>');
 
@@ -25270,7 +25353,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         // 모드 화면: 맨 위 한 칸이 이어 하기, 아래는 모두 같은 크기
         if (v === "chal") {
             let q = nextDo(), L = [...CHL].sort((a, b) => CHO.indexOf(a.id) - CHO.indexOf(b.id));
-            return `<div class="md0"><p>${who} · ${CLS[T.cls].n} 레벨 ${T.lv}</p><p>전투력 <b>${bigN(ne.pw)}</b></p></div><button class="nx1" data-hb="next"><small>이어 하기</small><b>${q.t}</b><em>${q.s}</em></button><div class="chl big">${L.map(c => { let lk = T.lv < c.lv || c.lk && c.lk(), u = c.u && !lk ? c.u() : 0; return `<button class="mode${lk ? " lk" : ""}" data-hb="c:${c.id}"${lk ? " disabled" : ""} style="background-image:url(${aURL(typeof c.im === "function" ? c.im() : c.im)})"><b>${c.n}</b><small>${T.lv < c.lv ? `레벨 ${c.lv}에 열립니다` : lk || c.d()}</small>${MRW[c.id] && !lk ? `<small class="rw">얻는 것: ${MRW[c.id]}</small>` : ""}${u ? `<u>${u}</u>` : ""}</button>` }).join("")}</div><div class="hb5"><button data-hb="hero"><b>영웅</b></button><button data-hb="bag"><b>가방</b>${T.bag.some(advBest) ? "<u>▲</u>" : ""}</button><button data-hb="pet"><b>펫</b></button><button data-hb="m:mail"><b>우편함</b>${mailN() ? `<u>${mailN()}</u>` : ""}</button><button data-hb="more"><b>더보기</b>${acN() ? `<u>${acN()}</u>` : ""}</button></div>`
+            return `<div class="md0"><p>${who} · ${CLS[T.cls].n} 레벨 ${T.lv}</p><p>전투력 <b>${bigN(ne.pw)}</b></p></div><button class="nx1" data-hb="next"><small>이어 하기</small><b>${q.t}</b><em>${q.s}</em></button><div class="chl big">${L.map(c => { let lk = T.lv < c.lv || c.lk && c.lk(), u = c.u && !lk ? c.u() : 0; return `<button class="mode${lk ? " lk" : ""}" data-hb="c:${c.id}"${lk ? " disabled" : ""} style="background-image:url(${aURL(typeof c.im === "function" ? c.im() : c.im)})"><b>${c.n}</b><small>${T.lv < c.lv ? `레벨 ${c.lv}에 열립니다` : lk || c.d()}</small>${MRW[c.id] && !lk ? `<small class="rw">얻는 것: ${MRW[c.id]}</small>` : ""}${u ? `<u>${u}</u>` : ""}</button>` }).join("")}</div><div class="hb5"><button data-hb="hero"><b>영웅</b></button><button data-hb="bag"><b>가방</b>${T.bag.some(advBest) ? "<u>▲</u>" : ""}</button><button data-hb="pet"><b>펫</b>${petTodo() ? "<u>▲</u>" : ""}</button><button data-hb="m:mail"><b>우편함</b>${mailN() ? `<u>${mailN()}</u>` : ""}</button><button data-hb="more"><b>더보기</b>${acN() ? `<u>${acN()}</u>` : ""}</button></div>`
         }
         if (v === "more") return `<p class="mt"><b>더보기</b></p><div class="mor">${MOR.map(m => { let u = m.u && m.u(); return `<button class="btn q" data-hb="m:${m.id}">${m.n}${u ? ` <u>${u}</u>` : ""}</button>` }).join("")}</div>${bk("home")}`;
         if (v === "raid") return raidView() + bk("hunt");
@@ -25899,24 +25982,7 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     });
     /* ===== 펫 키우기 · 스킬 갈래 · 업적 · 칭호 · 겉모습 (전면 개편 2차) =====
        새 성장으로 붙는 '모든 피해'는 합쳐서 GROWCAP 까지만 */
-    var GROWCAP = 25, PETMAX = 10, PETR = ["공격: 3초마다 불덩이를 뱉습니다", "금화: 싸우는 동안 금화를 물어 옵니다", "회복: 8초마다 생명력을 채워 줍니다", "약화: 4초마다 적을 느리고 약하게 만듭니다"];
-
-    /* ----- 펫 ----- */
-    var petL = P => P.l || 1, petCost = P => ({g: 400 * petL(P) * (P.q + 1), s: 4 * petL(P) * (P.q + 1)});
-    function petAct(i) {
-        let P = AD.pets[AD.pet]; if (!P || !petO || T.st === "dead" || (AD.pcd = (AD.pcd || 0) - i) > 0) return; let L = Me.filter(m => alive(m) && m.st !== "spawn" && qn(m, T) < 9).sort((a, b) => qn(a, T) - qn(b, T)), p = petO.position, w = (1 + .1 * (petL(P) - 1)) * (1 + .25 * P.q);
-        if (P.sp === 2) { if (T.hp >= ne.hp * .95) return AD.pcd = .5; AD.pcd = 8; xm(ne.hp * .03 * w); Nt.blast(T.x, T.z, 2, [.6, 2.4, .8], .5); return }
-        if (!L.length) return AD.pcd = .4; if (P.sp === 0) { AD.pcd = 3; shot({x: p.x, z: p.z, a: Math.atan2(L[0].x - p.x, L[0].z - p.z), sp: 14, l: 1, d: ne.atk * 1.5 * w, home: 8, sz: 1, c: [2.6, .7, .1], e: {pr: 1, noLs: 1, kb: 1}}) }
-        if (P.sp === 1) { AD.pcd = 7; let g = gold(12 * w); Zn.push(ga({gold: g}, L[0].x, L[0].z)) }
-        if (P.sp === 3) { AD.pcd = 4; Nt.blast(L[0].x, L[0].z, 4, [.4, 1.4, 2.8], .5); for (let m of L) if (qn(m, L[0]) < 4) m.wk = k.play + 3, m.slow = Math.max(m.slow, 1.5) }
-    }
-    function petNew(P) { P = {sp: P.sp | 0, q: P.q | 0, l: po(P.l | 0, 1, PETMAX)}; if (AD.pets.length >= 60) { let n = 20 * (P.q + 1); AD.stone += n; return `펫 자리가 가득 차 강화석 ${n}개로 받았습니다` } AD.pets.push(P); if (AD.pet < 0) AD.pet = AD.pets.length - 1; petMesh(); ne = advStat(T.eq); bagDirty = 1; return "" }
-    function petTab() {
-        let cnt = [0, 1, 2].map(q => AD.pets.filter((p, i) => p.q === q && i !== AD.pet && !p.lk).length);
-        return `${AD.eggs.length ? `<div class="shp">${icX("egg")}<div><b>${PQ[AD.eggs[0].q]} 알${AD.eggs.length > 1 ? ` 외 ${AD.eggs.length - 1}개` : ""}</b><small>${AD.eggs[0].n}마리 더 잡으면 부화합니다</small></div></div>` : ""}${[0, 1, 2].map(q => cnt[q] >= 3 ? `<button class="btn" data-gk="pm:${q}">${PQ[q]} 펫 셋을 합쳐 ${PQ[q + 1]} 펫 얻기 (${cnt[q]}마리)</button>` : "").join("")}
-        ${AD.pets.map((p, i) => [p, i]).sort((a, b) => (b[1] === AD.pet) - (a[1] === AD.pet) || b[0].q - a[0].q || petL(b[0]) - petL(a[0])).map(([p, i]) => { let c = petCost(p), on = AD.pet === i; return `<div class="ptc${on ? " on" : ""}"><span class="si">${icAt(1, 12 + p.sp)}</span><div><b style="color:${PC[p.q]}">${petN(p)} <i>레벨 ${petL(p)}</i></b><small>${stTxt(PET[p.sp].k, petVal(p))}</small><small>${PETR[p.sp]}</small></div><div class="r2">${on ? '<button class="btn q" disabled>함께 다니는 중</button>' : `<button class="btn q" data-gk="pt:${i}">데리고 다니기</button>`}${petL(p) >= PETMAX ? '<button class="btn q" disabled>다 자랐습니다</button>' : `<button class="btn${k.gold >= c.g && AD.stone >= c.s ? "" : " q"}" data-gk="pf:${i}">먹이 주기<small>금화 ${c.g.toLocaleString()} · 강화석 ${c.s}</small></button>`}</div></div>` }).join("") || '<p class="none">아직 펫이 없습니다. 보스와 정예, 상자에서 알이 나옵니다.</p>'}
-        <p class="none">같은 펫이 또 나와도 모두 보관합니다. 같은 등급 셋을 합치면 한 등급 위의 펫이 나옵니다. 함께 다니는 펫은 합치는 데 쓰지 않습니다.</p>`
-    }
+    var GROWCAP = 75;
 
     /* ----- 스킬 키우기: 레벨 35부터 점수가 쌓인다. 되돌리기는 언제나 공짜 ----- */
     var SKB = [[4, ["묶는 힘", "스킬을 쓰면 가까운 적이 3초 동안 느려집니다"], ["서두름", "재사용 시간이 12% 줄어듭니다"]], [7, ["깊은 상처", "피해가 15% 늘어납니다"], ["생명의 대가", "쓸 때마다 생명력을 5% 채웁니다"]], [10, ["여운", "잠시 뒤 그 자리에서 한 번 더 터집니다 (공격력 250%)"], ["되풀이", "넷에 한 번은 바로 다시 쓸 수 있습니다"]]], skL = id => (AD.ext && AD.ext.skl || {})[id] || 1, skC = (id, j) => ((AD.ext && AD.ext.skb || {})[id] || [])[j];
@@ -25933,9 +25999,6 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     var growRe = () => { ne = advStat(T.eq); T.hp = Math.min(T.hp, ne.hp); bagDirty = 1; uo(); advSave(); if (k.mode === "bag") { let y = Dt("pane").scrollTop; Ic(); Dt("pane").scrollTop = y } };
     Dt("pane").addEventListener("click", e => {
         let b = e.target.closest("[data-gk]"); if (!b || b.disabled) return; ee("click"); let [a, v] = b.dataset.gk.split(":");
-        if (a === "pt") { AD.pet = +v; petMesh(); return growRe() }
-        if (a === "pf") { let p = AD.pets[+v], c = petCost(p); if (k.gold < c.g || AD.stone < c.s) return advNote("금화나 강화석이 모자랍니다"); k.gold -= c.g; AD.stone -= c.s; p.l = petL(p) + 1; ee("level"); growRe(); return advNote(`${petN(p)}이 레벨 ${p.l}이 되었습니다`) }
-        if (a === "pm") { let q = +v, now = AD.pets[AD.pet], L = AD.pets.filter((p, i) => p.q === q && i !== AD.pet).sort((x, y) => petL(x) - petL(y)).slice(0, 3); if (L.length < 3) return; AD.pets = AD.pets.filter(p => !L.includes(p)); let P = {sp: um(L).sp, q: q + 1, l: Math.max(...L.map(petL))}; AD.pets.push(P); AD.pet = AD.pets.indexOf(now); AD.ext.pmN = (AD.ext.pmN | 0) + 1; ee("legend"); growRe(); return advNote(petN(P) + "이 나왔습니다!") }
         if (a === "su") { let o = AD.ext.skl = AD.ext.skl || {}; if (skPts() <= skUsed() || skL(v) >= 10) return; o[v] = skL(v) + 1; ee("level"); return growRe() }
         if (a === "sb") { let [id, j, x] = v.split("."), o = AD.ext.skb = AD.ext.skb || {}; o[id] = o[id] || []; o[id][+j] = +x; return growRe() }
         if (a === "sr") { for (let s of SK[T.cls]) { delete (AD.ext.skl || {})[s.id]; delete (AD.ext.skb || {})[s.id] } return growRe() }
@@ -25951,7 +26014,7 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
         ["균열 통과", () => AD.ext.rfN | 0, [3, "틈을 엿본 자"], [40, "균열의 지배자"]], ["끝없는 전장 (초)", () => AD.ext.svB | 0, [180, "버티는 자"], [600, "쓰러지지 않는 자"]], ["깊은 시련 (35층 너머로)", () => Math.max(AD.ext.abM | 0, ...ZK.map(z => (AD.mx[z] || 1) - 36)), [5, "심연을 본 자"], [20, "심연이 본 자"]], ["의뢰 완료", () => AD.ext.btN | 0, [5, "타르의 벗"], [50, "사냥꾼의 우두머리"]]
     ], TIT = {}; ACH.forEach((a, i) => a.slice(2).forEach(([n, t], j) => TIT[t] = {i, j, n, v: [2, 4, 6, 8][j], k: ["atkp", "hpp", "defp"][i % 3]}));
     var acDone = (i, j) => (AD.ext.ac || {})[i + "." + j], acOpen = () => ACH.flatMap((a, i) => { let v = a[1](); return a.slice(2).map((x, j) => [i, j, x]).filter(([i, j, x]) => v >= x[0] && !acDone(i, j)) }), acN = () => AD.name ? acOpen().length : 0;
-    function growAdd(i, lv) { if (!TIT || !AD.ext) return; let t = TIT[AD.ext.ti]; if (t) i[t.k] += t.v; let w = AD.ext.wg | 0, P = AD.pets && AD.pets[AD.pet]; i.all += Math.min(w * 2, GROWCAP - (P && PET[P.sp].k === "all" ? Math.min(GROWCAP, petVal(P)) : 0)); i.ms += w * 2; if (P && P.sp === 0) i.pef = .5 * (1 + .1 * (petL(P) - 1)) * (1 + .25 * P.q) }
+    function growAdd(i, lv) { if (!TIT || !AD.ext) return; let t = TIT[AD.ext.ti]; if (t) i[t.k] += t.v; let w = AD.ext.wg | 0; i.all += Math.min(w * 2, GROWCAP - (i.pal || 0)); i.ms += w * 2 }
     HVW.push((v, bk) => v === "ach" ? `<p class="mt"><b>업적과 칭호</b>${AD.ext.ti ? ` · ${AD.ext.ti}` : ""}</p>${acN() ? `<button class="btn" data-hb="ac:1">다 이룬 업적 ${acN()}개 상 받기</button>` : ""}<div class="btl acl">${ACH.map((a, i) => { let v = a[1](), L = a.slice(2), nx = L.find((x, j) => v < x[0]) || L[L.length - 1]; return `<div><b>${a[0]} ${Math.min(v, nx[0]).toLocaleString()}/${nx[0].toLocaleString()}</b><i><u style="width:${Math.min(100, v / nx[0] * 100)}%"></u></i><p>${L.map(([n, t], j) => acDone(i, j) ? `<button class="btn q${AD.ext.ti === t ? " on" : ""}" data-hb="ti:${t}">${t}<small>${lm[TIT[t].k][0]} +${TIT[t].v}%</small></button>` : `<span>${t}</span>`).join("")}</p></div>` }).join("")}</div>${bk("more")}` : "");
     HACT.ac = () => { let L = acOpen(), g = 0, s = 0, r = 0; AD.ext.ac = AD.ext.ac || {}; for (let [i, j, x] of L) { AD.ext.ac[i + "." + j] = 1; g += 2000 * 3 ** j; s += 20 * 2 ** j; r += j + 1; if (!AD.ext.ti) AD.ext.ti = x[1] } k.gold += g; AD.stone += s; mAdd("re", r); ee("legend"); growRe(); advMenu("ach"); L.length && stToast(`금화 ${g.toLocaleString()}, 강화석 ${s}, 재련석 ${r}개와 칭호 ${L.length}개를 받았습니다`) };
     HACT.ti = t => { AD.ext.ti = AD.ext.ti === t ? "" : t; growRe(); advMenu("ach") };
@@ -25963,7 +26026,7 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     HACT.lk = i => { AD.ext.lk = +i; advDress(Xe.k, T.eq); castEq = 1; advSave(); advMenu("look") }; HACT.wh = () => { AD.ext.wh = AD.ext.wh ? 0 : 1; advDress(Xe.k, T.eq); advSave(); advMenu("look") };
     MOR.splice(1, 0, {id: "ach", n: "업적 · 칭호", u: acN, go: () => advMenu("ach")}, {id: "look", n: "겉모습", go: () => advMenu("look")});
 
-    NOTE.push(["펫 키우기", "먹이를 주면 펫 레벨이 오릅니다. 불도마뱀은 공격, 까마귀는 금화, 골렘은 회복, 도깨비불은 적을 약하게 합니다. 같은 등급 셋을 합치면 한 등급 위가 나옵니다."], ["스킬 갈래", "레벨 35부터 스킬을 10단계까지 키웁니다. 4, 7, 10단계에서 두 갈래 가운데 하나를 고릅니다. 되돌리기는 언제나 공짜입니다."], ["업적과 칭호", "이룬 업적마다 상과 칭호를 받습니다. 칭호를 달면 힘이 조금 오릅니다. 더보기에 있습니다."]);
+    NOTE.push(["스킬 갈래", "레벨 35부터 스킬을 10단계까지 키웁니다. 4, 7, 10단계에서 두 갈래 가운데 하나를 고릅니다. 되돌리기는 언제나 공짜입니다."], ["업적과 칭호", "이룬 업적마다 상과 칭호를 받습니다. 칭호를 달면 힘이 조금 오릅니다. 더보기에 있습니다."]);
     TUX.push((home, play, t, M) => {
         if (home && !t.title && acN() > 0 && T.lv >= 5) return tuRun("title", M([{t: "업적을 이뤘어요. 더보기의 '업적 · 칭호'에서 상을 받고 칭호를 달아 보세요.", el: () => qSel('[data-hb="more"]')}], ["menu"]));
         if (home && !t.skt && T.lv >= 35) return tuRun("skt", M([{t: "이제 스킬을 키울 수 있어요. 스킬 칸 아래쪽에서 올리면 돼요.", run: () => openTab("skill"), el: () => qSel('#pane [data-gk^="su:"]')}, {t: "4단계가 되면 갈래를 골라요. 되돌리기는 언제나 공짜예요."}], ["menu", "bag"]))
@@ -26064,7 +26127,7 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     var mmS = t => t < 60 ? Math.round(t) + "초" : `${t / 60 | 0}분 ${Math.round(t % 60)}초`;
     // 관문 승리: 지난번과 견준 시간, 증표, 첫 신화 제작서
     function gateWin() {
-        if (!gateOn()) return; let d = k.depth, key = k.zone + d, R = AD.ext.gt = AD.ext.gt || {}, t = Math.max(1, Math.round(k.play - k.bt)), o = R[key], first = !o, n = first ? 2 + d / 10 : 1; R[key] = {t: o ? Math.min(o.t, t) : t, l: t}; mAdd("gtk", n); let L = [`관문 증표 ${n}개`];
+        if (!gateOn()) return; let d = k.depth, key = k.zone + d, R = AD.ext.gt = AD.ext.gt || {}, t = Math.max(1, Math.round(k.play - k.bt)), o = R[key], first = !o, n = first ? 2 + d / 10 : 1 + (d / 40 | 0); R[key] = {t: o ? Math.min(o.t, t) : t, l: t}; mAdd("gtk", n); let L = [`관문 증표 ${n}개`];
         if (d === 10 && !mtN("bpw") && !(AD.ext.my || {})[myKey("w")] && !AD.ext.bw) { AD.ext.bw = 1; mAdd("bpw", 1); L.push(MATN.bpw[0]) }
         k.gtx = `<p>관문의 주인을 <b>${mmS(t)}</b>에 쓰러뜨렸습니다${o ? `. 지난번에는 ${mmS(o.l)}였습니다` : ""}</p><p class="gt">${L.join(" · ")}</p>`; da(3.2, () => stToast(L.join(", ") + "를 받았습니다"));
         if (d >= LASTF && first) da(4, () => { fxFlash("#fff2c0", 1200); stToast("더보기의 업적에서 칭호를, 겉모습에서 '끝을 본 빛'을 받으세요") })
@@ -26089,12 +26152,12 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     }
     var whyL = [];
     function deadUi() {
-        let W = Dt("why"), P = Dt("dead").querySelector("p"), R = Dt("rev"), g = gateOn(); k.out = g && k.rv >= GRV() ? 1 : 0; R.textContent = k.out ? "처음부터 다시" : g ? "부활 (한 번뿐)" : "부활";
-        P.textContent = k.out ? k.depth >= LASTF ? "100층에서는 부활할 수 없습니다." : "이 관문의 부활을 이미 썼습니다. 이 층을 처음부터 다시 합니다." : "금화의 10%를 잃고 앞 방에서 다시 시작합니다."; W.innerHTML = ""; whyL = []; if (k.story) return;
+        let W = Dt("why"), P = Dt("dead").querySelector("p"), R = Dt("rev"), g = gateOn(); k.out = g && k.rv >= GRV() ? 1 : 0; k.chm = 0; if (k.out && k.depth < LASTF && k.rv === GRV() && mtN("rvc") > 0 && (!AD.auto || k.boss && k.boss.on && k.boss.hp < k.boss.max * .5)) k.out = 0, k.chm = 1; R.textContent = k.chm ? `부활 부적 쓰기 (${mtN("rvc")}개)` : k.out ? "처음부터 다시" : g ? "부활 (한 번뿐)" : "부활";
+        P.textContent = k.chm ? "이 관문의 부활은 썼지만, 부적으로 한 번 더 일어설 수 있습니다. 금화의 10%를 잃습니다." : k.out ? k.depth >= LASTF ? "100층에서는 부활할 수 없습니다." : "이 관문의 부활을 이미 썼습니다. 이 층을 처음부터 다시 합니다." : "금화의 10%를 잃고 앞 방에서 다시 시작합니다."; W.innerHTML = ""; whyL = []; if (k.story) return;
         let q = reqAt(k.depth), r = ne.pw / q, B = k.boss && k.boss.on && k.boss.st !== "dead" ? Math.max(1, Math.ceil(k.boss.hp / k.boss.max * 100)) : 0, H = "";
-        if (B && g) { let G = AD.ext.gl = AD.ext.gl || {}, key = k.zone + k.depth, o = G[key]; H += `<p>보스 생명력이 <b>${B}%</b> 남았습니다${o ? `. 지난번에는 ${o}%였습니다` : ""}</p>`; G[key] = B }
+        if (B && g) { let G = AD.ext.gl = AD.ext.gl || {}, key = k.zone + k.depth, o = G[key]; H += `<p>보스 생명력이 <b>${B}%</b> 남았습니다${o ? `. 지난번에는 ${o}%였습니다` : ""}</p>`; G[key] = B; if (!(AD.ext.gt || {})[key]) { let W2 = AD.ext.gb = AD.ext.gb || {}, w = Math.floor((100 - B) / 20), n = w - (W2[key] | 0); if (n > 0) W2[key] = w, mAdd("gtk", n), advSave(), H += `<p class="gt">보스를 여기까지 깎은 값으로 관문 증표 ${n}개를 받았습니다</p>` } }
         H += r < 1 ? `<p>권장 전투력 <b>${bigN(q)}</b>, 지금 <b class="dn">${bigN(ne.pw)}</b>. ${r < .5 ? "아직 갈 곳이 아닙니다." : "조금 모자랍니다."} 맞으면 ${(gap() ** .9).toFixed(1)}배 아픕니다.</p>` : `<p>전투력은 충분합니다. ${k.lh ? "화면을 뒤덮는 공격은 초록 원 안으로 들어가야 삽니다." : "바닥에 빛나는 자리가 생기면 구르기로 나오세요."}</p>`;
-        if (r < 1.6 && !AD.auto) { whyL = growTips(); H += "<p><b>이렇게 하면 세집니다</b></p>" + whyL.map((x, i) => `<button class="btn q" data-wy="${i}">${x[0]}<small>${x[1]}</small></button>`).join("") } W.innerHTML = H
+        if (r < 1.6 && !AD.auto) { whyL = growTips(); if (g && !(BUF.oil > 0) && mtN("gtk") >= 2) whyL.splice(1, 0, ["보스용 기름 바르기", `증표 2개로 10분 동안 보스 피해 25% 증가. 증표 ${mtN("gtk")}개`, () => { SMT = "gat"; openTab("shop") }]), whyL.length = Math.min(3, whyL.length); H += "<p><b>이렇게 하면 세집니다</b></p>" + whyL.map((x, i) => `<button class="btn q" data-wy="${i}">${x[0]}<small>${x[1]}</small></button>`).join("") } W.innerHTML = H
     }
     Dt("why").addEventListener("click", e => { let b = e.target.closest("[data-wy]"), x = b && whyL[+b.dataset.wy]; if (!x) return; ee("click"); goHome(1); x[2]() });
 
@@ -26111,8 +26174,8 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     }
 
     /* ----- 재료와 모드 안내 ----- */
-    MATN.gtk = ["관문 증표", "시련의 관문에서 받습니다. 관문 상인이 오면 씁니다"]; MINF.gtk = ["관문 증표", "시련 열 층마다 있는 관문을 넘으면 받습니다. 처음 넘을 때 많이 줍니다.", "다음 업데이트에 오는 관문 상인에게 씁니다. 미리 모아 두세요.", ["시련", () => advMenu("zones")]];
-    MATN.star = ["별의 눈물", "맹세의 원정에서 나옵니다. 펫을 초월할 때 씁니다"]; MINF.star = ["별의 눈물", "맹세의 원정에서 이길 때마다 나옵니다. 높은 단계일수록 많이 나옵니다.", "다음 업데이트에 열리는 펫 초월에 씁니다. 미리 모아 두세요.", ["맹세의 원정", () => advMenu(T.lv < 30 ? "chal" : "exp")]];
+    MATN.gtk = ["관문 증표", "시련의 관문에서 받아 관문 상인에게 씁니다"]; MINF.gtk = ["관문 증표", "시련 열 층마다 있는 관문을 넘으면 받습니다. 처음 넘을 때 많이 주고, 져도 보스를 깎은 만큼 줍니다.", "상점의 관문 상인에게서 부활 부적, 보스용 기름, 세트 조각, 별의 눈물, 펫 알과 바꿉니다.", ["시련", () => advMenu("zones")]];
+    MATN.star = ["별의 눈물", "맹세의 원정에서 나옵니다. 펫을 초월할 때 씁니다"]; MINF.star = ["별의 눈물", "맹세의 원정에서 이길 때마다 나옵니다. 높은 단계일수록 많이 나옵니다. 관문 상인도 증표를 받고 줍니다.", "펫 칸에서 펫을 초월할 때 씁니다.", ["맹세의 원정", () => advMenu(T.lv < 30 ? "chal" : "exp")]];
     MINF.bagx = ["가방 확장 주머니", "보스 토벌에서 가끔 나오고, 의뢰를 여덟 번 끝낼 때마다 받습니다.", "가방의 재료 묶음에서 쓰면 20칸 늘어납니다. 열 번까지입니다.", ["사냥꾼의 집", () => advMenu("hunt")]];
     // 모드마다 가장 잘 주는 것 한 줄
     var MRW = {story: "경험치 1.5배, 신화 제작서", trial: "주괴, 증표, 심연 조각", exp: "맹세의 파편, 별의 눈물", raid: "신화 심장, 제작서", hunt: "펫 알, 많은 금화", rift: "재련석, 에픽 정수", myth: "", tr: ""};
@@ -26188,6 +26251,137 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
         return !1
     }
     var gateBombs = H => { for (let b of GB) if (b.on) H.push([b.x, b.z, 3.2, 2.8 - b.t]) };
+    /* ===== 상점: 상인 다섯 (콘텐츠 개편 2차) =====
+       잡화상 금화로 언제나 · 도박사 무작위 장비 · 암상인 사냥 중 가끔 · 관문 상인 증표만 · 수집상 겉모습. 완성된 신화는 팔지 않는다 */
+    var SMT = "gen", SMR = null, smP = b => Math.round(b * shopM() / 10) * 10;
+    // 새 물건: 이름, 어디서, 어디에, 바로 가기
+    var shGo = t => ["상점", () => { SMT = t; openTab("shop") }];
+    for (let [m, n, d, w, u, g] of [
+        ["pot2", "큰 물약", "생명력의 75%를 채웁니다", "잡화상이 팝니다.", "물약 단추를 누르면 위급할 때 먼저 씁니다. 세 개까지 듭니다.", "gen"],
+        ["pot3", "최상급 물약", "생명력을 가득 채우고 5초 동안 덜 아픕니다", "잡화상이 팝니다.", "생명력이 30% 아래일 때 물약 단추를 누르면 먼저 씁니다. 5초 동안 받는 피해가 30% 줄어듭니다. 두 개까지 듭니다.", "gen"],
+        ["edst", "강화 가루", "강화 게이지를 20% 채웁니다", "잡화상이 팝니다.", "장비의 강화 칸에서 뿌립니다. 게이지가 다 차면 강화가 반드시 됩니다.", "gen"],
+        ["olk", "옵션 보호 돌", "옵션 한 줄을 지키고 나머지를 바꿉니다", "잡화상이 팝니다.", "장비의 더 보기에서 '한 줄 지키고 바꾸기'를 누르세요. 전과 후를 보고 고릅니다.", "gen"],
+        ["pfd", "펫 먹이", "펫의 경험을 150 올립니다", "잡화상이 팔고, 시련 보스가 줍니다. 펫을 놓아줘도 받습니다.", "펫 칸에서 데리고 다니는 펫에게 줍니다.", "gen"],
+        ["rvc", "부활 부적", "관문에서 한 번 더 일어섭니다", "관문 상인이 증표를 받고 줍니다.", "관문의 부활을 다 쓴 뒤에 한 번 더 일어설 때 씁니다. 자동 사냥은 보스를 절반 넘게 깎고 쓰러졌을 때만 저절로 씁니다. 100층에서는 쓸 수 없습니다.", "gat"]
+    ]) MATN[m] = [n, d], MINF[m] = [n, w, u, shGo(g)];
+    var MICX = {pot2: "potion", pot3: "potion", edst: "stone", olk: "gs", pfd: "egg", rvc: "scroll"}, potN = () => T.pot + (CU ? 0 : mtN("pot2") + mtN("pot3"));
+    // 어느 물약을 쓸까: 30% 아래면 센 것부터, 아니면 작은 것부터. 동료는 자기 물약만 쓴다. [채우는 비율, 최상급인가]
+    function potUse() {
+        let L = [...(T.pot ? [0] : []), ...(!CU && mtN("pot2") ? [2] : []), ...(!CU && mtN("pot3") ? [3] : [])], x = T.hp < ne.hp * .3 ? L[L.length - 1] : L[0]; if (x) mAdd("pot" + x, -1); else T.pot--;
+        if (x === 3) T.pg = 5, ro(T.x, 3, T.z, "단단해짐", "#ffe27a", 1.1); return x === 3 ? 1 : x === 2 ? .75 : .45
+    }
+
+    /* ----- 잡화상: [이름, 설명, 그림, 값, 사기(오류 글 또는 0), 열리는 레벨, 가진 것] ----- */
+    var smB = (b, s) => () => BUF[b] >= 7200 ? "두 시간까지만 쌓입니다" : (BUF[b] = Math.min(7200, BUF[b] + s), 0), smM = (m, n, mx) => () => mx && mtN(m) >= mx ? `${mx}개까지만 들 수 있습니다` : (mAdd(m, n), 0), bfL = b => BUF[b] > 0 ? `${Math.ceil(BUF[b] / 60)}분 남음` : "";
+    var SMG = [
+        ["물약", "생명력 45%를 채웁니다. 아홉 개까지", "potion", 60, () => T.pot >= 9 ? "물약이 가득 찼습니다" : (T.pot++, 0), 1, () => `${T.pot}개`],
+        ["큰 물약", "생명력 75%를 채웁니다. 세 개까지", "potion", 160, smM("pot2", 1, 3), 10, () => `${mtN("pot2")}개`],
+        ["최상급 물약", "가득 채우고 5초 동안 받는 피해가 30% 줄어듭니다. 두 개까지", "potion", 400, smM("pot3", 1, 2), 30, () => `${mtN("pot3")}개`],
+        ["경험치 물약", "15분 동안 괴물에게서 얻는 경험치 2배", "potion", 700, () => T.lv >= 100 ? "이미 레벨 100입니다" : smB("xp", 900)(), 1, () => bfL("xp")],
+        ["힘의 주문서", "10분 동안 주는 피해 20% 증가", "scroll", 350, smB("atk", 600), 1, () => bfL("atk")],
+        ["행운의 주문서", "10분 동안 좋은 장비가 1.5배 잘 나옵니다", "scroll", 500, smB("luck", 600), 1, () => bfL("luck")],
+        ["재물의 주문서", "10분 동안 금화 2배", "scroll", 300, smB("gold", 600), 1, () => bfL("gold")],
+        ["강화석 10개", "장비 강화에 씁니다", "stone", 450, () => (AD.stone += 10, 0), 1, () => `${AD.stone.toLocaleString()}개`],
+        ["강화석 100개 묶음", "낱개보다 10% 쌉니다", "stone", 4050, () => (AD.stone += 100, 0), 20, () => ""],
+        ["강화 가루", "강화 게이지를 20% 채웁니다. 다섯 번이면 강화가 반드시 됩니다", "stone", 900, smM("edst", 1), 15, () => `${mtN("edst")}개`],
+        ["옵션 보호 돌", "마음에 드는 옵션 한 줄을 지키고 나머지만 바꿉니다", "gs", 1500, smM("olk", 1), 20, () => `${mtN("olk")}개`],
+        ["펫 먹이 5개", "하나에 펫 경험 150", "egg", 800, smM("pfd", 5), 1, () => `${mtN("pfd")}개`],
+        ["보석 1단계", "다섯 종류 가운데 하나. 셋을 합치면 한 단계 오릅니다", "gr", 600, () => { let g = um(Object.keys(GEM)) + 1; AD.gem[g] = (AD.gem[g] || 0) + 1; advNote(gemN(g) + "를 얻었습니다"); return -1 }, 1, () => ""]
+    ];
+
+    /* ----- 도박사: 부위만 고른다. 열두 번 안에 에픽 하나는 꼭 ----- */
+    var GBMAX = 12, gbP = s => smP(s === "w" ? 1100 : 750), gbN = () => AD.ext.gbN | 0;
+    function gbRoll(s) {
+        let n = AD.ext.gbN = gbN() + 1, q = n >= GBMAX ? 3 : wpick([[1, 50], [2, 39], [3, 8], [4, SETN[s] ? 3 : 0]]), it = advMake(T.lv, q, s, q === 4 ? {set: um(SETS.map((x, i) => x.cl === T.cls ? i : -1).filter(i => i >= 0))} : {}); if (q === 3) AD.ext.gbN = 0;
+        it.nw = 1; T.bag.push(it); gotAdd(it); bagDirty = 1; SMR = it.id; ee(q >= 3 ? "legend" : q === 2 ? "item" : "gold"); q >= 3 && fxFlash(advCol(it), 700); return it
+    }
+
+    /* ----- 암상인: 난이도 10부터 시련 보스를 잡으면 가끔 온다. 시련 보스 셋을 더 잡으면 떠난다 ----- */
+    function bmNew() {
+        let D = Math.max(10, DD()), z = slotZ(myGoal()), set = Math.random() < .5, it = advMake(T.lv, set ? 4 : 3, null, {an: 1, ...(set ? {set: um(SETS.map((x, i) => x.cl === T.cls ? i : -1).filter(i => i >= 0))} : {})}), l = po(3 + (D / 14 | 0), 3, 8), [m, n, p] = um([["re", 6, 3500], ["ep", 6, 4500], ["star", 3, 5000], ...(D >= MYDD ? [["ht" + z, 3, 5000], ["ht" + z, 3, 5000], ["ingot", 3, 6000]] : [])]);
+        return {n: 3, L: [{k: "it", it: packIt(it), p: smP(9000)}, {k: "gem", g: um(Object.keys(GEM)) + l, p: smP(2500 * 1.55 ** (l - 3))}, {k: "mat", m, c: n, p: smP(p)}]}
+    }
+    function bmMeet() {
+        mAdd("pfd", 1 + (DD() / 25 | 0)); if (DD() < 10) return; let b = AD.ext.bm; if (b && --b.n <= 0) delete AD.ext.bm, b = null;
+        else if (b) return;
+        AD.ext.bmP = (AD.ext.bmP | 0) + 1; if (AD.ext.bmP < 4 && Math.random() > .28) return; AD.ext.bmP = 0; AD.ext.bm = bmNew(); k.gtx = (k.gtx || "") + '<p class="gt">암상인이 나타났습니다. 가방의 상점에서 만나 보세요</p>'; da(5, () => { stToast("암상인이 나타났습니다. 시련 보스 셋을 잡는 동안만 머뭅니다"); ee("omen") })
+    }
+
+    /* ----- 관문 상인: 증표만 받는다 ----- */
+    var SMK = [
+        ["부활 부적", "관문에서 한 번 더 일어섭니다. 100층에서는 못 씁니다", "scroll", 3, smM("rvc", 1, 9), () => `${mtN("rvc")}개`],
+        ["보스용 기름", "10분 동안 정예와 보스에게 주는 피해 25% 증가", "potion", 2, smB("oil", 600), () => bfL("oil")],
+        ["세트 조각 30개", "내 직업 세트에서 원하는 부위 하나로 바꿉니다", "chest", 8, () => (mAdd("spc", 30), 0), () => `${mtN("spc")}개`],
+        ["별의 눈물 2개", "펫을 초월할 때 씁니다", "gd", 4, () => (mAdd("star", 2), 0), () => `${mtN("star")}개`],
+        ["불멸의 주괴 2개", "신화 장비 재료", "stone", 5, () => (mAdd("ingot", 2), 0), () => `${mtN("ingot")}개`],
+        ["귀한 펫 알", "귀한 펫이 나옵니다. 열에 하나는 전설", "egg", 12, () => AD.eggs.length >= 50 ? "알이 너무 많습니다" : (AD.eggs.push({q: Math.random() < .1 ? 3 : 2, n: 200}), 0), () => ""]
+    ];
+
+    /* ----- 수집상: 겉모습. 힘은 그대로다. 한 번 사면 세 직업이 모두 쓴다 ----- */
+    var SMC = [["핏빛 달", 0xff1848, 3e4], ["깊은 바다", 0x1858ff, 3e4], ["숲의 밤", 0x20b070, 3e4], ["보랏빛 저녁", 0xc050ff, 8e4], ["새벽", 0xffa8c8, 8e4], ["검은 은", 0xaab4c8, 2e5]];
+    SMC.forEach(([n, c], i) => LKC.push([n, c, () => !!(AD.ext.lkB || {})["c" + i], "수집상이 팝니다"]));
+    var SMF = [["불씨 발자국", [2.4, .7, .1], 4e4], ["서리 발자국", [.5, 1.5, 2.7], 4e4], ["독 발자국", [.5, 2.2, .3], 4e4], ["별가루 발자국", [2.4, 2.1, 1], 15e4]], SMA = [["붉은 기운", [2.6, .3, .3], 4e4], ["푸른 기운", [.4, 1.2, 2.8], 4e4], ["금빛 기운", [2.6, 1.9, .4], 15e4]];
+    var petGlow = () => { let i = (AD.ext.pgl | 0) - 1; return SMA[i] ? SMA[i][1] : null };
+    function lookTick() {      // 달리는 동안 발자국
+        let f = SMF[(AD.ext.ftp | 0) - 1]; if (!f || T.st === "dead") return; let d = Math.hypot(T.x - (AD.fx0 || 0), T.z - (AD.fz0 || 0)); if (d < .55) return; AD.fx0 = T.x; AD.fz0 = T.z; if (d > 5) return; for (let j = 0; j < 3; j++) Nt.spark(T.x + Ot(-.3, .3), .12, T.z + Ot(-.3, .3), {vy: Ot(.3, 1.1), g: 0, l: .9, s: .26, c: f[1]})
+    }
+
+    /* ----- 화면 ----- */
+    var SMH = {"큰 물약": 3, "최상급 물약": 1, "경험치 물약": 2, "보스용 기름": 1, "행운의 주문서": 2, "재물의 주문서": 1, "부활 부적": 3, "강화 가루": 3, "불멸의 주괴 2개": 1}, smIc = (n, h) => h ? `<span class="hu${h}">${icX(n)}</span>` : icX(n);
+    var smRow = (ic, n, d, own, btn) => `<div class="shp">${ic}<div><b>${n}${own ? ` <i class="own">${own}</i>` : ""}</b><small>${d}</small></div>${btn}</div>`, smBtn = (a, t, ok, x = "") => `<button class="btn${ok ? "" : " q"}" data-sq="${a}"${x}>${t}</button>`, gT = p => "금화 " + p.toLocaleString();
+    function shopTab() {
+        let bm = AD.ext.bm, H = `<div class="ft smt">${[["gen", "잡화상"], ["gam", "도박사"], ["blk", "암상인"], ["gat", "관문 상인"], ["col", "수집상"]].map(([a, t]) => `<button data-sq="t:${a}" class="${SMT === a ? "on" : ""}" style="--q:#ffc658">${t}${a === "blk" && bm && bm.L.some(x => !x.o) ? " ●" : ""}</button>`).join("")}</div>`, say = (im, t) => `<p class="sms">${im ? `<img src="${aURL(im)}" alt="">` : ""}<span>${t}</span></p>`;
+        if (SMT === "gen") return H + say("n_sila", "실라: \"필요한 만큼 가져가요. 외상은 안 돼요.\"") + SMG.map((s, i) => { let p = smP(s[3]), lk = T.lv < s[5]; return smRow(smIc(s[2], SMH[s[0]]), s[0], s[1], lk ? "" : s[6](), lk ? `<button class="btn q" disabled>레벨 ${s[5]}</button>` : smBtn("g:" + i, gT(p), k.gold >= p)) }).join("");
+        if (SMT === "gam") {
+            let it = SMR && advFind(SMR), left = GBMAX - gbN(); return H + say("", "도박사: \"무엇이 나올지는 나도 모르네. 부위만 고르게.\"") + `<div class="pxb"><i style="width:${gbN() / GBMAX * 100}%"></i><span>${left <= 1 ? "이번에는 반드시 에픽입니다" : `에픽 확정까지 ${left}번`}</span></div>${it ? `<div class="smr">${advCell(it, it.s, 1)}<div><b style="color:${advCol(it)}">${it.n}</b><small>${advGrade(it)} ${zf[it.s]} · 레벨 ${it.lv} · 그림을 누르면 자세히 봅니다</small></div>${usable(it) && !advOn(it) ? pwD(it) : ""}</div>` : ""}<div class="smg">${SLOTS.map(s => `<button class="btn${k.gold >= gbP(s) ? "" : " q"}" data-sq="b:${s}">${zf[s]}<small>${gbP(s).toLocaleString()}</small></button>`).join("")}</div><p class="none">매직 50%, 유니크 39%, 에픽 8%, 내 직업 세트 3%. 세트가 없는 부위는 그만큼 다른 것이 나옵니다. 지금 내 레벨의 장비가 나오고, 고대가 나올 수도 있습니다. 가방 ${T.bag.length}/${bagMax()}칸</p>`
+        }
+        if (SMT === "blk") {
+            if (!bm) return H + '<p class="none">지금은 암상인이 없습니다. 난이도 10이 넘는 시련에서 보스를 잡으면 가끔 나타납니다. 네 번 안에는 꼭 옵니다. 고대 장비, 높은 보석, 신화 재료를 하나씩 가져옵니다.</p>';
+            return H + say("n_mask", `암상인: "${bm.n > 1 ? `자네가 보스 ${["", "하나를", "둘을", "셋을"][bm.n]} 더 잡을 때까지만 있겠네.` : "이제 곧 떠나네. 살 텐가?"}"`) + bm.L.map((x, i) => { let bt = x.o ? '<button class="btn q" disabled>팔림</button>' : smBtn("m:" + i, gT(x.p), k.gold >= x.p); if (x.k === "it") { let it = advFix(x.it); if (!it) return ""; return `<div class="smi">${smRow(`<span class="cell q${it.q} an" style="--q:${advCol(it)}">${icItem(it)}</span>`, `<span style="color:${advCol(it)}">${it.n}</span>`, `${advGrade(it)} ${zf[it.s]} · 레벨 ${it.lv}`, x.o || !usable(it) ? "" : pwD(it), bt)}<details><summary>자세히 보기</summary>${advHtml(it, T.eq[it.s] || null, 1)}</details></div>` } return x.k === "gem" ? smRow(icX("g" + x.g[0]), gemN(x.g), "낮은 장비에 박으면 장비 레벨만큼만 힘을 냅니다", "", bt) : smRow(icX("chest"), `${MATN[x.m][0]} ${x.c}개`, MATN[x.m][1], `${mtN(x.m)}개 있음`, bt) }).join("")
+        }
+        if (SMT === "gat") return H + say("n_tar", `타르: "증표를 가져와라. 금화는 안 받는다." <b>증표 ${mtN("gtk")}개</b>`) + SMK.map((s, i) => smRow(smIc(s[2], SMH[s[0]]), s[0], s[1], s[5](), smBtn("k:" + i, `증표 ${s[3]}`, mtN("gtk") >= s[3]))).join("") + '<p class="none">증표는 시련의 열 층마다 있는 관문에서 받습니다. 처음 넘을 때 많이 받고, 져도 보스 생명력을 새로 20% 깎을 때마다 하나씩 받습니다.</p>';
+        let B = AD.ext.lkB || {}, bt = (id, p, on, use) => B[id] ? smBtn(use, on ? "쓰는 중" : "쓰기", on) : smBtn("c:" + id, gT(p), k.gold >= p), sw = c => `<i class="sw" style="background:${c}"></i>`, rgb = c => `rgb(${c.map(v => Math.min(255, v * 100 | 0)).join()})`;
+        return H + say("", "수집상: \"강해지지는 않아요. 멋있어질 뿐이죠.\"") + "<h4>장비 빛깔</h4>" + SMC.map(([n, c, p], i) => { let j = LKC.findIndex(x => x[0] === n); return smRow(sw("#" + c.toString(16).padStart(6, "0")), n, "장비가 이 색으로 빛납니다", "", bt("c" + i, p, (AD.ext.lk | 0) === j, "u:lk." + j)) }).join("") + "<h4>발자국</h4>" + SMF.map(([n, c, p], i) => smRow(sw(rgb(c)), n, "달린 자리에 흔적이 남습니다", "", bt("f" + i, p, AD.ext.ftp === i + 1, `u:ftp.${i + 1}`))).join("") + "<h4>펫의 기운</h4>" + SMA.map(([n, c, p], i) => smRow(sw(rgb(c)), n, "펫 둘레에 기운이 감돕니다", "", bt("a" + i, p, AD.ext.pgl === i + 1, `u:pgl.${i + 1}`))).join("") + '<p class="none">힘은 바뀌지 않습니다. 한 번 사면 계속 쓰고, 세 직업이 같이 씁니다. 쓰는 중인 것을 다시 누르면 꺼집니다.</p>'
+    }
+    var smRe = () => { bagDirty = 1; uo(); advSave(); let y = Dt("pane").scrollTop; Ic(); Dt("pane").scrollTop = y };
+    Dt("pane").addEventListener("click", e => {
+        let b = e.target.closest("[data-sq]"); if (!b || b.disabled) return; let [a, v] = b.dataset.sq.split(":"), poor = () => advNote("금화가 모자랍니다");
+        // 비싼 것은 한 번 더 눌러야 산다
+        let sure = () => { if (b.dataset.sure === "1") return 1; for (let x of Dt("pane").querySelectorAll("[data-sq]")) if (x.dataset.sure) x.dataset.sure = "", x.textContent = x.dataset.t0; b.dataset.t0 = b.textContent; b.dataset.sure = "1"; b.textContent = "살까요?"; return 0 };
+        if (a === "t") { SMT = v; Ic(); Dt("pane").scrollTop = 0; return }
+        if (a === "g") { let s = SMG[+v], p = smP(s[3]); if (T.lv < s[5]) return; if (k.gold < p) return poor(); let m = s[4](); if (m && m !== -1) return advNote(m); k.gold -= p; ee("gold"); m || advNote(s[0] + " 샀습니다"); return smRe() }
+        if (a === "b") { let p = gbP(v); if (k.gold < p) return poor(); if (T.bag.length >= bagMax()) return advNote("가방에 자리가 없습니다"); k.gold -= p; let it = gbRoll(v); smRe(); return it.q >= 3 && advNote(josa(it.n, "이", "가") + " 나왔습니다!") }
+        if (a === "m") {
+            let S = AD.ext.bm, x = S && S.L[+v]; if (!x || x.o) return; if (k.gold < x.p) return poor(); if (x.k === "it" && T.bag.length >= bagMax()) return advNote("가방에 자리가 없습니다"); if (!sure()) return; k.gold -= x.p; x.o = 1;
+            if (x.k === "it") { let it = advFix(x.it); it.nw = 1; T.bag.push(it); gotAdd(it) } else if (x.k === "gem") AD.gem[x.g] = (AD.gem[x.g] || 0) + 1; else mAdd(x.m, x.c); ee("legend"); advNote("샀습니다"); return smRe()
+        }
+        if (a === "k") { let s = SMK[+v]; if (mtN("gtk") < s[3]) return matInfo("gtk"); if (!sure()) return; let m = s[4](); if (m) return advNote(m); mAdd("gtk", -s[3]); ee("legend"); advNote(s[0] + " 받았습니다"); return smRe() }
+        if (a === "c") { let L = {c: SMC, f: SMF, a: SMA}[v[0]], i = +v.slice(1), p = L[i][2]; if (k.gold < p) return poor(); if (!sure()) return; k.gold -= p; AD.ext.lkB = {...AD.ext.lkB, [v]: 1}; if (v[0] === "c") AD.ext.lk = LKC.findIndex(x => x[0] === L[i][0]); else AD.ext[v[0] === "f" ? "ftp" : "pgl"] = i + 1; ee("legend"); smLook(); return smRe() }
+        if (a === "u") { let [x, n] = v.split("."); AD.ext[x] = AD.ext[x] === +n ? 0 : +n; ee("item"); smLook(); return smRe() }
+    });
+    var smLook = () => { advDress(Xe.k, T.eq); advDress(advDK, T.eq); castEq = 1 };
+
+    /* ----- 옵션 한 줄 지키고 바꾸기 ----- */
+    function keepLine(i, j) {
+        let g = advRe(i), K = i.o[j]; if (!K) return; if (mtN("olk") < 1) return advNote("옵션 보호 돌이 없습니다"); if (k.gold < g) return advNote("금화가 모자랍니다"); k.gold -= g; mAdd("olk", -1); let v = {...i, g: [...i.g]};
+        // 같은 자리를 지킨다. 다른 줄에 같은 종류가 나오면 다시 뽑는다
+        for (let n = 0; n < 60; n++) { advOpts(v); if (v.o.length <= j) continue; v.o[j] = {...K}; if (new Set(v.o.map(o => o.k)).size === v.o.length) break } if (v.o.length <= j || new Set(v.o.map(o => o.k)).size < v.o.length) v.o = i.o.map((o, x) => x === j ? {...o} : advRoll(o.k, i));
+        advRr = {i, o: v.o, kj: j}; ee("level"); uo(); advSave(); advTip(i, "re")
+    }
+    function keepDlg(i) { let n = mtN("olk"); if (!n) return matInfo("olk"); gDlg(`<h3>한 줄 지키고 바꾸기</h3><p>지킬 옵션을 고르세요. 나머지 줄은 새로 뽑습니다. 보호 돌 1개와 금화 ${advRe(i).toLocaleString()}이 들고, 지금 보호 돌이 ${n}개 있습니다.</p><div class="cvl">${i.o.map((o, j) => `<button data-gx="${j}"><b>${stTxt(o.k, enV(o.k, o.v, enO(i.e || 0)))}</b><small>${starTxt(o)}</small></button>`).join("")}</div>${gB("x", "닫기", 1)}`, {pick: j => { gdClose(); keepLine(i, +j) }}) }
+
+    { let s = document.createElement("style"); s.textContent = `.smt button{min-height:42px}.sms{display:flex;gap:10px;align-items:center;margin:0 0 10px;color:#e8d4b8;font-size:14px;line-height:1.45}.sms img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;border:1px solid #7a5a38;flex:none}.shp .own{font-style:normal;font-weight:400;font-size:12px;color:#ffd98a}.shp .cell{width:52px;height:52px}.smi details{margin:-2px 0 10px;padding:0 8px;font-size:13px}.smi summary{padding:8px 0;color:#ffd98a}.smg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:10px 0}.smg .btn{padding:6px 4px;line-height:1.25}.smg small{display:block;font-size:12px;font-weight:400}.smr{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center;margin:10px 0;padding:8px;border:1px solid #7a5a38;border-radius:9px;background:#1d1210}.smr small,.smr b{display:block}.smr .cell{width:60px;height:60px}.sw{display:block;width:40px;height:40px;margin:6px;border-radius:50%;box-shadow:0 0 12px #0008 inset}
+        .pxb{position:relative;height:24px;border-radius:12px;background:#0c0808;border:1px solid #5c4e3c;overflow:hidden;margin:6px 0}.pxb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#a8662a,#ffc658)}.pxb span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}.ptc>.pxb,.ptc>.pbr,.ptc>.pxz,.ptc>.r3{grid-column:1/-1}.ptc .r3{margin:0}.ptc.hp{border-color:#7fa8d8}.pbr h5{margin:10px 0 4px;font-size:13px;color:#ffe3a8}.pbr .none{margin:6px 0}.pbr .r2{margin-top:0}.pbr .on{border-color:#ffd27a!important;background:#3a2612!important}.pxz{margin-top:8px;padding-top:10px;border-top:1px solid #4c4236}.pxz small{line-height:1.5}.ptc .si,.ptc .si img{width:52px;height:52px}.pic{object-fit:cover;border-radius:6px}.hu1>*{filter:hue-rotate(38deg) saturate(1.3) brightness(1.25)}.hu2>*{filter:hue-rotate(150deg) brightness(1.3)}.hu3>*{filter:hue-rotate(250deg) brightness(1.25)}.hu1,.hu2,.hu3{display:contents}`; document.head.append(s) }
+
+    MOR.find(m => m.id === "shop").u = () => AD.ext.bm && AD.ext.bm.L.some(x => !x.o) ? "암상인" : 0;
+    RDX.push((z, d, g, og, got) => { if (Math.random() < .5) { let n = 1 + ((d + off(z)) / 30 | 0); mAdd("pfd", n); got.push(`펫 먹이 ${n}개`) } });
+    NOTE.push(["상인 다섯", "잡화상은 물약, 경험치 물약, 주문서, 강화 재료, 펫 먹이를 언제나 팝니다. 도박사에게는 부위만 골라 무작위 장비를 사고, 열두 번 안에 에픽이 꼭 나옵니다. 암상인은 시련 보스를 잡으면 가끔 오고, 고대 장비와 높은 보석, 신화 재료를 가져옵니다. 관문 상인은 관문 증표만 받습니다. 수집상은 겉모습을 팝니다."],
+        ["세 가지 물약", "물약 단추 하나로 다 씁니다. 생명력이 30% 아래면 가장 센 물약을, 아니면 작은 물약을 먼저 씁니다. 큰 물약은 75%, 최상급은 100%를 채우고 5초 동안 덜 아프게 합니다."],
+        ["펫 갈래와 초월", "펫은 함께 사냥하면 자라고 레벨 100까지 갑니다. 20레벨마다 두 갈래 가운데 하나를 고르고, 언제든 공짜로 바꿉니다. 별의 눈물로 다섯 번 초월합니다. 별의 눈물은 맹세의 원정과 관문 상인에게서 얻습니다. 레벨 20과 50에 돕는 펫 자리가 하나씩 열립니다."]);
+    TUX.push((home, play, t, M) => {
+        if (home && !t.n5) { t.n5 = 1; advSave(); if (AD.tot.k > 0) { gDlg(`<h3>상인 다섯과 새 펫이 왔습니다</h3><ul><li><b>상점</b>에 도박사, 암상인, 관문 상인, 수집상이 왔습니다. 잡화상도 경험치 물약과 센 물약, 강화 가루를 들여왔습니다.</li><li><b>펫</b>은 레벨 100까지 자랍니다. 이제 함께 사냥하기만 해도 자랍니다.</li><li>20레벨마다 <b>갈래</b>를 고르고, <b>별의 눈물</b>로 초월합니다.</li><li>펫 둘이 <b>뒤에서 도울</b> 수 있습니다.</li><li>새끼 용, 검은 곰, 달사슴, 잿빛 늑대가 알에서 나옵니다.</li><li>키우던 펫의 레벨과 힘은 그대로입니다.</li></ul>${gB("s", "상점 가기")}${gB("p", "펫 보기", 1)}${gB("x", "닫기", 1)}`, {s: () => openTab("shop"), p: () => openTab("pet")}); return 1 } }
+        if (home && !t.pbr && petTodo()) return tuRun("pbr", M([{w: "orn", t: "자네 펫이 많이 컸구먼. 펫 칸에서 갈 길을 골라 주게. 마음이 바뀌면 언제든 바꿔도 되네.", el: () => qSel('[data-hb="pet"]')}], ["menu"]))
+    });
     (async () => {
         let i = t => (Dt("ld").textContent = t, new Promise(e => setTimeout(e, 30)));
         try {
