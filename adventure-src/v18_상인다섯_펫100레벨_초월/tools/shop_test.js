@@ -1,0 +1,4 @@
+﻿// 시험판 전용: 2차(상점·펫) 시험 준비 (배포에는 안 들어간다)
+window.shopSet=(c='k',D=20,pw)=>{const A=window.A=__adv;build(c,D,pw||A.reqAt(D,'c'),'c');A.k.gold=5e7;A.AD.stone=99999;A.AD.pets=[{sp:4,q:3,l:47,b:[0,1]},{sp:1,q:3,l:10},{sp:5,q:2,l:8},{sp:7,q:1,l:3},{sp:7,q:1,l:1},{sp:0,q:1,l:5},{sp:6,q:2,l:1}].map(A.petFix);A.AD.pet=0;A.mAdd('star',200);A.mAdd('pfd',9);A.mAdd('gtk',60);A.petMesh()};
+window.click=s=>{let b=typeof s==='string'?document.querySelector(s):s;if(!b)throw Error('없음 '+s);b.click();return b};
+window.post=(n,b)=>fetch('http://127.0.0.1:8791/shot/'+n,{method:'POST',body:b}).then(r=>r.status);window.snap=async(n,zoom=1)=>{const A=__adv;A.sn.zoom=zoom;A.sn.updateProjectionMatrix();A.Gg(0);const g=A.Pi.domElement,o=document.createElement('canvas');o.width=g.width;o.height=g.height;o.getContext('2d').drawImage(g,0,0);const b=await new Promise(r=>o.toBlob(r,'image/webp',.88));A.sn.zoom=1;A.sn.updateProjectionMatrix();return post(n,b)};

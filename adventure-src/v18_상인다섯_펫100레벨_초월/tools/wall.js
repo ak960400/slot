@@ -1,0 +1,15 @@
+// 시험판 전용: 벽 시험. 권장의 몇 배 전투력으로 맞춘 캐릭터가 그 층을 한 번에 넘는지 (배포에는 안 들어간다)
+// build(직업, 층 난이도 D, 바라는 전투력): 그 층에서 나올 만한 장비에서 시작해 강화, 보석, 신화를 차례로 올린다
+window.build=(c,D,want,z='c')=>{const A=__adv,ALL=['w','h','s','a','g','n','r','b','p','f'],GT={w:['r','s','t'],h:['e','s'],s:['e','s'],a:['e','s'],g:['e','s'],p:['e','s'],f:['e','s'],n:['r','d'],r:['r','d'],b:['d','r']};
+ simNew('벽'+c,c);for(let a in A.ST().act)A.ST().act[a]=5;for(let a in A.SC.e.best)A.SC.e.best[a]=5;A.T.lv=Math.max(1,Math.min(100,Math.round(D*2+1)));let ss=A.SETS.map((s,i)=>s.cl===c?i:-1).filter(i=>i>=0),best=null;
+ const mk=(q,e,g,tr)=>{let si=ss[Math.random()*ss.length|0],eq={};for(let s of ALL){let it=q===5?A.mythMake(s,undefined,Math.min(100,D*2)):q===4&&/[hsagpf]/.test(s)?A.advMake(D*2,4,s,{wt:c,z,set:si,an:e>=12?1:0}):A.advMake(D*2,q===4?3:q,s,{wt:c,z,an:q>=4&&e>=12?1:0});it.e=e;if(tr)it.tr=tr;it.g=[];A.advCalc(it);for(let j=0;j<it.sk&&g;j++)it.g.push({t:GT[s][j%GT[s].length],l:g});A.advCalc(it);eq[s]=it}return eq};
+ let L=[[1,0,0],[2,0,0],[2,3,0],[2,5,1],[3,3,1],[3,5,2],[4,5,2],[4,7,3],[4,8,3],[4,9,4],[4,10,4],[4,10,5],[4,11,6],[4,12,7],[4,13,8],[4,14,9],[4,15,10],[5,12,7,2],[5,13,8,3],[5,14,9,4],[5,15,10,5]];if(D<4)L=L.slice(0,4);
+ for(let [q,e,g,tr] of L)for(let i=0;i<6;i++){let eq=mk(q,e,g,tr),p=A.advStat(eq,A.T.lv,c).pw,sc=Math.abs(Math.log(p/want));if(!best||sc<best[2])best=[eq,p,sc,[q,e,g,tr||0].join('/')]}
+ A.setEq(()=>Object.assign(A.T.eq,best[0]));A.AD.sl[c]=slFor(A.T.lv,c);A.T.hp=A.ne.hp;return best};
+// 한 판: 이기거나 질 때까지. 관문은 처음부터 다시 해야 하면 진 것으로, 보통 층은 세 번 죽으면 진 것으로 친다
+window.oneRun=async(c,z,d,mul,max=1500)=>{const A=__adv,k=A.k,T=A.T,D=d+A.STG[z].off;let b=build(c,D,A.reqAt(d,z)*mul,z);if(k.mode!=='menu')A.goHome();A.AD.mx[z]=Math.max(A.AD.mx[z],d);A.zonePick(z);await A.zoneSet(z);A.goFloor(d);while(A.ZL.cur!==z||k.mode!=='play')await new Promise(r=>setTimeout(r,20));if(k.depth!==d)throw Error('층이 '+k.depth+'로 바뀜');
+ let t=0,dead=0,bs=0,bh=1,hits=[],w=performance.now(),hp=T.hp;A.AD.auto=true;A.AD.hold=0;A.AD.touch=0;
+ while(t<max&&k.mode!=='win'&&k.won!==6){A.Wg(1/30);t+=1/30;let B=k.boss;if(B&&B.on){bs+=1/30;bh=Math.max(0,B.hp/B.max)}if(T.hp<hp-A.ne.hp*.03)hits.push((hp-T.hp)/A.ne.hp);hp=T.hp;if(k.mode==='dead'){dead++;if(k.out||dead>=3)break;document.getElementById('rev').click();hp=T.hp}if(performance.now()-w>40){await tick0();w=performance.now()}}
+ A.AD.auto=false;hits.sort((a,b)=>b-a);return {c,z,d,mul:+(b[1]/A.reqAt(d,z)).toFixed(2),gear:b[3],win:k.won===6||k.mode==='win',dead,sec:Math.round(t),boss:Math.round(bs),left:Math.round(bh*100),big:+(hits[0]||0).toFixed(2),mid:+(hits[hits.length>>1]||0).toFixed(2)}};
+window.walls=async(L,n=2)=>{window.W=[];window.done=0;for(let [c,z,d,m] of L)for(let i=0;i<n;i++){try{let r=await oneRun(c,z,d,m);W.push(Object.values(r).join(' '))}catch(e){W.push('오류 '+c+z+d+' '+e.message)}}window.done=1};
+window.waitDone=async(ms=25000)=>{let t0=performance.now();while(!window.done&&performance.now()-t0<ms)await new Promise(r=>setTimeout(r,300));return {done:window.done,W:window.W,errs:window.errs}};
