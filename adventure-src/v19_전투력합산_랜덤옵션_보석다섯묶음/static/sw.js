@@ -1,0 +1,7 @@
+// 드레드나이트 오프라인용 (index를 바꿀 때 CACHE 숫자 올리기)
+const CACHE='advworld-291be1d4',CORE=["./", "./index.html", "./game.js?v=291be1d4", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./m/knight.glb?v=291be1d4", "./m/hk.glb?v=291be1d4", "./m/hm.glb?v=291be1d4", "./m/hr.glb?v=291be1d4", "./m/mage.glb?v=291be1d4", "./m/miner.glb?v=291be1d4", "./m/props.glb?v=291be1d4", "./m/rogue.glb?v=291be1d4", "./m/shaman.glb?v=291be1d4", "./m/srogue.glb?v=291be1d4", "./m/warrior.glb?v=291be1d4", "./ic/t0.webp?v=291be1d4", "./ic/t1.webp?v=291be1d4", "./ic/t2.webp?v=291be1d4", "./ic/t3.webp?v=291be1d4", "./ic/t4.webp?v=291be1d4", "./ic/t5.webp?v=291be1d4"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('advworld-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+ if(r.mode==='navigate'){e.respondWith(fetch(r).then(x=>{const c=x.clone();if(x.ok)caches.open(CACHE).then(k=>k.put('./index.html',c));return x}).catch(()=>caches.match('./index.html')));return}
+ if(u.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith(caches.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok){const c=x.clone();caches.open(CACHE).then(k=>k.put(r,c))}return x})))});

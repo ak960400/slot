@@ -1,0 +1,2 @@
+// 시험판 전용: 도구를 한꺼번에 불러오고 화면을 비운다
+window.T0 = (async () => { for (let i = 0; i < 200 && !window.__adv; i++) await new Promise(r => setTimeout(r, 150)); for (const f of ['sim.js', 'party_test.js', 'look_test.js']) { const s = document.createElement('script'); s.src = '/t/' + f + '?' + Date.now(); document.head.append(s); await new Promise(r => { s.onload = r; s.onerror = r }) } const b = document.getElementById('instB'); b && b.remove(); return 'ok' })();

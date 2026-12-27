@@ -1,0 +1,5 @@
+// 옵션 한 줄이 공격+생존(7:3 환산)에 얼마나 되는지
+let O=[];for(let c of ['k','m','r'])for(let [lv,e,gl] of [[30,5,2],[60,9,4],[100,14,9]]){simNew('줄'+c,c);A.T.lv=lv;A.AD.sl[c]=slFor(lv,c);const GT={w:['r','t','s'],h:['s','r','d'],s:['r','s','d'],a:['e','s','t'],g:['r','t','e'],p:['e','s','t'],f:['r','e','t'],n:['r','d'],r:['r','d'],b:['d','r']};
+ let acc={},N=30;for(let r=0;r<N;r++){let eq={};for(let s of Object.keys(GT)){let it=A.advMake(lv,3,s,{wt:c,z:'c'});it.e=e;it.g=[];A.advCalc(it);for(let j=0;j<it.sk;j++)it.g.push({t:GT[s][j%GT[s].length],l:gl});A.advCalc(it);eq[s]=it}
+  let b=A.advStat(eq,lv,c),t=A.advMake(lv,3,'a',{wt:c});t.e=e;for(let [k0,v] of Object.entries({atk:2.65,hp:14,def:1.7,crit:3.1,cd:11.2,as:3.9,cdr:2.35,sk:5.6,all:3.1,ra:2.25})){let ti=Math.min(10,lv/10|0),f=['atk','hp','def'].includes(k0),m=1+.03*e+.03*(e/5|0),val=f?v*1.45*1.3**ti*m:v*(1+.06*ti)*(1+(m-1)*.6);let q=A.advStat({...eq,zz:{st:{[k0]:val}}},lv,c);acc[k0]=(acc[k0]||0)+(.7*(q.dps/b.dps-1)+.3*(q.ehp/b.ehp-1))*100/N}}
+ O.push(c+lv+' '+Object.entries(acc).sort((a,b)=>b[1]-a[1]).map(([a,v])=>a+' '+v.toFixed(1)).join(', '))}return O.join('\n')

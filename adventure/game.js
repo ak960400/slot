@@ -21792,7 +21792,7 @@ varying vec3 vRP;uniform sampler2D tN;uniform float uT,uH;`).replace("#include <
     var RIGS = {mixamo: {hips: "Hips", spine: "Spine", chest: "Spine2", head: "Head", ...Object.fromEntries([["l", "Left"], ["r", "Right"]].flatMap(([a, b]) => [["upperarm", "Arm"], ["lowerarm", "ForeArm"], ["hand", "Hand"], ["handslot", "Hand"], ["upperleg", "UpLeg"], ["lowerleg", "Leg"], ["foot", "Foot"]].map(([x, y]) => [x + a, b + y])))}};
 
     var Zo = (i, t) => { let e; return i.traverse(n => { !e && (n.name === t || n.userData.bn === t) && (e = n) }), e || (/^handslot/.test(t) ? Zo(i, "hand" + t.slice(-1)) : e) };
-    var glbGet = n => fetch("m/" + n + ".glb?v=2467e500").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
+    var glbGet = n => fetch("m/" + n + ".glb?v=58cbe99f").then(r => { if (!r.ok) throw Error(n + " " + r.status); return r.arrayBuffer() }).then(b => new Promise((t, e) => new Of().parse(b, "", t, e)));
 
     /* 뼈대가 다른 모델에 우리 동작을 옮겨 입힌다. 기본 자세가 달라도(A자세, T자세) 팔다리 방향을 먼저 맞춘 뒤 돌린다 */
     function retarget(dst, map, src, clips) {
@@ -22174,7 +22174,7 @@ varying vec3 vP;uniform sampler2D tN;uniform float uT,sP;uniform vec3 sA,sB,sH;`
     }
     function texGet(n) {
         if (TEXC[n]) return TEXC[n]; let t = TEXC[n] = new He; t.wrapS = t.wrapT = Jn; t.colorSpace = Ue; t.anisotropy = 4;
-        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=2467e500" }); return t
+        t.ok = new Promise(r => { let i = new Image; i.onload = () => { t.image = i; t.needsUpdate = !0; t.fin = 1; r() }; i.onerror = () => { console.warn("바닥 그림 없음:", n); let c = document.createElement("canvas"); c.width = c.height = 4; let g = c.getContext("2d"); g.fillStyle = "#4a525c"; g.fillRect(0, 0, 4, 4); t.image = c; t.needsUpdate = !0; t.fin = 1; r() }; i.src = "t/" + n + ".webp?v=58cbe99f" }); return t
     }
     var floorPrep = (z, d) => { let F = STG[z].fl; return F ? Promise.all([...F.deep[dBand(d || k.depth || 1)].map(i => F.t[i]), F.t[F.t.length - 1], F.path, F.cover].map(n => texGet(n).ok)) : null };
     var floorOk = (z, d) => { let F = STG[z].fl; return !F || F.deep[dBand(d)].every(i => TEXC[F.t[i]] && TEXC[F.t[i]].fin) };
@@ -22395,7 +22395,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var HTINT = {m: {hair: [5.6, 11.8, 4.4], base: [.6, 3.2, 1.6], base3: [.5, 3.4, 1.6], cape: [.9, 4, 2]}, r: {hair: [.08, .08, .16]}, k: {cape: [.45, .7, .7], base3: [.6, 1, 1]}};
     var FACEY = {k: 1.93436, m: 1.79674, r: 1.86809}, faceT = {};
     function faceMat(m, c) {
-        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=2467e500`; tx.ok = {value: 0} }
+        let tx = faceT[c]; if (!tx) { tx = faceT[c] = new He(document.createElement("canvas")); tx.colorSpace = "srgb"; tx.flipY = !1; tx.generateMipmaps = !0; tx.minFilter = 1008; tx.premultiplyAlpha = !1; tx.anisotropy = 4; let im = new Image; im.onload = () => { tx.image = im; tx.needsUpdate = !0; tx.ok.value = 1 }; im.src = `t/face_${c}.webp?v=58cbe99f`; tx.ok = {value: 0} }
         let b = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (n, r) => { b.call(m, n, r); n.uniforms.tFc = {value: tx}; n.uniforms.uFy = {value: FACEY[c]}; n.uniforms.uFo = tx.ok; n.vertexShader = n.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFc=position;vFz=normal.z;");
             n.fragmentShader = n.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vFc;varying float vFz;uniform sampler2D tFc;uniform float uFy,uFo;").replace("#include <color_fragment>", `#include <color_fragment>
 	  {vec2 u=vec2(vFc.x/.34+.5,.42-(vFc.y-uFy)/.34);if(uFo>.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 q=texture2D(tFc,u);diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb*.86,q.a*smoothstep(.02,.4,vFz));}}`) }; m.customProgramCacheKey = () => key + "face"; m.roughness = Math.max(m.roughness, .62)
@@ -22899,7 +22899,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         },
         PRE = [null, ["서늘한", "굳은", "그을린", "말 없는", "벼려진", "잿빛", "검은", "단단한"], ["피로 물든", "잠들지 못하는", "저주받은", "맹세한", "불길을 삼킨", "이름 없는", "침묵하는", "무덤 속"]],
         lm = {
-            atk: ["공격력", ""], hp: ["생명력", ""], def: ["방어력", ""], crit: ["치명타 확률", "%"], cd: ["치명타 피해", "%"], as: ["공격 속도", "%"], cdr: ["재사용 감소", "%"], sk: ["스킬 피해", "%"], all: ["모든 피해", "%"], ms: ["이동 속도", "%"], ra: ["저항", "%"],
+            atk: ["공격력", ""], hp: ["생명력", ""], def: ["방어력", ""], crit: ["치명타 확률", "%"], cd: ["치명타 피해", "%"], as: ["공격 속도", "%"], cdr: ["재사용 감소", "%"], sk: ["스킬 피해", "%"], all: ["모든 피해", "%"], ms: ["이동 속도", "%"], ra: ["저항", "%"], dmr: ["받는 피해 감소", "%"],
             atkp: ["공격력", "%"], hpp: ["생명력", "%"], defp: ["방어력", "%"], lsp: ["타격당 회복", "%"], bd: ["정예·보스 피해", "%"], gf: ["금화 획득", "%"], mf: ["좋은 장비 발견", "%"]
         },
         FLAT = {atk: 1, hp: 1, def: 1},
@@ -22967,38 +22967,41 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             {n: "썩지 않는 육신", z: "p", cl: "k", h: 0xffb030, pl: [0x5a5a40, 0xd0c8a0, 0xffb030], b: [[2, "생명력 15% 증가"], [4, "소용돌이 피해 1.9배, 재사용 시간 20% 감소. 1초마다 생명력 1% 회복"], [6, "모든 피해 20% 증가. 스킬을 쓰면 썩은 땅이 솟고 생명력을 8% 채웁니다 (공격력 1500%, 6초에 한 번)"]], x: {2: {add: {hpp: 15}}, 4: {fl: "rgn", sm: {whirl: 1.9}, cm: {whirl: .8}}, 6: {add: {all: 20}}}, sx: {f: "ring", d: 15, cd: 6, h: 0.08}}
         ].map((s, i) => ({c: "#2fe05a", hr: [0, 0, 0, 75, 55, 100, 140, 290, 170, 330, 215, 285][i], zone: {c: "서리의 성채", f: "화염의 심연", l: "폭풍의 첨탑", p: "역병의 늪"}[s.z], ...s})), SETFULL = 6,
         SETN = {h: "투구", s: "견갑", a: "갑주", g: "건틀릿", p: "각반", f: "장화"},
-        // 부위 역할: 기본 능력. 첫 옵션도 늘 이 역할(ROLE)로 붙는다
+        // 부위 역할: 기본 능력. 기본 능력도 주울 때마다 위아래로 15%쯤 다르다(BSPR). ROLE 은 옛 신화를 알아볼 때만 쓴다
         BASEST = {
             w: [["atk", 8, 9]], h: [["hp", 11, 13], ["def", 1.2, 1.4]], s: [["def", 1.5, 1.8], ["atk", 1.3, 1.6]], a: [["hp", 19, 23], ["def", 2.4, 2.8]], g: [["atk", 1.6, 1.9], ["def", .8, 1]],
             n: [["atk", 2, 2.4]], r: [["atk", 1.6, 1.9]], b: [["hp", 13, 16], ["gf", 6, 8]], p: [["hp", 12, 14], ["def", 2.2, 2.6]], f: [["def", 1.2, 1.5], ["ms", 3, 4]]
         },
         ROLE = {w: "atk", h: "cdr", s: "as", a: "hp", g: "crit", p: "def", f: "ms", b: "hp", n: "all", r: "cd"},
-        // 부위마다 더 붙을 수 있는 옵션
-        OPOOL = {w: ["crit", "cd", "as", "sk"], h: ["hp", "sk", "def", "ra"], s: ["atk", "crit", "hp", "def"], a: ["def", "ra", "cdr", "atk"], g: ["atk", "as", "cd", "hp"], p: ["hp", "ra", "atk", "cdr"], f: ["def", "ra", "hp", "as"], b: ["def", "ra", "atk", "cdr"], n: ["crit", "cd", "sk", "atk"], r: ["crit", "as", "sk", "atk"]},
-        OPT = {atk: [1.5, 1.95], hp: [9, 11.7], def: [1.1, 1.43], crit: [2.4, 3.1], cd: [7, 9.1], as: [3, 3.9], cdr: [2.2, 2.8], sk: [6, 7.8], all: [3, 3.9], ms: [2.5, 3.2], ra: [2.6, 3.4]},
-        // 에픽은 이름이 같으면 옵션 종류도 같다: 부위 역할 + 정해진 둘
-        EPF = Object.fromEntries(Object.entries(EP).map(([id, e]) => { let P = OPOOL[e.s], n = +id.slice(-1) - 1; return [id, [ROLE[e.s], P[n % P.length], P[(n + 1 + (n > 3)) % P.length]]] })),
+        // 부위마다 붙을 수 있는 옵션. 종류도 수치도 랜덤이다 (12-28 사장님 결정)
+        OPOOL = {w: ["atk", "crit", "cd", "as", "sk", "all"], h: ["cdr", "hp", "sk", "def", "ra", "crit"], s: ["as", "atk", "crit", "cd", "hp", "def"], a: ["hp", "def", "ra", "cdr", "atk", "all"], g: ["crit", "atk", "as", "cd", "sk", "hp"], p: ["def", "hp", "ra", "atk", "cdr", "ms"], f: ["ms", "def", "ra", "hp", "as", "atk"], b: ["hp", "def", "ra", "atk", "cdr", "crit"], n: ["all", "crit", "cd", "sk", "atk", "as"], r: ["cd", "crit", "as", "sk", "atk", "all"]},
+        OPT = {atk: [1.9, 3.4], hp: [10, 18], def: [1.2, 2.2], crit: [2.2, 4], cd: [8, 14.5], as: [2.8, 5], cdr: [1.7, 3], sk: [4, 7.2], all: [2.2, 4], ms: [1.8, 3.4], ra: [1.6, 2.9]},
         SOCK = [0, 1, 1, 2, 2], ENMAX = 15, bg = 1;
-    /* 보석: 부위 묶음마다 효과가 다르다. w 무기, a 방어구, j 장신구. 1~10단계 값 */
-    var GEMG = s => s === "w" ? "w" : "nrb".includes(s) ? "j" : "a", GEMGN = {w: "무기", a: "방어구", j: "장신구"}, GEM = {
-            r: {n: "루비", c: "#ff4a3a", k: {w: ["atkp", 4, 7, 11, 16, 23, 32, 44, 60, 82, 110], a: ["lsp", .2, .3, .5, .8, 1.1, 1.5, 1.9, 2.4, 3, 3.8], j: ["cd", 8, 13, 20, 30, 42, 58, 78, 104, 138, 182]}},
-            e: {n: "에메랄드", c: "#3ae07a", k: {w: ["as", 4, 7, 11, 16, 23, 32, 40, 49, 59, 70], a: ["hpp", 3, 5, 7, 10, 14, 20, 27, 36, 48, 64], j: ["cdr", 2, 3, 4, 6, 8, 11, 13, 15, 17, 20]}},
-            s: {n: "사파이어", c: "#4a9aff", k: {w: ["sk", 7, 12, 18, 26, 37, 52, 70, 94, 125, 165], a: ["defp", 4, 6, 9, 13, 18, 25, 34, 46, 61, 80], j: ["ra", 2, 3, 5, 7, 9, 12, 14, 16, 19, 22]}},
-            t: {n: "토파즈", c: "#ffd23a", k: {w: ["crit", 3, 5, 8, 12, 17, 23, 27, 31, 36, 42], a: ["ms", 2, 3, 5, 7, 9, 12, 14, 16, 18, 20], j: ["gf", 10, 16, 24, 35, 48, 65, 88, 118, 158, 210]}},
-            d: {n: "다이아몬드", c: "#e8f4ff", k: {w: ["bd", 6, 10, 15, 22, 31, 42, 56, 75, 100, 132], a: ["ra", 2, 3, 4, 6, 8, 10, 12, 14, 16, 19], j: ["all", 2, 3, 5, 7, 10, 14, 19, 25, 33, 43]}}
+    /* 보석: 부위 묶음마다 효과가 다르다. w 무기, c 투구·어깨, a 갑옷·바지, g 장갑·장화, j 장신구. 1~10단계 값 (12-28: 방어구 하나를 셋으로 나눔) */
+    var GEMG = s => s === "w" ? "w" : "nrb".includes(s) ? "j" : "hs".includes(s) ? "c" : "gf".includes(s) ? "g" : "a", GEMGK = ["w", "c", "a", "g", "j"], GEMGN = {w: "무기", c: "투구·어깨", a: "갑옷·바지", g: "장갑·장화", j: "장신구"}, GEM = {
+            r: {n: "루비", c: "#ff4a3a", k: {w: ["atkp", 4, 7, 11, 16, 23, 32, 44, 60, 82, 110], c: ["cd", 4, 6, 9, 13, 18, 25, 33, 43, 56, 72], g: ["atkp", 1.5, 2, 3, 4.5, 6.5, 9, 12, 16, 21, 28], a: ["lsp", .2, .3, .5, .8, 1.1, 1.5, 1.9, 2.4, 3, 3.8], j: ["cd", 8, 13, 20, 30, 42, 58, 78, 104, 138, 182]}},
+            e: {n: "에메랄드", c: "#3ae07a", k: {w: ["as", 4, 7, 11, 16, 23, 32, 40, 49, 59, 70], c: ["cdr", 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8.5, 10], g: ["as", 1, 1.5, 2, 3, 4, 5, 6.5, 8, 10, 12], a: ["hpp", 6, 9, 14, 20, 28, 40, 54, 72, 96, 128], j: ["cdr", 2, 3, 4, 6, 8, 11, 13, 15, 17, 20]}},
+            s: {n: "사파이어", c: "#4a9aff", k: {w: ["sk", 7, 12, 18, 26, 37, 52, 70, 94, 125, 165], c: ["sk", 3, 4.5, 7, 10, 14, 19, 26, 34, 45, 60], g: ["ms", 2, 3, 5, 7, 9, 12, 14, 16, 18, 20], a: ["defp", 8, 12, 18, 26, 36, 50, 68, 92, 122, 160], j: ["ra", 2, 3, 5, 7, 9, 12, 14, 16, 19, 22]}},
+            t: {n: "토파즈", c: "#ffd23a", k: {w: ["crit", 3, 5, 8, 12, 17, 23, 27, 31, 36, 42], c: ["mf", 4, 6, 9, 13, 18, 25, 33, 43, 56, 72], g: ["crit", 1, 1.5, 2, 2.5, 3.5, 4.5, 5.5, 6.5, 8, 9.5], a: ["dmr", 1, 1.5, 2, 3, 4, 5, 6, 7, 8.5, 10], j: ["gf", 10, 16, 24, 35, 48, 65, 88, 118, 158, 210]}},
+            d: {n: "다이아몬드", c: "#e8f4ff", k: {w: ["bd", 6, 10, 15, 22, 31, 42, 56, 75, 100, 132], c: ["all", 1, 1.5, 2, 3, 4, 5, 6.5, 8.5, 11, 14], g: ["bd", 3, 5, 7, 11, 15, 21, 28, 37, 50, 66], a: ["ra", 2, 3, 4, 6, 8, 10, 12, 14, 16, 19], j: ["all", 2, 3, 5, 7, 10, 14, 19, 25, 33, 43]}}
         }, GEMMAX = 10, gemAt = (t, l, s) => { let G = GEM[t].k[GEMG(s)]; return [G[0], G[l]] }, gemOld = l => Math.max(1, Math.min(GEMMAX, Math.round(l * 2 / 3)));
     // 낮은 장비는 높은 보석의 힘을 다 못 낸다: 레벨 1은 3단계까지, 10은 4단계까지 ... 70부터 10단계까지
     var gemCap = it => Math.min(GEMMAX, 3 + tierI(it.lv)), gemL = (l, it) => Math.min(l, gemCap(it));
     var advScale = lv => 1.3 ** tierI(lv), pctScale = lv => 1 + .06 * tierI(lv);
     var valAt = (k0, v, q, lv, em) => { let u = v * (FLAT[k0] ? rn[q].m * em * advScale(lv) : pctScale(lv) * (em > 1 ? 1.1 : 1)); return FLAT[k0] ? Math.max(1, Math.round(u)) : Math.max(1, Math.round(u * 10) / 10) };
-    var optRange = (k0, q, lv, em = 1) => OPT[k0].map(v => valAt(k0, v, q, lv, em)), realRange = optRange;
-    var baseRange = (s, q, lv, em = 1) => BASEST[s].map(([k0, a, b]) => [k0, valAt(k0, a, q, lv, em), valAt(k0, b, q, lv, em)]);
+    // 신화(q 5)는 바닥이 높고 꼭대기도 더 높다
+    var MYR = [.82, 1.15], optRange = (k0, q, lv, em = 1) => (q === 5 ? MYR.map(m => OPT[k0][1] * m) : OPT[k0]).map(v => valAt(k0, v, q, lv, em)), realRange = optRange;
+    // 별점(t 0~100)에서 수치를 낸다. 저장된 장비도 별점은 그대로 두고 수치만 지금 규칙으로 다시 낸다
+    var optAt = (k0, it, t) => { let [a, b] = optRange(k0, it.q, it.lv, emul(it)), v = a + (b - a) * t / 100; return {k: k0, v: FLAT[k0] ? Math.round(v) : Math.round(v * 10) / 10, t, x2: 0} };
+    // 에픽·신화 고유 효과의 세기: 90~110%. fi 1~15 로 적는다. 없으면(옛 장비) 100%
+    var fxM = it => it.fi ? (90 + (it.fi - 1) * 20 / 14) / 100 : 1, fxRoll = q => q === 5 ? 8 + (Math.random() * 8 | 0) : 1 + (Math.random() * 15 | 0);
+    var BSPR = .85, baseRange = (s, q, lv, em = 1) => BASEST[s].map(([k0, a, b]) => { let m = (a + b) / 2; return [k0, valAt(k0, m * BSPR, q, lv, em), valAt(k0, m * (2 - BSPR), q, lv, em)] });
     var emul = it => it.q === 5 ? 1 + .04 * (it.tr || 0) : it.an ? 1.15 : 1;          // 고대: 기본과 옵션 1.15배, 보석 자리 하나 더
-    var advRoll = (k0, it) => { let [a, b] = optRange(k0, it.q, it.lv, emul(it)), t = Math.random(), v = a + (b - a) * t; return {k: k0, v: FLAT[k0] ? Math.round(v) : Math.round(v * 10) / 10, t: Math.round(t * 100), x2: 0} };
+    var advRoll = (k0, it) => optAt(k0, it, Math.random() * 100 | 0);
     var stars = o => 1 + Math.min(4, o.t / 20 | 0), starTxt = o => "★".repeat(stars(o)) + "☆".repeat(5 - stars(o));
     var wpick = L => { let s = L.reduce((a, x) => a + x[1], 0) * Math.random(); for (let [v, w] of L) if ((s -= w) < 0) return v; return L[0][0] };
-    var LEECH = [], fixOf = it => EPF[it.ep] || [], optCnt = q => [0, Math.random() < .5 ? 1 : 2, 3, 3, 2][q];
-    function optKeys(it) { if (it.q === 3) return [...fixOf(it)]; let n = optCnt(it.q), P = [...OPOOL[it.s]], L = n ? [ROLE[it.s]] : []; while (L.length < n) L.push(P.splice(Math.random() * P.length | 0, 1)[0]); return L }
+    var LEECH = [], optCnt = q => [0, Math.random() < .5 ? 1 : 2, 3, 3, 2, 4][q];
+    function optKeys(it) { let n = optCnt(it.q), P = [...OPOOL[it.s]], L = []; while (L.length < n) L.push(P.splice(Math.random() * P.length | 0, 1)[0]); return L }
     function advOpts(it) { it.o = optKeys(it).map(k0 => advRoll(k0, it)); advCalc(it) }
     // 강화: 기본 능력은 한 단계 8%, 옵션은 3%. +5, +10, +15 에서 한 번씩 더 뛴다
     var enM = e => 1 + .08 * e + .06 * (e / 5 | 0), enO = e => 1 + .03 * e + .03 * (e / 5 | 0);
@@ -23019,7 +23022,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let z = opt.z || k.zone, s = slot || (q === 4 ? um(SETSLOTS) : slotPick(z)), it = {id: advId(), r: ITV, s, q, lv: tierOf(Math.max(1, Math.round(lv))), base: {}, o: [], e: 0, g: []};
         if (s === "w") it.wt = opt.wt || T.cls;
         if (q === 4) { it.set = opt.set ?? setPick(z, T.cls); if (opt.an ?? Math.random() < ancP()) it.an = 1 }
-        if (q === 3) { let L = Object.keys(EP).filter(x => EP[x].s === s && (!EP[x].c || EP[x].c === it.wt)), sp = L.filter(x => EP[x].z === z); it.ep = opt.ep || (sp.length && Math.random() < .5 ? um(sp) : um(L)); if (opt.an ?? Math.random() < ancP()) it.an = 1 }
+        if (q === 3) { let L = Object.keys(EP).filter(x => EP[x].s === s && (!EP[x].c || EP[x].c === it.wt)), sp = L.filter(x => EP[x].z === z); it.ep = opt.ep || (sp.length && Math.random() < .5 ? um(sp) : um(L)); if (opt.an ?? Math.random() < ancP()) it.an = 1; it.fi = fxRoll(3) }
         it.n = itName(it); for (let [k0, a, b] of baseRange(s, q, it.lv, emul(it))) it.base[k0] = FLAT[k0] ? Math.round(ci(a, b)) : Math.round(ci(a, b) * 10) / 10;
         advOpts(it); return it
     }
@@ -23047,7 +23050,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var gotKey = i => i.q === 3 ? i.ep : i.q === 4 ? "s" + i.set + i.s : "", gotAdd = i => { let x = i && gotKey(i); if (x) AD.got[x] = 1 };
     var ANC = "#ffb52a", advCol = i => i.an ? i.q === 4 ? "#9dffe0" : ANC : rn[i.q].c;
     var advGrade = i => i.an ? i.q === 4 ? "고대 세트" : "고대 에픽" : rn[i.q].n;
-    var advSell = i => Math.round([4, 10, 30, 200, 160, 0][i.q] * (1 + i.lv * .1)), advStone = i => Math.round([1, 2, 5, 25, 25, 0][i.q] * (1 + i.lv * .03) * (i.an ? 2 : 1)), advRe = i => Math.round([0, 60, 200, 900, 600, 0][i.q] * (1 + i.lv * .12));
+    var advSell = i => Math.round([4, 10, 30, 200, 160, 0][i.q] * (1 + i.lv * .1)), advStone = i => Math.round([1, 2, 5, 25, 25, 0][i.q] * (1 + i.lv * .03) * (i.an ? 2 : 1)), advRe = i => Math.round([0, 60, 200, 900, 600, 2000][i.q] * (1 + i.lv * .12));
     // 세트 설명 줄. 지금 받는 효과만 밝게 (도감은 전부 밝게)
     var setRows = (S, n = 9) => `<p class="on">${CLS[S.cl].n} 세트. 여섯 부위 가운데 넷을 모으면 완성됩니다</p>` + S.b.map(([c, t]) => `<p class="${n >= c ? "on" : ""}">${c}개: ${t}</p>`).join("");
     var advSets = eq => { let n = SETS.map(() => 0); for (let i of Object.values(eq)) if (i) i.q === 4 ? n[i.set]++ : i.q === 5 && i.cs !== void 0 && n[i.cs]++; return n };
@@ -23055,7 +23058,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var CLS = {
         k: {n: "전사", d: "느리지만 잘 안 죽습니다. 방어력의 일부가 공격력이 됩니다.", hp: 1.35, atk: 1.02, dr: .84, ms: 5.2, crit: 0},
         m: {n: "마법사", d: "불과 별을 부르는 화려한 마법. 스킬 피해가 더 잘 붙고, 위험할 때 보호막이 저절로 켜집니다.", hp: .85, atk: 1.22, dr: 1, ms: 5.6, crit: 0},
-        r: {n: "궁수", d: "빠르게 움직이며 쏩니다. 치명타가 세고, 공격 속도가 쌓이면 화살이 늘어납니다.", hp: .95, atk: .98, dr: 1, ms: 6.4, crit: 10}
+        r: {n: "궁수", d: "빠르게 움직이며 쏩니다. 치명타가 세고, 공격 속도가 쌓이면 화살이 늘어납니다.", hp: 1.12, atk: .98, dr: .96, ms: 6.4, crit: 10}
     };
     /* 실제로 때리는 힘을 재서 넣은 값. 단위는 '초당 공격력의 몇 배'
        BRATE 기본 공격만 했을 때, SKD 스킬 한 번이 넣는 피해(맞는 적 수까지 친 값), EFD 에픽·세트 효과가 초당 더하는 피해 */
@@ -23063,23 +23066,27 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         SKD = {whirl: 6.8, slam: 3.5, dash: 3.2, cry: .5, wave: 9, sword: 24, ball: 3.3, nova: 2.6, chain: 2.8, wall: 9.6, meteor: 17.3, hole: 25, fan: 2.4, bomb: 3.6, leap: 1.6, rain: 7.5, rapid: 0, beam: 23, rush: 13, quake: 18, blood: 26, judge: 34, doom: 85, blink: 7, zero: 20, tempest: 36, drake: 37, star: 104, wind: 9, swarm: 24, shade: 36, sweep: 33, comet: 110},
         EFD = {boom: .9, bolt: .5, after: .7, orb: .9, butch: .5, star: .3, coin: .2, ember: .6, trail: .5, chill: 0, nova: .5, shard: .2, frost: .3, static: .55, pylon: .55, tenth: .5, storm: .4, venom: .4, bloom: .4, brood: .3, mist: .3, thorn: .3, snake: .2, flask: .1, roll: .15, ashes: .2};
     /* 능력치 계산. eq 를 바꿔 넣으면 '입었을 때'를 미리 볼 수 있다. 어느 직업의 장비와 스킬이든 넣으면 답이 나온다 (동료 원정에서 쓴다) */
+    // 같은 장비면 직업끼리 전투력이 비슷하고 공격 7, 생존 3 쯤이 되게 재서 맞춘 값 [때리는 힘, 버티는 힘]. 레벨이 오를수록 때리는 힘이 훨씬 빨리 크므로 생존은 레벨만큼 무겁게 친다
+    var PWK = {k: [1, .129], m: [.82, .246], r: [.95, .173]}, pwLv = lv => Math.exp(.0237 * Math.min(100, lv));
+    var asM = i => 1 + i.as / 100, cdOf = (s, i) => Math.max(.5, s.cd * (1 - i.cdr / 100) * (i.cm[s.id] || 1) / asM(i));
     var Kdef = lv => 36 + lv * 1.5;
     function advStat(eq, lv = T.lv, cls = T.cls, sl = AD.sl[cls]) {
-        let C = CLS[cls], i = {atk: 10 + lv * 1.3, hp: 100 + lv * 9, def: 1 + lv * .5, crit: 6 + C.crit, cd: 60 + C.crit * 3, as: 0, ms: 0, sk: 0, cdr: 0, bd: 0, all: 0, ra: 0, gf: 0, mf: 0, atkp: 0, hpp: 0, defp: 0, lsp: 0, fx: {}, fl: {}, act: [], sm: {}, cm: {}};
-        for (let t of Object.values(eq)) if (t) { for (let e in t.st) i[e] = (i[e] || 0) + t.st[e]; t.fx && (i.fx[t.fx] = 1); t.my && (i.fx[t.my] = 1); t.my2 && (i.fx[t.my2] = 1) }
+        let C = CLS[cls], i = {atk: 10 + lv * 1.3, hp: 100 + lv * 9, def: 1 + lv * .5, crit: 6 + C.crit, cd: 60 + C.crit * 3, as: 0, ms: 0, sk: 0, cdr: 0, bd: 0, all: 0, ra: 0, dmr: 0, gf: 0, mf: 0, atkp: 0, hpp: 0, defp: 0, lsp: 0, fx: {}, fl: {}, act: [], sm: {}, cm: {}};
+        for (let t of Object.values(eq)) if (t) { for (let e in t.st) i[e] = (i[e] || 0) + t.st[e]; let m = fxM(t); for (let e of [t.fx, t.my, t.my2]) if (e) i.fx[e] = Math.max(i.fx[e] || 0, m) }
         petAdd(i); growAdd(i, lv);
-        let S = i.set = advSets(eq); i.dr = C.dr * (i.fx.thorn ? .85 : 1);
+        let S = i.set = advSets(eq); i.dmr = Math.min(40, i.dmr); i.dr = C.dr * (i.fx.thorn ? 1 - .15 * i.fx.thorn : 1) * (1 - i.dmr / 100);
         S.forEach((n, si) => { if (n >= 6) i.six = si; for (let c of [2, 4, 6]) if (n >= c) { let x = SETS[si].x[c]; i.dr *= x.dr || 1; for (let e in x.add) i[e] += x.add[e]; if (x.fl) for (let e of x.fl.split(" ")) i.fl[e] = 1; if (x.act) i.act.push({...x.act, id: si}); Object.assign(i.sm, x.sm); Object.assign(i.cm, x.cm) } }); growSk(i, cls);
         i.def = i.def * (1 + i.defp / 100); if (cls === "k") i.atk += i.def * .15; i.atk = Math.round(i.atk * (1 + i.atkp / 100) * C.atk); i.hp = Math.round(i.hp * (1 + i.hpp / 100) * C.hp); i.def = Math.round(i.def);
         if (cls === "m") i.sk = Math.round(i.sk * 1.3 * 10) / 10; i.crit = Math.min(75, i.crit); i.as = Math.min(100, i.as); i.ms = Math.min(45, i.ms); i.cdr = Math.min(45, i.cdr); i.ra = Math.min(60, i.ra); i.rf = i.rc = i.rl = i.rp = i.ra; i.ls = 0; i.ll = 0;
         i.arw = cls === "r" ? (i.as >= 25) + (i.as >= 50) : 0;          // 궁수: 공격 속도 25%, 50% 에서 화살이 하나씩 늘어난다
-        // 전투력 = √(때리는 힘 × 버티는 힘). 낀 스킬 넷을 차례로 쓰고 남는 시간에 기본 공격을 한다고 보고 센다
-        let f = i.fx, busy = 0, sk = 0, buff = 1; for (let n of SK && sl || []) { let s = SK[cls][n]; if (!s || lv < s.lv) continue; let cd = Math.max(.5, s.cd * (1 - i.cdr / 100) * (i.cm[s.id] || 1)) + .5; busy += CASTT[s.id] / cd; sk += SKD[s.id] * (i.sm[s.id] || 1) / cd; if (s.id === "cry") buff += .35 * Math.min(1, 8 / cd); if (s.id === "rapid") buff += .5 * Math.min(1, 8 / cd); if (s.id === "wind") buff += .25 * Math.min(1, 5 / cd) }
-        let ef = i.pef || 0; for (let e in f) ef += EFD[e] || 0; if (i.fl.met) ef += .6; if (i.six >= 0) ef += SETS[i.six].sx.d / (SETS[i.six].sx.cd + 1); if (i.fl.cbolt) ef += .5; for (let a of i.act) ef += a.cd ? a.d / a.cd * (a.k === "chain" ? 1.3 : 1) : a.d / a.on * .7;
-        let basic = BRATE[cls] * Math.max(.25, 1 - busy) * (1 + i.as / 100) * (f.dbl ? 1.45 : 1) * (1 + .3 * i.arw), crit = 1 + i.crit / 100 * i.cd / 100,
-            dps = i.atk * crit * buff * (basic + sk * (1 + i.sk / 100) + ef) * (1 + i.all / 100) * (1 + i.bd / 200) * (f.exec ? 1.15 : 1) * (f.seal ? 1.08 : 1) * (f.feast ? 1.1 : 1) * (f.chill || i.fl.shatter ? 1.12 : 1),
+        // 전투력 = 공격 + 생존 (12-28 사장님 결정: 더하면 딱 맞게). 낀 스킬 넷을 차례로 쓰고 남는 시간에 기본 공격을 한다고 보고 센다.
+        // 공격 속도는 기본 공격과 스킬(시전, 재사용)을 모두 빠르게 한다
+        let f = i.fx, busy = 0, sk = 0, buff = 1; for (let n of SK && sl || []) { let s = SK[cls][n]; if (!s || lv < s.lv) continue; let cd = cdOf(s, i) + .5; busy += CASTT[s.id] / asM(i) / cd; sk += SKD[s.id] * (i.sm[s.id] || 1) / cd; if (s.id === "cry") buff += .35 * Math.min(1, 8 / cd); if (s.id === "rapid") buff += .5 * Math.min(1, 8 / cd); if (s.id === "wind") buff += .25 * Math.min(1, 5 / cd) }
+        let ef = i.pef || 0; for (let e in f) ef += (EFD[e] || 0) * f[e]; if (i.fl.met) ef += .6; if (i.six >= 0) ef += SETS[i.six].sx.d / (SETS[i.six].sx.cd + 1); if (i.fl.cbolt) ef += .5; for (let a of i.act) ef += a.cd ? a.d / a.cd * (a.k === "chain" ? 1.3 : 1) : a.d / a.on * .7;
+        let basic = BRATE[cls] * Math.max(.25, 1 - busy) * asM(i) * (1 + .45 * (f.dbl || 0)) * (1 + .3 * i.arw), crit = 1 + i.crit / 100 * i.cd / 100,
+            dps = i.atk * crit * buff * (basic + sk * (1 + i.sk / 100) + ef) * (1 + i.all / 100) * (1 + i.bd / 200) * (1 + .15 * (f.exec || 0)) * (1 + .08 * (f.seal || 0)) * (f.feast ? 1.1 : 1) * (f.chill || i.fl.shatter ? 1 + .12 * (f.chill || 1) : 1),
             ehp = i.hp * (1 + i.def / Kdef(lv)) / i.dr / (1 - i.ra / 100) * (1 + (f.revive ? .25 : 0) + (i.fl.rgn ? .12 : 0) + (f.regen ? .12 : 0) + (f.feast ? .12 : 0) + (f.bloom ? .1 : 0) + (f.za ? .1 : 0) + (f.zb ? .15 : 0) + Math.min(.6, i.lsp * .12));
-        i.dps = dps; i.ehp = ehp; i.pw = Math.round(100 * Math.sqrt(dps / 40 * ehp / 150)); return i
+        i.dps = dps; i.ehp = ehp; i.pa = Math.round(dps * PWK[cls][0]); i.ps = Math.round(ehp * PWK[cls][1] * pwLv(lv)); i.pw = i.pa + i.ps; return i
     }
     var advPw = eq => advStat(eq).pw;
     // 똑같이 강화하면: 고른 것을 지금 입은 것과 같은 강화 단계로 맞춰 견준다. 추천과 분해는 이 값으로 정한다
@@ -23210,7 +23217,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function advTRget() { if (!advTR) { advTR = new Lf({antialias: !0, alpha: !0, preserveDrawingBuffer: !0}); advTR.toneMapping = Nr; advTR.toneMappingExposure = 1.3 } return advTR }
     /* ===== 그림 아이콘: ic/t0~t4.webp (4x4 칸) ===== */
-    var ICV = "2467e500", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
+    var ICV = "58cbe99f", ICELL = {wk: 0, wm: 1, wr: 2, h: 3, s: 4, a: 5, g: 6, n: 7, r: 8, b: 9, p: 10, f: 11}, ICIMG = {};
     var icAt = (sheet, i) => `<span class="pic" style="background-image:url(ic/t${sheet}.webp?v=${ICV});background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100 / 3}%"></span>`;
     // 무대마다 그림 빛깔을 달리한다
     var ZHUE = {c: 170, l: 235, p: 70}, icItem = it => { let h = it.q === 4 ? (SETS[it.set] || {}).hr : it.q === 3 ? ZHUE[(EP[it.ep] || {}).z] : 0, s = icAt(it.q === 5 ? 3 : it.q, ICELL[it.s === "w" ? "w" + (it.wt || "k") : it.s]); if (it.q === 5) h = 318; return h ? s.replace('style="', `style="filter:hue-rotate(${h}deg);`) : s };
@@ -23292,14 +23299,18 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         k = {mode: "load", zone: "c", depth: 1, room: 0, gold: 0, kills: 0, play: 0, slow: 1, stop: 0, shake: 0, queue: [], boss: null, won: 0},
         T = {x: 0, z: 0, r: .45, face: 0, cls: "k", lv: 1, xp: 0, hp: 100, pot: 3, eq: Object.fromEntries(SLOTS.map(x => [x, null])), bag: [], cd: {s0: 0, s1: 0, s2: 0, s3: 0, roll: 0, pot: 0}, cm: {}, st: "idle", t: 0, combo: 0, inv: 0, buf: 0, y: 0, cry: 0, rapid: 0, calm: 9};
     Object.defineProperty(AD, "max", {get: () => AD.mx[k.zone] || 1, set: v => { AD.mx[k.zone] = v }});      // 무대마다 따로 적는 최고 층
-    // 권장 전투력: 2층까지는 편하고 3층부터 확 오른다
-    // 10층까지는 정해 둔 값, 그 뒤로는 한 층마다 같은 비율(약 1.13배, 여섯 층에 두 배)로 올라 서리 100층이 1억이다. 다른 무대는 off 만큼 더 높다
-    var REQ = (() => { let R = [0], P = [[1, 90], [2, 200], [3, 400], [5, 700], [10, 1600]], g = (1e8 / 1600) ** (1 / 90), rd = v => { let u = 10 ** Math.max(1, Math.floor(Math.log10(v)) - 1); return Math.round(v / u) * u }; for (let j = 0; j < P.length - 1; j++) { let [a, x] = P[j], [b, y] = P[j + 1]; for (let d = a; d < b; d++) R[d] = rd(x * (y / x) ** ((d - a) / (b - a))) } for (let d = 10; d <= 125; d++) R[d] = rd(1600 * g ** (d - 10)); return R })();
+    // 권장 전투력 (12-28, 전투력 = 공격 + 생존 으로 바뀌면서 다시 잼): 층마다 그 층에서 나올 만한 장비를 입혀 잰 값이다.
+    // 서리 100층은 끝까지 키운 캐릭터의 한계(생존까지 챙겨 8천만~9천5백만)의 절반이라 실제로 이길 수 있다. 다른 무대는 off 만큼 더 높다
+    var lgI = (P, x) => { let i = 1; while (i < P.length - 1 && x > P[i][0]) i++; let [a, u] = P[i - 1], [b, v] = P[i]; return [a, u, b, v] };
+    var REQ = (() => { let R = [0], P = [[1, 60], [2, 150], [3, 340], [5, 650], [8, 1150], [10, 1700], [15, 3400], [20, 7000], [25, 15e3], [30, 33e3], [40, 145e3], [50, 54e4], [60, 2e6], [80, 9e6], [100, 4e7], [118, 7e7], [125, 8e7]], rd = v => { let u = 10 ** Math.max(1, Math.floor(Math.log10(v)) - 1); return Math.round(v / u) * u }; for (let d = 1; d <= 125; d++) { let [a, u, b, v] = lgI(P, d); R[d] = rd(u * (v / u) ** ((d - a) / (b - a))) } return R })();
     // 큰 수는 짧게: 9,800 / 62만 / 1억 2천만
     function bigN(v) { v = Math.round(v); if (v < 1e5) return v.toLocaleString(); if (v < 1e8) return (v < 1e6 ? Math.floor(v / 1e3) / 10 : Math.floor(v / 1e4)).toLocaleString() + "만"; let a = Math.floor(v / 1e8), b = Math.floor(v % 1e8 / 1e7); return a.toLocaleString() + "억" + (b ? ` ${b}천만` : "") }
-    // 괴물이 때리는 힘: 10층까지는 완만하게, 그 위는 권장 전투력보다 조금 더 가파르게
-    var dR = R => R <= 16 ? R ** .92 : 16 ** .92 * (R / 16) ** 1.04;
-    var fxp = d => 1 + .45 * (d - 1), xc = () => Math.round(1500 * fxp(Math.max(1, T.lv / 2)) * (.22 + T.lv * T.lv / 700)), canAuto = (d, z) => (d < LASTF || !!k.story) && ne.pw >= reqAt(d, z);
+    // 괴물 세기: 그 권장 전투력의 장비가 실제로 때리는 힘과 버티는 힘을 재서 맞춘 표 [권장, 생명력 배수, 공격 배수]. 사이는 비율로 잇는다
+    var FRC = [[60, .97, .85], [231, 3.7, 2.73], [572, 9.3, 5.5], [1615, 26, 11.9], [7300, 116, 38], [33.5e3, 510, 125], [151e3, 2700, 397], [127e4, 27.8e3, 2130], [65e5, 178e3, 8900], [14e6, 400e3, 17e3]];
+    var frc = (R, j) => { let i = 1; while (i < FRC.length - 1 && R > FRC[i][0]) i++; let A = FRC[i - 1], B = FRC[i], t = Math.log(R / A[0]) / Math.log(B[0] / A[0]); return A[j] * (B[j] / A[j]) ** t }, hR = R => frc(R * 100, 1), dR = R => frc(R * 100, 2);
+    var fxp = d => 1 + .45 * (d - 1), xc = () => Math.round(1500 * fxp(Math.max(1, T.lv / 2)) * (.22 + T.lv * T.lv / 700)), needS = R => Math.round(R * .15), pwOk = (R, s = ne) => s.pw >= R && s.ps >= needS(R), canAuto = (d, z) => (d < LASTF || !!k.story) && pwOk(reqAt(d, z));
+    // 전투력 한 줄: 공격 + 생존. 모자란 까닭도 한 곳에서 낸다
+    var pwSum = (s = ne) => `공격 <b class="pA">${bigN(s.pa)}</b> + 생존 <b class="pS">${bigN(s.ps)}</b>`, pwWhy = (R, s = ne) => s.pw < R ? `전투력이 ${bigN(R - s.pw)} 모자랍니다` : s.ps < needS(R) ? `생존이 부족합니다. ${bigN(needS(R))}이 필요한데 지금 ${bigN(s.ps)}입니다` : "";
     var ne = advStat({}); T.hp = ne.hp;
     var Me = [], Zn = [], so = [], PS = [], ZN = [], CH = [], jf = [], Gf = [], Jo = [], RINGS = [], ha, Sm = [], AR = [], OB = [], chM = [], petO = null;
     var Xo = {};
@@ -23333,7 +23344,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function Qf(i, t, e) {
         let el = i.endsWith("*"); if (el) i = i.slice(0, -1);
         let o = Xo[i].find(p => !p.on); if (!o) { if (i === "boss" || i === "guard" || i === "goblin") return null; o = Xo.miner.find(p => !p.on) || Xo.husk.find(p => !p.on) || Xo.shaman.find(p => !p.on); if (!o) return null; i = o.a0 }
-        let r = Tg[i], S = Zn0().mob[i], V = S.v ? Ot(...S.v) : 1, dd = DD(), R = reqAt(k.depth) / 100, hp = r.hp * (S.hp || 1) * V * R ** 1.08 * (dd === 1 ? .8 : dd === 2 ? 1.3 : 1 + .035 * Math.min(6, dd - 1)) * (el ? 4.2 : 1) * htAt(k.depth) * (k.hm || 1) * gMul(i)[0], a = o.a.obj, E = pickE();
+        let r = Tg[i], S = Zn0().mob[i], V = S.v ? Ot(...S.v) : 1, dd = DD(), R = reqAt(k.depth) / 100, hp = r.hp * (S.hp || 1) * V * hR(R) * (dd === 1 ? .8 : dd === 2 ? 1.3 : 1 + .035 * Math.min(6, dd - 1)) * (el ? 4.2 : 1) * htAt(k.depth) * (k.hm || 1) * gMul(i)[0], a = o.a.obj, E = pickE();
         if (o.mark) o.mark = null;
         Object.assign(o, {on: !0, kind: i, k: r, x: t, z: e, hp, max: hp, dmg: r.dmg * V ** .5 * dR(R) * (el ? 1.3 : 1) * (k.dm || 1) * gMul(i)[1], tg: null, tau: 0, tT: 0, bnd: 0, sp: r.sp * (S.sp || 1) / V ** .4 * (drule(27) ? 1.2 : 1), r: r.r * V ** .7 * (el ? 1.2 : 1), vr: V, hy: (MODELS[S.m] || {}).rig === "beast" ? 1.55 : /^old_/.test(S.m) ? 2.2 : 2.65, sc: S.s * V * (el ? 1.25 : 1), dot: 0, dd: 0, el, af: el ? um(Object.keys(AFX)) : null, E, st: "spawn", t: 0, face: Math.atan2(T.x - t, T.z - e), kx: 0, kz: 0, stun: 0, slow: 0, cool: Ot(.2, 1), fireT: 0, hitT: 0, side: Math.random() < .5 ? 1 : -1, n: 0, rage: !1, sh: 0, dt: 1, wk: 0, aT: 2, life: 0, fired: !1});
         if (o.af === "fast") o.sp *= 1.5; if (o.af === "shield") o.sh = hp * .35;
@@ -23347,12 +23358,12 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function wave(m) { k.story && stWave(m); m.waves[m.wave++].forEach((x, i) => k.queue.push({t: i * .22, k: x, R: m})) }
 
     /* ===== 피해 ===== */
-    var advMul = (i, e) => (1 + ne.all / 100) * (i.el || i.k.big ? (1 + ne.bd / 100) * (BUF.oil > 0 ? 1.25 : 1) : 1) * (e.sk ? 1 + ne.sk / 100 : 1) * hitMul(i) * (k.ml || 1) * (i.dt || 1) * (i.wk > k.play ? 1.1 : 1) * (1 + .02 * AD.stk) * (AD.seal > 0 ? 1.12 : 1) * (T.cry > 0 ? 1.35 : 1) * (BUF.atk > 0 ? 1.2 : 1) * (ne.fx.exec && i.hp < i.max * .3 ? 1.6 : 1);
-    var gap = () => k.sp === "tr" ? 1 : po(reqAt(k.depth) / ne.pw, 1, 5);      // 권장 전투력에 모자란 만큼 맞으면 더 아프고, 때려도 덜 들어간다
+    var advMul = (i, e) => (1 + ne.all / 100) * (i.el || i.k.big ? (1 + ne.bd / 100) * (BUF.oil > 0 ? 1.25 : 1) : 1) * (e.sk ? 1 + ne.sk / 100 : 1) * hitMul(i) * (k.ml || 1) * (i.dt || 1) * (i.wk > k.play ? 1.1 : 1) * (1 + .02 * AD.stk) * (AD.seal > 0 ? 1 + .12 * (ne.fx.seal || 1) : 1) * (T.cry > 0 ? 1.35 : 1) * (BUF.atk > 0 ? 1.2 : 1) * (ne.fx.exec && i.hp < i.max * .3 ? 1 + .6 * ne.fx.exec : 1);
+    var gap = () => k.sp === "tr" ? 1 : po(reqAt(k.depth) / ne.pw, 1, 5), gapS = () => k.sp === "tr" ? 1 : Math.max(gap(), po(needS(reqAt(k.depth)) / ne.ps, 1, 5));      // 권장 전투력에 모자란 만큼 맞으면 더 아프고, 때려도 덜 들어간다
     function ya(i, t, e = {}) {
         if (!alive(i) || i.st === "spawn" && i.k.big) return !1;
         let n = Math.random() * 100 < ne.crit, o = t * Ot(.9, 1.12) * (n ? 1 + ne.cd / 100 : 1) * advMul(i, e) / gap() ** .6;
-        n && !e.pr && !(AD.bc > 0) && (ne.fx.bolt || ne.fl.cbolt) && (AD.bc = .16, da(.03, () => { ne.fl.cbolt && advBolt(i.x, i.z, 4, ne.atk * .9, "#4fd8ff"); ne.fx.bolt && advBolt(i.x, i.z, 3, ne.atk * 1.1, "#ffb03a") })); if (n && ne.fx.seal) AD.seal = 3;
+        n && !e.pr && !(AD.bc > 0) && (ne.fx.bolt || ne.fl.cbolt) && (AD.bc = .16, da(.03, () => { ne.fl.cbolt && advBolt(i.x, i.z, 4, ne.atk * .9, "#4fd8ff"); ne.fx.bolt && advBolt(i.x, i.z, 3, ne.atk * 1.1 * ne.fx.bolt, "#ffb03a") })); if (n && ne.fx.seal) AD.seal = 3;
         o = Math.max(1, Math.round(o)); if (i.sh > 0) { i.sh -= o; o = Math.round(o * .35); i.sh <= 0 && Nt.blast(i.x, i.z, 3, [.6, .8, 2.6]) }
         i.hp -= o, i.hitT = 2.5, i.a.flash = n || e.sk ? 2.4 : 1.3; if ((n || e.sk) && !e.pr && !(FX.hs > k.play)) FX.hs = k.play + .16, FXQ() && (Kf(e.sk ? .045 : .035), Rn(e.sk ? .16 : .1)); T.calm = 0; if (AD.nz < 8) AD.nz = 0;
         let r = i.sc, s = i.k.big; ro(i.x, 1.9 * r, i.z, o >= 1e5 ? bigN(o) : o, n ? "#ffd23a" : "#fff", n ? 1.5 : 1), ee(n ? "crit" : s ? "stone" : "hit"), s || ee("bone");
@@ -23390,7 +23401,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function xm(i, t) { let e = T.hp; T.hp = Math.min(ne.hp, T.hp + i), !t && T.hp > e && ro(T.x, 2.3, T.z, "+" + Math.round(T.hp - e), "#7dff9a", 1.1) }
     function ts(i, E = "f", pure) {
         if (T.inv > 0 || T.st === "dead" || k.mode !== "play") return !1; k.lh = pure === 1 ? 1 : 0; if (!pure && mythHurt()) return !0;
-        let K = Kdef(T.lv), i0 = i / (12 * dR(reqAt(k.depth) / 100)); i = pure ? i : Math.max(1, Math.round(i * Ot(.9, 1.1) * K / (K + ne.def) * ne.dr * (1 - ne[EL[E].r] / 100) * (T.cry > 0 ? .75 : 1) * (T.st === "rush" ? .6 : 1) * (T.pg > 0 ? .7 : 1) * (T.cls === "k" ? po(.72 - .012 * (DD() - 20), .52, .72) : 1) * gap() ** .9));
+        let K = Kdef(T.lv), i0 = i / (12 * dR(reqAt(k.depth) / 100)); i = pure ? i : Math.max(1, Math.round(i * Ot(.9, 1.1) * K / (K + ne.def) * ne.dr * (1 - ne[EL[E].r] / 100) * (T.cry > 0 ? .75 : 1) * (T.st === "rush" ? .6 : 1) * (T.pg > 0 ? .7 : 1) * (T.cls === "k" ? po(.72 - .012 * (DD() - 20), .52, .72) : 1) * gapS() ** .9));
         // 장비가 좋아도 한 대에 생명력의 몇 %는 단다. 권장 전투력을 크게 넘으면 줄어든다
         if (!pure) i = Math.max(i, Math.round(ne.hp * .04 * i0 * ne.dr * (T.cry > 0 ? .75 : 1) * (T.st === "rush" ? .6 : 1) * (T.pg > 0 ? .7 : 1) * po(1.5 * reqAt(k.depth) / ne.pw, .25, 1)));
         // 마법사 보호막: 생명력이 40% 아래로 떨어질 때 저절로 켜진다 (최대 생명력의 30%, 6초, 25초마다)
@@ -23399,8 +23410,8 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
             if (AD.sh > 0) { let a = Math.min(AD.sh, i); AD.sh -= a; i = Math.round(i - a); AD.sh <= 0 && Nt.burst(T.x, 1.2, T.z, 20, {sp: 6, l: .5, s: .22, c: [.5, 1.6, 2.8]}); if (i <= 0) { T.inv = .35; T.calm = 0; ro(T.x, 2.3, T.z, "막음", "#8fd8ff", 1); ee("hit"); return !0 } }
         }
         pure || zoneHit(), T.hp -= i, T.inv = .35, T.calm = 0, ro(T.x, 2.3, T.z, "-" + Math.round(i), "#" + EL[E].h.toString(16).padStart(6, "0"), 1.2), ee("hurt"), Rn(.3), Xe.k.flash = .8, CU || (Dt("dmg").classList.remove("on"), Dt("dmg").offsetWidth, Dt("dmg").classList.add("on")), Nt.burst(T.x, 1, T.z, 8, {sp: 5, l: .4, s: .2, c: EL[E].c});
-        if (ne.fx.thorn) { Nt.blast(T.x, T.z, 3.4); for (let e of [...Me]) qn(e, T) < 3.4 + e.r && ya(e, ne.atk * 3, {kb: 5, pr: 1, noLs: 1}) }
-        if (ne.fx.snake) { Nt.blast(T.x, T.z, 4, [.5, 2.2, .25]); for (let e of Me) if (alive(e) && qn(e, T) < 4 + e.r) e.dot = 4, e.dd = Math.max(ne.atk * .8, e.dd || 0) }
+        if (ne.fx.thorn) { Nt.blast(T.x, T.z, 3.4); for (let e of [...Me]) qn(e, T) < 3.4 + e.r && ya(e, ne.atk * 3 * ne.fx.thorn, {kb: 5, pr: 1, noLs: 1}) }
+        if (ne.fx.snake) { Nt.blast(T.x, T.z, 4, [.5, 2.2, .25]); for (let e of Me) if (alive(e) && qn(e, T) < 4 + e.r) e.dot = 4, e.dd = Math.max(ne.atk * .8 * ne.fx.snake, e.dd || 0) }
         T.hp <= 0 && !advRevive() && (HR.length ? ptDown() : (T.hp = 0, T.st = "dead", T.t = 0, T.y = 0, Xe.k.play("Death_A", {loop: !1, dur: 1.1}), ee("die"), k.slow = .35, Cn.mood(0), da(1.5, () => { k.slow = 1, k.mode = "dead", fo("dead"), advDead() }))), uo(); return !0
     }
 
@@ -23423,7 +23434,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         Jr = (i, t, e) => { Zn.push(ga({it: i}, t, e)), i.q >= 3 ? (ee("epic"), Nt.burst(t, 1, e, 50, {sp: 4, up: 2, l: 1.2, s: .25, c: i.q === 4 ? [.3, 2.4, .6] : [2.6, .9, .1]}), i.q === 3 && buzz(60)) : i.q && ee("item") };
     var gemN = g => GEM[g[0]].n + " " + g.slice(1) + "단계";
     function Lg(i) {
-        if (i.gold) { let g = Math.round(i.gold * (1 + ne.gf / 100) * (BUF.gold > 0 ? 2 : 1)); k.gold += g, ro(i.x, 1.2, i.z, "+" + g, "#ffc94a", .9), ee("gold"); if (ne.fx.coin && Me.some(m => alive(m) && qn(m, T) < 11)) shot({a: Ot(0, 6.28), sp: 14, l: 1.1, d: ne.atk * 1.6, home: 11, sz: .8, c: [2.8, 2, .3], e: {pr: 1, noLs: 1, kb: 1}}) }
+        if (i.gold) { let g = Math.round(i.gold * (1 + ne.gf / 100) * (BUF.gold > 0 ? 2 : 1)); k.gold += g, ro(i.x, 1.2, i.z, "+" + g, "#ffc94a", .9), ee("gold"); if (ne.fx.coin && Me.some(m => alive(m) && qn(m, T) < 11)) shot({a: Ot(0, 6.28), sp: 14, l: 1.1, d: ne.atk * 1.6 * ne.fx.coin, home: 11, sz: .8, c: [2.8, 2, .3], e: {pr: 1, noLs: 1, kb: 1}}) }
         else if (i.pot) T.pot = Math.min(9, T.pot + 1), ro(i.x, 1.4, i.z, "물약 +1", "#ff8a8a", .9), ee("gold");
         else if (i.stone) AD.stone += i.stone, ro(i.x, 1.4, i.z, "강화석 +" + i.stone, "#7ac0ff", .95), ee("gold");
         else if (i.gem) AD.gem[i.gem] = (AD.gem[i.gem] || 0) + 1, ro(i.x, 1.4, i.z, gemN(i.gem), GEM[i.gem[0]].c, 1.05), ee("item");
@@ -23518,7 +23529,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (bagDirty) { bagDirty = 0; bagUp = T.bag.some(advBest); Dt("bagB").classList.toggle("new", bagUp); { let n = T.bag.length, m = bagMax(), b = Dt("bagN"); b.textContent = n + "/" + m; b.className = n >= m ? "fu" : n >= m * .9 ? "ne" : "" } hudFloor() }
     }
     var gemCount = () => Object.values(AD.gem).reduce((a, x) => a + x, 0);
-    function hudFloor() { let ok = canAuto(k.depth); Dt("flr").innerHTML = k.story ? `${Zn0().s} · ${STA[k.zone][k.act].n}` : k.sp === "tr" ? "훈련장" : SPH[k.sp] ? SPH[k.sp]() : k.sp === "raid" ? `보스 토벌 · ${bossNm(k.zone, k.depth)}` : `${Zn0().s} ${k.depth}층${gateOn() ? " 관문" : ""} · 권장 ${bigN(reqAt(k.depth))} <b class="${ok ? "up" : "dn"}">내 전투력 ${bigN(ne.pw)}</b>`; Dt("autoB").classList.toggle("no", !ok) }
+    function hudFloor() { let ok = canAuto(k.depth); Dt("flr").innerHTML = k.story ? `${Zn0().s} · ${STA[k.zone][k.act].n}` : k.sp === "tr" ? "훈련장" : SPH[k.sp] ? SPH[k.sp]() : k.sp === "raid" ? `보스 토벌 · ${bossNm(k.zone, k.depth)}` : `${Zn0().s} ${k.depth}층${gateOn() ? " 관문" : ""} · 권장 ${bigN(reqAt(k.depth))} <b class="${ok ? "up" : "dn"}">내 전투력 ${bigN(ne.pw)}${!ok && ne.pw >= reqAt(k.depth) && k.depth < LASTF ? " · 생존 부족" : ""}</b>`; Dt("autoB").classList.toggle("no", !ok) }
     function zg() {
         for (let i of ["s0", "s1", "s2", "s3", "roll", "pot"]) { let t = Dt("b_" + i), e = T.cd[i] / (T.cm[i] || 1); t.style.setProperty("--c", (e * 360).toFixed(0) + "deg"); let n = T.cd[i] > 1 ? Math.ceil(T.cd[i]) : ""; t._t !== n && (t._t = n, t.lastElementChild.textContent = n) }
         k.boss && k.boss.on && (Dt("bf").style.transform = `scaleX(${po(k.boss.hp / k.boss.max, 0, 1)})`)
@@ -23542,7 +23553,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         for (let t = Jo.length - 1; t >= 0; t--) {
             let e = Jo[t], R = e.r || 2.2; if (e.t += i, e.t >= 0 && !e.on && (e.on = !0, Nt.warn(e.x, e.z, R, e.w)), e.on) { let n = e.t / e.w; if (!e.still) for (let o = 0; o < 2; o++) Nt.spark(e.x + Ot(-.2, .2) - (1 - n) * 4, 16 * (1 - n) + .5, e.z + Ot(-.2, .2) - (1 - n) * 4, {l: .35, g: 0, s: .9, sp: 1, c: EL[e.E || "f"].c}); n >= 1 && (e.bolt && AD.bolts.push({a: [e.x + 1, 12, e.z + 1], b: [e.x, .3, e.z], l: .25, c: "#c8b8ff"}), Dc(e.x, e.z, R, e.d, e.E), Jo.splice(t, 1)) }
         }
-        for (let t of jf) t.on && t.fuse && (t.fuse -= i, t.fuse <= 0 && (t.on = !1, t.fuse = 0, t.m.visible = !1, t.c.off = !0, vm(t.x, t.z, 4, ne.atk * 2.6), eachH(() => Math.hypot(T.x - t.x, T.z - t.z) < 3 && ts(9 * reqAt(k.depth) / 100))));
+        for (let t of jf) t.on && t.fuse && (t.fuse -= i, t.fuse <= 0 && (t.on = !1, t.fuse = 0, t.m.visible = !1, t.c.off = !0, vm(t.x, t.z, 4, ne.atk * 2.6), eachH(() => Math.hypot(T.x - t.x, T.z - t.z) < 3 && ts(9 * dR(reqAt(k.depth) / 100)))));
         ao && (Am -= i) < 0 && es(); if (T.hp > 0 && T.hp < ne.hp) T.hp = Math.min(ne.hp, T.hp + ne.hp * i * (T.calm > 3 ? .05 : .003))
     }
     var gc = 0, bc = 0, Wf = 0, gm = 0, mmT = 0;
@@ -23641,7 +23652,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     };
     // 스킬 그림 자리: [장, 칸]
     var SKI = {k: [[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 2, 150], [5, 1, 200], [5, 0, 330], [5, 3, 40], [5, 5, 320]], m: [[5, 6], [5, 7], [5, 8], [5, 9], [5, 10], [5, 11], [5, 11, 60], [5, 7, 30], [5, 8, 60], [5, 9, 330], [5, 10, 60]], r: [[5, 12], [5, 13], [5, 14], [5, 15], [0, 12], [0, 13], [5, 14, 200], [5, 12, 90], [5, 14, 60], [0, 13, 150], [5, 15, 180]]};
-    var skI = i => { let a = SKI[T.cls][i], h = icAt(a[0], a[1]); return a[2] === void 0 ? h : `<span style="display:block;width:100%;height:100%;filter:hue-rotate(${a[2]}deg) saturate(1.5) contrast(1.1)">${h}</span>` }, SKSLOT = 4, skO = c => SK[c].map((s, i) => i).sort((a, b) => SK[c][a].lv - SK[c][b].lv), advCd = s => Math.max(.5, s.cd * (1 - ne.cdr / 100) * (ne.cm[s.id] || 1)), skA = id => ne.atk * (ne.sm[id] || 1);      // 세트가 키워 주는 스킬 피해
+    var skI = i => { let a = SKI[T.cls][i], h = icAt(a[0], a[1]); return a[2] === void 0 ? h : `<span style="display:block;width:100%;height:100%;filter:hue-rotate(${a[2]}deg) saturate(1.5) contrast(1.1)">${h}</span>` }, SKSLOT = 4, skO = c => SK[c].map((s, i) => i).sort((a, b) => SK[c][a].lv - SK[c][b].lv), advCd = s => cdOf(s, ne), skA = id => ne.atk * (ne.sm[id] || 1);      // 세트가 키워 주는 스킬 피해
     function skBtns() { for (let i = 0; i < SKSLOT; i++) { let s = AD.sl[T.cls][i], b = Dt("b_s" + i), S = SK[T.cls][s]; b.classList.toggle("empty", !S); b.setAttribute("aria-label", S ? S.n : "빈 스킬 칸"); b.firstElementChild.innerHTML = S ? skI(s) : "" } }
 
     var ba = () => { let i = (ae.x + ae.y) * In, t = (-ae.x + ae.y) * In; return Math.atan2(i, t) };
@@ -23662,7 +23673,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         for (let n = PS.length - 1; n >= 0; n--) {
             let p = PS[n]; hSw(p.ow); if (p.home) { let b = null, bd = 9; for (let e of Me) if (alive(e) && !p.hits.has(e)) { let d = Math.hypot(e.x - p.x, e.z - p.z); if (d < bd) bd = d, b = e } if (b) { let a = Math.atan2(p.vx, p.vz), d = jo(a, Math.atan2(b.x - p.x, b.z - p.z)); a += po(d, -i * p.home, i * p.home); let s = Math.hypot(p.vx, p.vz); p.vx = Math.sin(a) * s; p.vz = Math.cos(a) * s; p.m.rotation.y = a } }
             p.x += p.vx * i; p.z += p.vz * i; p.l -= i; p.m.position.set(p.x, 1.1, p.z); if (p.c) for (let j = 0; j < (p.ar ? 1 : 2); j++) Nt.spark(p.x, 1.1, p.z, {sp: .8, g: 0, l: .3, s: p.ar ? .22 : .42 * (p.sz || 1), c: p.c});
-            let end = p.l <= 0; for (let e of [...Me]) if (!end && alive(e) && !p.hits.has(e) && Math.hypot(e.x - p.x, e.z - p.z) < (p.r || .5) + e.r) { p.hits.add(e); if (!p.boom) { ya(e, p.d, p.e || {ba: 1, kb: p.kb ?? 3}); p.bm && vm(p.x, p.z, 4, ne.atk * 3); p.spl && hitR(p.x, p.z, p.spl, p.d * .5, {pr: 1, noLs: 1, kb: 1, ba: 1}) } if (!p.pierce) end = !0 }
+            let end = p.l <= 0; for (let e of [...Me]) if (!end && alive(e) && !p.hits.has(e) && Math.hypot(e.x - p.x, e.z - p.z) < (p.r || .5) + e.r) { p.hits.add(e); if (!p.boom) { ya(e, p.d, p.e || {ba: 1, kb: p.kb ?? 3}); p.bm && vm(p.x, p.z, 4, ne.atk * 3 * (ne.fx.boom || 1)); p.spl && hitR(p.x, p.z, p.spl, p.d * .5, {pr: 1, noLs: 1, kb: 1, ba: 1}) } if (!p.pierce) end = !0 }
             Xf(p.x, p.z, .2); if (end) { if (p.boom) { Nt.blast(p.x, p.z, p.boom, p.c); Nt.crack(p.x, p.z, p.boom * .9); Nt.burst(p.x, .6, p.z, 46, {sp: 9, up: 1.1, l: .6, s: .36, c: p.c}); ee("boom"); Rn(.4); tu(p.x, p.z); hitR(p.x, p.z, p.boom, p.d, {sk: 1, kb: 7}) } else Nt.burst(p.x, 1.1, p.z, 6, {sp: 4, l: .3, s: .2, c: p.c}); p.m.visible = !1; PS.splice(n, 1) }
         }
         for (let n = ZN.length - 1; n >= 0; n--) {
@@ -23677,18 +23688,18 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let i = ATK[T.cls][T.combo], t = T.eq.w ? T.eq.w.q : 0, last = T.combo === 2, tg = T.tg && alive(T.tg) ? T.tg : null; if (tg) T.face = Math.atan2(tg.x - T.x, tg.z - T.z);
         if (T.cls === "k") {
             Nt.trail(T.x, 1.05, T.z, T.face, i.sp, i.R * 1.05, _m[t], .27, i.tilt, T.combo === 1); let e = 0;
-            for (let n of [...Me]) { let o = qn(n, T); o < i.R + n.r && (i.sp > 6 || Math.abs(jo(T.face, Math.atan2(n.x - T.x, n.z - T.z))) < i.sp / 2 + .25 || o < n.r + .7) && ya(n, ne.atk * i.m, {ba: 1, kb: last ? 9 : 4}) && (e++, ne.fx.dbl && da(.1, () => ya(n, ne.atk * i.m * .45, {ba: 1, kb: 1}))) }
-            Xf(T.x + Math.sin(T.face) * 1.5, T.z + Math.cos(T.face) * 1.5, 2), e && (Kf(last ? .085 : .045), Rn(last ? .32 : .16)), last && ne.fx.boom && vm(T.x + Math.sin(T.face) * 2, T.z + Math.cos(T.face) * 2, 4.4, ne.atk * 3)
+            for (let n of [...Me]) { let o = qn(n, T); o < i.R + n.r && (i.sp > 6 || Math.abs(jo(T.face, Math.atan2(n.x - T.x, n.z - T.z))) < i.sp / 2 + .25 || o < n.r + .7) && ya(n, ne.atk * i.m, {ba: 1, kb: last ? 9 : 4}) && (e++, ne.fx.dbl && da(.1, () => ya(n, ne.atk * i.m * .45 * ne.fx.dbl, {ba: 1, kb: 1}))) }
+            Xf(T.x + Math.sin(T.face) * 1.5, T.z + Math.cos(T.face) * 1.5, 2), e && (Kf(last ? .085 : .045), Rn(last ? .32 : .16)), last && ne.fx.boom && vm(T.x + Math.sin(T.face) * 2, T.z + Math.cos(T.face) * 2, 4.4, ne.atk * 3 * ne.fx.boom)
         } else {
             let mg = T.cls === "m", go = (w = 1) => { if (mg) shot({a: T.face, sp: 15, l: .95, d: ne.atk * i.m * w, home: 7, spl: 1.7, r: .55, c: [2.5, .7, .12], bm: last && ne.fx.boom, sz: last ? 1.3 : .95}); else for (let q of last ? [-.14, 0, .14] : [0]) shot({ar: 1, a: T.face + q, sp: 27, l: .5, d: ne.atk * i.m * w * (last ? .8 : 1), r: .45, pierce: last, c: [2, 1.6, .7], bm: last && !q && ne.fx.boom, kb: 2}) };
-            go(), ne.fx.dbl && da(.09, () => go(.45)); for (let j = 0; j < (ne.arw || 0); j++) shot({ar: 1, a: T.face + (j ? -.09 : .09), sp: 27, l: .5, d: ne.atk * i.m * .32, r: .45, c: [1.4, 2.4, .8], kb: 1}); ee(mg ? "fire" : "bow")
+            go(), ne.fx.dbl && da(.09, () => go(.45 * ne.fx.dbl)); for (let j = 0; j < (ne.arw || 0); j++) shot({ar: 1, a: T.face + (j ? -.09 : .09), sp: 27, l: .5, d: ne.atk * i.m * .32, r: .45, c: [1.4, 2.4, .8], kb: 1}); ee(mg ? "fire" : "bow")
         }
-        mythAtk(tg); if (AD.aft) { AD.aft = 0; let q = tg ? {x: tg.x, z: tg.z} : ahead(2.4); vm(q.x, q.z, 3.6, ne.atk * 3.5) }
+        mythAtk(tg); if (AD.aft) { AD.aft = 0; let q = tg ? {x: tg.x, z: tg.z} : ahead(2.4); vm(q.x, q.z, 3.6, ne.atk * 3.5 * (ne.fx.after || 1)) }
         T.combo = (T.combo + 1) % 3, T.cT = .8
     }
     function vm(i, t, e, n) { Nt.blast(i, t, e), Nt.crack(i, t, e * .9), Nt.burst(i, .5, t, 40, {sp: 9, up: 1.1, l: .7, s: .34}), Nt.chips(i, .3, t, 8, 5916224, 8, .2), ee("boom"), Rn(.5), tu(i, t); hitR(i, t, e, n, {kb: 9, stun: .4, noLs: 1, pr: 1}) }
 
-    var act = (a, dur, h, f, o = {}) => { T.st = "cast"; T.t = 0; T.hit = !1; T.dur = dur; T.h = h; T.f = f; T.mv = o.mv || 0; Xe.k.play(a, {dur: dur * 1.1, loop: !1, fade: .06, restart: !0}) };
+    var act = (a, dur, h, f, o = {}) => { T.st = "cast"; T.t = 0; T.hit = !1; T.dur = dur /= asM(ne); T.h = h; T.f = f; T.mv = o.mv || 0; Xe.k.play(a, {dur: dur * 1.1, loop: !1, fade: .06, restart: !0}) };
     var ahead = d => ({x: T.x + Math.sin(T.face) * d, z: T.z + Math.cos(T.face) * d});
     var SKF = {
         whirl() { T.st = "whirl", T.t = 0, T.tick = 0, Xe.k.play("2H_Melee_Attack_Spinning", {ts: 1.7, fade: .08, restart: !0}) },
@@ -23749,9 +23760,9 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
 
     function Lm(i) {
         if (T.st === "dead" || k.mode !== "play" || T.cd[i] > 0) return !1;
-        if (i === "pot") { if (!potN() || T.hp >= ne.hp) return !1; let ph = potUse(); T.cm.pot = T.cd.pot = 3, xm(ne.hp * (ne.fx.flask ? 1 : ph)), ee("potion"); if (ne.fx.flask) setBurst({c: [2.4, .5, .5], r: 5.5, d: 4, s: "boom"}); for (let t = 0; t < 24; t++) Nt.spark(T.x + Ot(-.5, .5), Ot(0, 1), T.z + Ot(-.5, .5), {vy: Ot(1, 4), g: 0, l: .8, s: .18, c: [.4, 2, .6]}); uo(); return !0 }
-        if (i === "roll") { if (["roll", "slam", "dash", "leap", "blink", "bound"].includes(T.st)) return !1; T.cm.roll = T.cd.roll = Math.max(.6, (T.cls === "k" ? 2 : 1.6) * (ne.fx.roll ? .5 : 1) * (1 - ne.cdr / 100)), T.st = "roll", T.t = 0, T.inv = .42, T.hs = new Set, mythRoll(), ne.fx.ashes && ((x, z) => da(.3, () => vm(x, z, 3.4, ne.atk * 3)))(T.x, T.z), (ae.x || ae.y) && (T.face = ba()), Xe.k.play("Dodge_Forward", {dur: .42, loop: !1, fade: .04, restart: !0}), ee("roll"), Nt.burst(T.x, .2, T.z, 10, {sp: 3, l: .4, s: .2, c: [.7, .4, .25]}); return !0 }
-        let S = SK[T.cls][AD.sl[T.cls][+i[1]]]; if (!S || T.lv < S.lv || T.st !== "idle" && T.st !== "atk") return !1; T.cm[i] = T.cd[i] = advCd(S); SKF[S.id](); skCast(S, i); mythSkill(); sixCast(); if (ne.fx.after) AD.aft = 1; if (ne.fx.ember) for (let j = 0; j < 3; j++) shot({a: T.face + (j - 1) * .9, sp: 12, l: 1.4, d: ne.atk * 1.1, home: 9, sz: .75, c: [2.6, .7, .1], e: {pr: 1, noLs: 1, kb: 1}}); return !0
+        if (i === "pot") { if (!potN() || T.hp >= ne.hp) return !1; let ph = potUse(); T.cm.pot = T.cd.pot = 3, xm(ne.hp * (ne.fx.flask ? 1 : ph)), ee("potion"); if (ne.fx.flask) setBurst({c: [2.4, .5, .5], r: 5.5, d: 4 * ne.fx.flask, s: "boom"}); for (let t = 0; t < 24; t++) Nt.spark(T.x + Ot(-.5, .5), Ot(0, 1), T.z + Ot(-.5, .5), {vy: Ot(1, 4), g: 0, l: .8, s: .18, c: [.4, 2, .6]}); uo(); return !0 }
+        if (i === "roll") { if (["roll", "slam", "dash", "leap", "blink", "bound"].includes(T.st)) return !1; T.cm.roll = T.cd.roll = Math.max(.6, (T.cls === "k" ? 2 : 1.6) * (ne.fx.roll ? .5 : 1) * (1 - ne.cdr / 100)), T.st = "roll", T.t = 0, T.inv = .42, T.hs = new Set, mythRoll(), ne.fx.ashes && ((x, z) => da(.3, () => vm(x, z, 3.4, ne.atk * 3 * (ne.fx.ashes || 1))))(T.x, T.z), (ae.x || ae.y) && (T.face = ba()), Xe.k.play("Dodge_Forward", {dur: .42, loop: !1, fade: .04, restart: !0}), ee("roll"), Nt.burst(T.x, .2, T.z, 10, {sp: 3, l: .4, s: .2, c: [.7, .4, .25]}); return !0 }
+        let S = SK[T.cls][AD.sl[T.cls][+i[1]]]; if (!S || T.lv < S.lv || T.st !== "idle" && T.st !== "atk") return !1; T.cm[i] = T.cd[i] = advCd(S); SKF[S.id](); skCast(S, i); mythSkill(); sixCast(); if (ne.fx.after) AD.aft = 1; if (ne.fx.ember) for (let j = 0; j < 3; j++) shot({a: T.face + (j - 1) * .9, sp: 12, l: 1.4, d: ne.atk * 1.1 * ne.fx.ember, home: 9, sz: .75, c: [2.6, .7, .1], e: {pr: 1, noLs: 1, kb: 1}}); return !0
     }
 
     function Vg(i) {
@@ -23761,7 +23772,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         else if (T.st === "atk") {
             let p = ATK[T.cls][T.combo], f = T.t / T.dur; T.hit ? o && (e = 1.4) : e = T.lunge / (T.dur * p.h), !T.hit && f >= p.h && (T.hit = !0, Ig()), (f >= 1 || T.hit && f > .72 && (ae.atk || T.buf > 0 || o)) && (T.st = "idle")
         } else if (T.st === "cast") { let f = T.t / T.dur; !T.hit && f >= T.h && (T.hit = !0, T.f()); f >= 1 && (T.st = "idle") }
-        else if (T.st === "roll") { e = 13 * (1 - T.t / .42 * .55); if (ne.fx.roll) { Nt.trail(T.x, .8, T.z, T.face, 2.4, 2.4, 0xcfd8e8, .16, .1); for (let m of [...Me]) !T.hs.has(m) && qn(m, T) < 1.7 + m.r && (T.hs.add(m), ya(m, ne.atk * 2, {pr: 1, noLs: 1, kb: 3})) } T.t > .4 && (T.st = "idle") }
+        else if (T.st === "roll") { e = 13 * (1 - T.t / .42 * .55); if (ne.fx.roll) { Nt.trail(T.x, .8, T.z, T.face, 2.4, 2.4, 0xcfd8e8, .16, .1); for (let m of [...Me]) !T.hs.has(m) && qn(m, T) < 1.7 + m.r && (T.hs.add(m), ya(m, ne.atk * 2 * ne.fx.roll, {pr: 1, noLs: 1, kb: 3})) } T.t > .4 && (T.st = "idle") }
         else if (T.st === "dash") { e = 21; Nt.trail(T.x, 1, T.z, T.face, 2.6, 3, 0xff7a2a, .2, .1); for (let m of [...Me]) !T.hs.has(m) && qn(m, T) < 2.1 + m.r && (T.hs.add(m), ya(m, skA("dash") * 3.2, {sk: 1, kb: 7})); T.t > .34 && (T.st = "idle") }
         else if (T.st === "rush") {
             // 직접 몰면 미는 쪽으로, 자동이면 아직 안 벤 적에게 달려간다
@@ -23975,10 +23986,10 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (!CU) for (let m of [...Me]) if (m.dot > 0 && alive(m)) { m.dot -= i; if ((m.dotT = (m.dotT || 0) - i) < 0) { m.dotT = .5; ya(m, m.dd * .5, {pr: 1, noLs: 1, kb: 0}) } Math.random() < i * 8 && Nt.spark(m.x + Ot(-.4, .4), Ot(.4, 1.6) * m.sc, m.z + Ot(-.4, .4), {vy: 1, g: 0, l: .6, s: .24, c: [.5, 2.2, .2]}) }
         if (on) {
             let near = Me.some(m => alive(m) && m.st !== "spawn" && qn(m, T) < 8);
-            if (ne.fx.nova && near && (ZT.nova -= i) < 0) ZT.nova = 3.5, setBurst({c: [.4, 1.5, 2.8], r: 5, d: 1.7, slow: 2.5, s: "ice"});
-            if (ne.fx.bloom && near && (ZT.bloom = (ZT.bloom || 0) - i) < 0) ZT.bloom = 3, setBurst({c: [1.8, .6, 1.6], r: 4.5, d: 1.2, s: "bubble"}), xm(ne.hp * .03, !0);
-            if (ne.fx.pylon) { for (let d of [.8, -.8]) Math.random() < i * 30 && Nt.spark(T.x + Math.cos(T.face) * d, 2.3, T.z - Math.sin(T.face) * d, {sp: .3, g: 0, l: .25, s: .4, c: [1.7, 1.5, 3.4]}); if (near && (ZT.pyl = (ZT.pyl || 0) - i) < 0) ZT.pyl = 2, advBolt(T.x, T.z, 2, ne.atk * 1.1, "#b8a8ff", {pr: 1, noLs: 1}, 9) }
-            if (ne.fx.storm && ae && Math.hypot(ae.x, ae.y) > .2 && near && (ZT.storm -= i) < 0) ZT.storm = 1.2, advBolt(T.x, T.z, 2, ne.atk * 1.5, "#b8a8ff");
+            if (ne.fx.nova && near && (ZT.nova -= i) < 0) ZT.nova = 3.5, setBurst({c: [.4, 1.5, 2.8], r: 5, d: 1.7 * ne.fx.nova, slow: 2.5, s: "ice"});
+            if (ne.fx.bloom && near && (ZT.bloom = (ZT.bloom || 0) - i) < 0) ZT.bloom = 3, setBurst({c: [1.8, .6, 1.6], r: 4.5, d: 1.2 * ne.fx.bloom, s: "bubble"}), xm(ne.hp * .03 * ne.fx.bloom, !0);
+            if (ne.fx.pylon) { for (let d of [.8, -.8]) Math.random() < i * 30 && Nt.spark(T.x + Math.cos(T.face) * d, 2.3, T.z - Math.sin(T.face) * d, {sp: .3, g: 0, l: .25, s: .4, c: [1.7, 1.5, 3.4]}); if (near && (ZT.pyl = (ZT.pyl || 0) - i) < 0) ZT.pyl = 2, advBolt(T.x, T.z, 2, ne.atk * 1.1 * ne.fx.pylon, "#b8a8ff", {pr: 1, noLs: 1}, 9) }
+            if (ne.fx.storm && ae && Math.hypot(ae.x, ae.y) > .2 && near && (ZT.storm -= i) < 0) ZT.storm = 1.2, advBolt(T.x, T.z, 2, ne.atk * 1.5 * ne.fx.storm, "#b8a8ff");
             for (let a of ne.act || []) { if (!a.cd || !near && a.k !== "cloud") continue; let t = ZT.act; if ((t[a.id] = (t[a.id] || 0) - i) > 0) { if (a.k === "cloud") for (let q = 0; q < 2; q++) { let w = Ot(0, 6.28), d = Ot(1, a.r); Math.random() < i * 45 && Nt.spark(T.x + Math.cos(w) * d, Ot(.1, 1), T.z + Math.sin(w) * d, {vy: .5, g: 0, l: 1, s: .7, c: [.35, 1.3, .12]}) } continue } t[a.id] = a.cd;
                 if (a.k === "nova") setBurst({c: [.5, 1.7, 3], r: a.r, d: a.d, stun: 1.1, slow: 3, s: "ice"}); if (a.k === "chain") advBolt(T.x, T.z, a.n, ne.atk * a.d, "#b8a8ff", {pr: 1, noLs: 1}, 10); if (a.k === "cloud") hitR(T.x, T.z, a.r, ne.atk * a.d, {pr: 1, noLs: 1, kb: 0}) }
         }
@@ -23989,13 +24000,13 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 때릴 때 붙는 효과
     function onHit(i, e) {
         if (e.pr) return; let f = ne.fx, F = ne.fl || {}; if (f.chill || F.chill) i.slow = Math.max(i.slow, 2);
-        if (f.venom || F.venom) { i.dot = 4; i.dd = Math.max(ne.atk * .45, i.dd || 0) }
-        if (f.static && !(ZT.sc > k.play) && Math.random() < .15) { ZT.sc = k.play + .3; da(.02, () => advBolt(i.x, i.z, 5, ne.atk * 2.2, "#d0c4ff")) }
-        if (f.tenth && (AD.ten = (AD.ten || 0) + 1) >= 10) { AD.ten = 0; let x = i.x, z = i.z; da(.02, () => { AD.bolts.push({a: [x + 1, 12, z + 1], b: [x, .4, z], l: .25, c: "#ffe9a0"}); Nt.blast(x, z, 3, [2.6, 2.2, .9]); ee("thunder"); hitR(x, z, 3, ne.atk * 2.6, {pr: 1, noLs: 1, kb: 2, stun: .3}) }) }
-        if (f.butch && (i.el || i.k.big) && (AD.but = (AD.but || 0) + 1) >= 6) { AD.but = 0; da(.02, () => { if (!alive(i)) return; Nt.trail(i.x, 1.2, i.z, Ot(0, 6), 3, 3.4, 0xff2a2a, .25, .3); Nt.burst(i.x, 1.2, i.z, 30, {sp: 8, l: .5, s: .3, c: [2.8, .2, .2]}); ee("crit"); ya(i, ne.atk * 3.5, {pr: 1, noLs: 1, kb: 0}) }) }
+        if (f.venom || F.venom) { i.dot = 4; i.dd = Math.max(ne.atk * .45 * (f.venom || 1), i.dd || 0) }
+        if (f.static && !(ZT.sc > k.play) && Math.random() < .15) { ZT.sc = k.play + .3; da(.02, () => advBolt(i.x, i.z, 5, ne.atk * 2.2 * f.static, "#d0c4ff")) }
+        if (f.tenth && (AD.ten = (AD.ten || 0) + 1) >= 10) { AD.ten = 0; let x = i.x, z = i.z; da(.02, () => { AD.bolts.push({a: [x + 1, 12, z + 1], b: [x, .4, z], l: .25, c: "#ffe9a0"}); Nt.blast(x, z, 3, [2.6, 2.2, .9]); ee("thunder"); hitR(x, z, 3, ne.atk * 2.6 * f.tenth, {pr: 1, noLs: 1, kb: 2, stun: .3}) }) }
+        if (f.butch && (i.el || i.k.big) && (AD.but = (AD.but || 0) + 1) >= 6) { AD.but = 0; da(.02, () => { if (!alive(i)) return; Nt.trail(i.x, 1.2, i.z, Ot(0, 6), 3, 3.4, 0xff2a2a, .25, .3); Nt.burst(i.x, 1.2, i.z, 30, {sp: 8, l: .5, s: .3, c: [2.8, .2, .2]}); ee("crit"); ya(i, ne.atk * 3.5 * f.butch, {pr: 1, noLs: 1, kb: 0}) }) }
         if (e.ba) for (let a of ne.act || []) if (a.on && !(ZT.act[a.id] > k.play)) { ZT.act[a.id] = k.play + a.on; let x = i.x, z = i.z; da(.02, () => a.k === "smite" ? (AD.bolts.push({a: [x + 1, 11, z + 1], b: [x, .5, z], l: .22, c: "#c8b8ff"}), Nt.blast(x, z, a.r, [1.6, 1.4, 3]), ee("zap"), hitR(x, z, a.r, ne.atk * a.d, {pr: 1, noLs: 1, kb: 2, stun: .25})) : (Nt.blast(x, z, a.r, [.6, 2.2, .3]), hitR(x, z, a.r, ne.atk * a.d, {pr: 1, noLs: 1, kb: 1}))) }
     }
-    var hitMul = i => (i.slow > 0 ? (ne.fx.chill ? 1.15 : 1) * (ne.fl && ne.fl.shatter ? 1.15 : 1) : 1);
+    var hitMul = i => (i.slow > 0 ? (1 + .15 * (ne.fx.chill || 0)) * (ne.fl && ne.fl.shatter ? 1.15 : 1) : 1);
     // 보스 고유 기술
     var ZACT = {
         ring(i, o) { [[4.2, 7], [7.6, 12], [11, 17]].forEach(([R, n], j) => { for (let a = 0; a < n; a++) { let w = a / n * 6.283 + j * .3, x = i.x + Math.cos(w) * R, z = i.z + Math.sin(w) * R; fi(x, z) > .3 && Jo.push({x, z, t: -j * .55, w: .95, on: !1, d: i.dmg * .7, r: 1.35, E: "c", still: 1}) } }) },
@@ -24107,22 +24118,22 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function advRevive() {
         if (!ne.fx.revive || AD.r2 > 0) return !1; AD.r2 = 45;
-        T.hp = ne.hp * .5; T.inv = 1.6; ro(T.x, 3, T.z, "부활!", "#fff0a0", 1.8); ee("level"); Nt.blast(T.x, T.z, 7, [2.6, 2.2, 1], .8); Rn(.7); hitR(T.x, T.z, 7, ne.atk * 4, {kb: 10, stun: 1, noLs: 1, pr: 1}); return !0
+        T.hp = ne.hp * .5 * ne.fx.revive; T.inv = 1.6; ro(T.x, 3, T.z, "부활!", "#fff0a0", 1.8); ee("level"); Nt.blast(T.x, T.z, 7, [2.6, 2.2, 1], .8); Rn(.7); hitR(T.x, T.z, 7, ne.atk * 4, {kb: 10, stun: 1, noLs: 1, pr: 1}); return !0
     }
     function advKill(i) {
         AD.tot.k++; if (T.st === "rush") T.rD = Math.min(9, T.rD + .4); if (T.st === "blink") T.bn = Math.min(12, T.bn + 1); if (T.wind > 0) T.wind = Math.min(9, T.wind + .4); fxKill(i); if (i.kind === "boss") AD.tot.b++; hatch(); mythSoul(i); deepKill(i);
-        let F = ne.fx, x = i.x, z = i.z; if (F.exec && !(AD.exT > 0)) { AD.exT = .25; da(.05, () => { Nt.blast(x, z, 3.4, T.cls === "k" ? [2.8, .2, .15] : T.cls === "m" ? [2, 1.4, .9] : [1.2, 2.4, .5]); Nt.trail(x, 1, z, Ot(0, 6), 6.28, 3.4, 0xff3a2a, .25, .1); hitR(x, z, 3.4, ne.atk * 2, {pr: 1, noLs: 1, kb: 3}) }) }
-        if (F.shard && !(AD.shd > 0)) { AD.shd = .2; da(.05, () => { Nt.blast(x, z, 3.4, [.5, 1.7, 3]); Nt.chips(x, .8, z, 12, 0xbfe8ff, 8, .16); ee("ice"); hitR(x, z, 3.4, ne.atk * 1.5, {pr: 1, noLs: 1, kb: 2, slow: 2.5}) }) }
-        if (F.brood) for (let j = 0; j < 2; j++) shot({x, z, a: Ot(0, 6.28), sp: 11, l: 1.5, d: ne.atk * 1.1, home: 9, sz: .8, c: [.6, 2.4, .3], e: {pr: 1, noLs: 1, kb: 1}});
-        if (F.feast) { xm(ne.hp * .06, !0); AD.stk = Math.min(10, AD.stk + 1); AD.stT = 10 } if (ne.fx.star && Math.random() < .3) { let o = Rm(8) || i; advMeteor(o.x, o.z, ne.atk * 3.5, 3) }
+        let F = ne.fx, x = i.x, z = i.z; if (F.exec && !(AD.exT > 0)) { AD.exT = .25; da(.05, () => { Nt.blast(x, z, 3.4, T.cls === "k" ? [2.8, .2, .15] : T.cls === "m" ? [2, 1.4, .9] : [1.2, 2.4, .5]); Nt.trail(x, 1, z, Ot(0, 6), 6.28, 3.4, 0xff3a2a, .25, .1); hitR(x, z, 3.4, ne.atk * 2 * F.exec, {pr: 1, noLs: 1, kb: 3}) }) }
+        if (F.shard && !(AD.shd > 0)) { AD.shd = .2; da(.05, () => { Nt.blast(x, z, 3.4, [.5, 1.7, 3]); Nt.chips(x, .8, z, 12, 0xbfe8ff, 8, .16); ee("ice"); hitR(x, z, 3.4, ne.atk * 1.5 * F.shard, {pr: 1, noLs: 1, kb: 2, slow: 2.5}) }) }
+        if (F.brood) for (let j = 0; j < 2; j++) shot({x, z, a: Ot(0, 6.28), sp: 11, l: 1.5, d: ne.atk * 1.1 * F.brood, home: 9, sz: .8, c: [.6, 2.4, .3], e: {pr: 1, noLs: 1, kb: 1}});
+        if (F.feast) { xm(ne.hp * .06 * F.feast, !0); AD.stk = Math.min(10, AD.stk + 1); AD.stT = 10 } if (ne.fx.star && Math.random() < .3) { let o = Rm(8) || i; advMeteor(o.x, o.z, ne.atk * 3.5 * ne.fx.star, 3) }
     }
     function advFx(i) {
         AD.lb = Math.min(ne.hp * .06, (AD.lb || 0) + ne.hp * .06 * i); AD.r2 -= i; AD.seal -= i; AD.exT -= i; AD.shd -= i; if (AD.seal > 0 && Math.random() < i * 26) Nt.spark(T.x + Ot(-.5, .5), Ot(.2, 1.8), T.z + Ot(-.5, .5), {vy: 1.4, g: 0, l: .5, s: .26, c: [2.8, 2.1, .6]}); AD.shT -= i; if (AD.sh > 0) { if ((AD.shL -= i) < 0 || T.cls !== "m" || T.st === "dead") AD.sh = 0; else { AD.shA = (AD.shA || 0) + i * 5; for (let n = 0; n < 5; n++) { let a = AD.shA + n * 1.257; Nt.spark(T.x + Math.cos(a) * 1.05, .5 + n % 3 * .65, T.z + Math.sin(a) * 1.05, {sp: .15, g: 0, l: .28, s: .42, c: [.4, 1.5, 2.8]}) } } } AD.bc -= i; if ((AD.stT -= i) < 0) AD.stk = 0; if (!CU) for (let n = AD.bolts.length - 1; n >= 0; n--) (AD.bolts[n].l -= i) <= 0 && AD.bolts.splice(n, 1); if (T.st === "dead") return; mythTick(i);
         { let w = T.eq.w, e = w ? w.e : 0; if (e >= 10 && Math.random() < i * (e >= 15 ? 22 : 9)) { let c = new yt(advCol(w)), m = e >= 15 ? 3 : 2; Nt.spark(T.x + Math.sin(T.face - .9) * .7 + Ot(-.25, .25), Ot(.5, 1.7), T.z + Math.cos(T.face - .9) * .7 + Ot(-.25, .25), {vy: Ot(.4, 1.3), g: 0, l: .6, s: .18, c: [c.r * m + .2, c.g * m + .2, c.b * m + .2]}) } }
-        if (T.hp < ne.hp) T.hp = Math.min(ne.hp, T.hp + ne.hp * ((ne.fl.rgn ? .01 : 0) + (ne.fx.regen ? .01 : 0)) * i);
-        if (ne.fx.orb) { AD.oA = (AD.oA || 0) + i * 4.2; for (let n = 0; n < 4; n++) { let a = AD.oA + n * 1.571; Nt.spark(T.x + Math.cos(a) * 2.3, 1.1, T.z + Math.sin(a) * 2.3, {sp: .2, g: 0, l: .22, s: .62, c: [2.6, .8, .12]}) } if ((AD.oT = (AD.oT || 0) - i) < 0) AD.oT = .35, hitR(T.x, T.z, 2.9, ne.atk * .3, {kb: 1, noLs: 1, pr: 1}) }
+        if (T.hp < ne.hp) T.hp = Math.min(ne.hp, T.hp + ne.hp * ((ne.fl.rgn ? .01 : 0) + .01 * (ne.fx.regen || 0)) * i);
+        if (ne.fx.orb) { AD.oA = (AD.oA || 0) + i * 4.2; for (let n = 0; n < 4; n++) { let a = AD.oA + n * 1.571; Nt.spark(T.x + Math.cos(a) * 2.3, 1.1, T.z + Math.sin(a) * 2.3, {sp: .2, g: 0, l: .22, s: .62, c: [2.6, .8, .12]}) } if ((AD.oT = (AD.oT || 0) - i) < 0) AD.oT = .35, hitR(T.x, T.z, 2.9, ne.atk * .3 * ne.fx.orb, {kb: 1, noLs: 1, pr: 1}) }
         let tk = ne.fx.trail ? "f" : ne.fx.frost ? "c" : ne.fx.mist ? "p" : ""; if (tk && Math.hypot(T.x - (AD.tx || 0), T.z - (AD.tz || 0)) > 1.1) { AD.tx = T.x; AD.tz = T.z; AD.fire.push({x: T.x, z: T.z, l: 2.6, t: .2, k: tk}); AD.fire.length > 16 && AD.fire.shift() }
-        for (let n = AD.fire.length - 1; n >= 0; n--) { let f = AD.fire[n]; Math.random() < .5 && Nt.spark(f.x + Ot(-.5, .5), .15, f.z + Ot(-.5, .5), f.k === "f" ? {vy: Ot(1, 3), g: 1, l: .45, s: .5, c: [2.3, .6, .1]} : f.k === "c" ? {vy: Ot(.2, .8), g: 0, l: .7, s: .3, c: [.6, 1.6, 2.6]} : {vy: Ot(.2, .6), g: 0, l: .9, s: .7, c: [.35, 1.3, .12]}); if ((f.t -= i) < 0) { f.t = .4; if (f.k === "p") { for (let m of Me) if (alive(m) && qn(m, f) < 1.4 + m.r) m.dot = 3, m.dd = Math.max(ne.atk * .35, m.dd || 0) } else hitR(f.x, f.z, 1.2, ne.atk * (f.k === "c" ? .18 : .3), {kb: 0, noLs: 1, pr: 1, slow: f.k === "c" ? 1.5 : 0}) } (f.l -= i) < 0 && AD.fire.splice(n, 1) }
+        for (let n = AD.fire.length - 1; n >= 0; n--) { let f = AD.fire[n]; Math.random() < .5 && Nt.spark(f.x + Ot(-.5, .5), .15, f.z + Ot(-.5, .5), f.k === "f" ? {vy: Ot(1, 3), g: 1, l: .45, s: .5, c: [2.3, .6, .1]} : f.k === "c" ? {vy: Ot(.2, .8), g: 0, l: .7, s: .3, c: [.6, 1.6, 2.6]} : {vy: Ot(.2, .6), g: 0, l: .9, s: .7, c: [.35, 1.3, .12]}); if ((f.t -= i) < 0) { f.t = .4; if (f.k === "p") { for (let m of Me) if (alive(m) && qn(m, f) < 1.4 + m.r) m.dot = 3, m.dd = Math.max(ne.atk * .35 * (ne.fx.mist || 1), m.dd || 0) } else hitR(f.x, f.z, 1.2, ne.atk * (f.k === "c" ? .18 * (ne.fx.frost || 1) : .3 * (ne.fx.trail || 1)), {kb: 0, noLs: 1, pr: 1, slow: f.k === "c" ? 1.5 : 0}) } (f.l -= i) < 0 && AD.fire.splice(n, 1) }
         if (ne.fl.met && (AD.mT = (AD.mT || 0) - i) < 0) { AD.mT = 1.2; let L = Me.filter(o => alive(o) && o.st !== "spawn" && qn(o, T) < 10); if (L.length) { let o = um(L); advMeteor(o.x, o.z, ne.atk) } }
     }
     function advBoltDraw() { for (let b of AD.bolts) { let a = yc(...b.a), c = yc(...b.b); if (!a || !c) continue; Le.beginPath(); Le.moveTo(a[0], a[1]); for (let n = 1; n < 6; n++) Le.lineTo(a[0] + (c[0] - a[0]) * n / 6 + Ot(-13, 13), a[1] + (c[1] - a[1]) * n / 6 + Ot(-13, 13)); Le.lineTo(c[0], c[1]); Le.globalAlpha = Math.min(1, b.l * 7); Le.lineWidth = 8; Le.strokeStyle = b.c; Le.stroke(); Le.lineWidth = 2.6; Le.strokeStyle = "#fff"; Le.stroke() } Le.globalAlpha = 1 }
@@ -24199,13 +24210,13 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     function advWin() { AD.died = 0; advSave(); if (!AD.auto) { Dt("winA").textContent = ""; return } let nx = autoNext(); Dt("winA").textContent = nx ? "자동 사냥: 곧 다음 층으로 갑니다" : k.depth < LASTF ? `자동 사냥: 전투력이 오를 때까지 이 층을 돕니다` : "자동 사냥: 이 층을 다시 돕니다"; setTimeout(() => k.mode === "win" && AD.auto && goFloor(nx ? Math.max(k.skip | 0, k.depth + 1) : k.depth), 2600) }
     Dt("autoB").onclick = () => {
-        if (!AD.auto && !canAuto(k.depth)) { ee("click"); return k.depth >= LASTF && !k.story ? oo("이 싸움은 스스로 해야 합니다", "100층에서는 자동 사냥이 없습니다", 2600) : oo("아직 직접 싸워야 합니다", `전투력 ${bigN(reqAt(k.depth))}이 되면 이 층에서 자동이 켜집니다`, 2600) }
+        if (!AD.auto && !canAuto(k.depth)) { ee("click"); return k.depth >= LASTF && !k.story ? oo("이 싸움은 스스로 해야 합니다", "100층에서는 자동 사냥이 없습니다", 2600) : oo("아직 직접 싸워야 합니다", `${pwWhy(reqAt(k.depth))}. 채우면 이 층에서 자동이 켜집니다`, 2600) }
         AD.died = 0; AD.block = null; advSetAuto(!AD.auto); ee("click"); oo(AD.auto ? "자동 사냥 시작" : "자동 사냥 끝", AD.auto ? "갈 수 있는 층까지 스스로 내려갑니다" : "", 1500)
     };
     /* ===== 이름별 저장 ===== */
     var advLS = {get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v); return !0 } catch { return !1 } }};
     var advNames = () => { try { let a = JSON.parse(advLS.get("adv1_names") || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : [] } catch { return [] } };
-    var packIt = i => i && {r: ITV, s: i.s, q: i.q, lv: i.lv, n: i.n, base: i.base, o: i.o, e: i.e, g: i.g, ...(i.wt ? {wt: i.wt} : {}), ...(i.ep ? {ep: i.ep} : {}), ...(i.cx ? {cx: i.cx} : {}), ...(i.an ? {an: 1} : {}), ...(i.q === 4 ? {set: i.set} : {}), ...(i.lk ? {lk: 1} : {}), ...(i.p ? {p: i.p} : {}), ...(i.q === 5 ? {cs: i.cs, tr: i.tr, m2: i.m2} : {})};
+    var packIt = i => i && {r: ITV, s: i.s, q: i.q, lv: i.lv, n: i.n, base: i.base, o: i.o, e: i.e, g: i.g, ...(i.wt ? {wt: i.wt} : {}), ...(i.ep ? {ep: i.ep} : {}), ...(i.cx ? {cx: i.cx} : {}), ...(i.fi ? {fi: i.fi} : {}), ...(i.an ? {an: 1} : {}), ...(i.q === 4 ? {set: i.set} : {}), ...(i.lk ? {lk: 1} : {}), ...(i.p ? {p: i.p} : {}), ...(i.q === 5 ? {cs: i.cs, tr: i.tr, m2: i.m2, bq: i.bq} : {})};
     var advData = () => ({v: 3, epity: AD.epity, bagX: AD.bagX, mat: AD.mat, stash: (AD.stash || []).map(packIt), tut: AD.tut, ext: AD.ext, cls: T.cls, lv: T.lv, xp: Math.round(T.xp), gold: k.gold, zone: k.hd ? k.hd[0] : k.zone, depth: k.hd ? k.hd[1] : k.depth, max: k.hd ? AD.mx[k.hd[0]] : AD.max, mx: AD.mx, dp: {...AD.dp, [k.hd ? k.hd[0] : k.zone]: k.hd ? k.hd[1] : k.depth}, got: AD.got, pot: T.pot, eq: Object.fromEntries(SLOTS.map(s => [s, packIt(T.eq[s])])), bag: T.bag.map(packIt), pity: AD.pity, tot: AD.tot, stone: AD.stone, gem: AD.gem, pets: AD.pets, pet: AD.pet, eggs: AD.eggs, sl: AD.sl, buf: BUF, set: [AD.sell, AD.pick, AD.equip, AD.route, AD.vib, AD.fx, AD.calm], pin: AD.pin || "", pw: ne.pw, mail: AD.mail, alt: AD.alt});
     function advSave() { if (CU) { let b = CU; hSw(0); advSave(); return hSw(b) } HR.length && ptSave(); if (AD.name) AD.ext.t = Date.now(), advLS.set("adv1:" + AD.name, JSON.stringify(advData())) }
     var advNum = (v, a, b, d) => { v = +v; return v >= a && v <= b ? v : d };
@@ -24214,9 +24225,9 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (!i || !zf[i.s] || !rn[i.q] || i.q === 4 && !SETN[i.s]) return null; let q = i.q | 0; if (q === 5) return mythMake(i.s, {...i, id: void 0, e: advNum(i.e, 0, ENMAX, 0), p: advNum(i.p, 0, 100, 0)}, advNum(i.lv, 1, 100, MYLV));
         if (i.r !== ITV) return itUp({...i, q, set: advNum(i.set, 0, SETS.length - 1, 0) | 0, ep: EP[i.ep] && EP[i.ep].s === i.s && (!EP[i.ep].c || EP[i.ep].c === (CLS[i.wt] ? i.wt : "k")) ? i.ep : void 0}, Math.min(cap, advNum(i.lv, 1, 220, 1)));
         let o = {id: advId(), r: ITV, s: i.s, q, lv: tierOf(advNum(i.lv, 1, 100, 1)), base: {}, o: [], e: advNum(i.e, 0, ENMAX, 0) | 0, g: []}; if (o.s === "w") o.wt = CLS[i.wt] ? i.wt : "k"; if (i.p) o.p = advNum(i.p, 0, 100, 0);
-        if (q === 3) { if (!EP[i.ep] || EP[i.ep].s !== o.s) return null; o.ep = i.ep; if (i.an) o.an = 1; let c = EP[i.cx]; if (c && i.cx !== i.ep && c.s === o.s && (!c.c || c.c === o.wt)) o.cx = i.cx } if (q === 4) o.set = advNum(i.set, 0, SETS.length - 1, 0) | 0, i.an && (o.an = 1); if (i.lk) o.lk = 1; o.n = itName(o);
+        if (q === 3 && i.fi) o.fi = advNum(i.fi, 1, 15, 8) | 0; if (q === 3) { if (!EP[i.ep] || EP[i.ep].s !== o.s) return null; o.ep = i.ep; if (i.an) o.an = 1; let c = EP[i.cx]; if (c && i.cx !== i.ep && c.s === o.s && (!c.c || c.c === o.wt)) o.cx = i.cx } if (q === 4) o.set = advNum(i.set, 0, SETS.length - 1, 0) | 0, i.an && (o.an = 1); if (i.lk) o.lk = 1; o.n = itName(o);
         for (let [a, x, y] of baseRange(o.s, q, o.lv, emul(o))) o.base[a] = advNum((i.base || {})[a], 0, y * 1.01 + 1, x);
-        for (let x of (i.o || []).slice(0, 5)) if (OPT[x.k]) { let [a, b] = optRange(x.k, q, o.lv, emul(o)); o.o.push({k: x.k, v: advNum(x.v, 0, b * 1.01 + 1, a), t: advNum(x.t, 0, 100, 50), x2: 0}) }
+        for (let x of (i.o || []).slice(0, 5)) if (x && OPT[x.k]) o.o.push(optAt(x.k, o, advNum(x.t, 0, 100, 50)));
         advCalc(o); for (let j = 0; j < o.sk; j++) { let g = (i.g || [])[j]; o.g[j] = g && GEM[g.t] ? {t: g.t, l: advNum(g.l, 1, GEMMAX, 1) | 0} : null } advCalc(o); return o
     }
     // 옛 판(v1) 장비: 등급·부위·세트는 그대로, 수치는 새 규칙으로 다시 매긴다
@@ -24309,24 +24320,30 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var advCell = (n, o, inb) => `<button class="cell q${n ? n.q : "x"}${n && n.an ? " an" : ""}" data-id="${n ? n.id : ""}" data-s="${o}" style="--q:${n ? advCol(n) : "#3d2f2c"}" aria-label="${zf[o]}${n ? " " + n.n : " 비어 있음"}">${n ? icItem(n) : icAt(0, ICELL[o === "w" ? "w" + T.cls : o])}${n && inb && advBest(n) ? "<i>▲</i>" : ""}${n && n.lk ? "<u>잠금</u>" : ""}${n && n.e ? `<s>+${n.e}</s>` : ""}</button>`;
     var advFind = id => [...Object.values(T.eq), ...T.bag, ...(AD.stash || [])].find(x => x && x.id == id), advOn = i => T.eq[i.s] === i;
     var r1 = v => Math.round(v * 10) / 10, stTxt = (a, v) => `${lm[a][0]} +${r1(v).toLocaleString()}${lm[a][1]}`;
-    var fxTxt = i => (i.q === 5 ? myOf(i).d : "") + (i.q === 5 && i.m2 && my2Of(i) ? `<br>두 번째 고유 「${my2Of(i).n}」: ${my2Of(i).d}` : "") + (i.q === 5 && (i.ep || i.cs !== void 0) ? "<br>새김: " : "") + (i.cx ? `<b class="cxn">바꾼 효과 「${EP[i.cx].n}」</b><br>` : "") + (i.ep ? EP[i.cx || i.ep].d : i.q === 5 && i.cs !== void 0 ? SETS[i.cs].n + " 세트 한 조각" : "");
-    var DKEYS = ["atk", "hp", "def", "crit", "cd", "as", "cdr", "sk", "all", "ms", "ra", "bd", "lsp", "gf", "mf"];
+    // 고유 효과의 숫자는 그 장비의 세기만큼 바꿔 보여 준다 (확률과 '아래' 조건은 그대로)
+    var fxNum = (d, i) => { let m = fxM(i); return m === 1 ? d : d.replace(/(\d+)%(?! 확률| 아래)/g, (_, n) => Math.round(n * m * (n < 20 ? 10 : 1)) / (n < 20 ? 10 : 1) + "%") };
+    var fxPow = i => i.fi && (i.q === 3 || i.q === 5) ? `<i class="fxp${i.fi >= 14 ? " hi" : ""}">효과 세기 ${Math.round(fxM(i) * 100)}%</i>` : "";
+    var fxTxt = i => (i.q === 5 ? fxNum(myOf(i).d, i) : "") + (i.q === 5 && i.m2 && my2Of(i) ? `<br>두 번째 고유 「${my2Of(i).n}」: ${fxNum(my2Of(i).d, i)}` : "") + (i.q === 5 && (i.ep || i.cs !== void 0) ? "<br>새김: " : "") + (i.cx ? `<b class="cxn">바꾼 효과 「${EP[i.cx].n}」</b><br>` : "") + (i.ep ? fxNum(EP[i.cx || i.ep].d, i) : i.q === 5 && i.cs !== void 0 ? SETS[i.cs].n + " 세트 한 조각" : "");
+    var DKEYS = ["atk", "hp", "def", "crit", "cd", "as", "cdr", "sk", "all", "ms", "ra", "dmr", "bd", "lsp", "gf", "mf"];
     function advDiff(i) { let a = advStat({...T.eq, [i.s]: i}), L = DKEYS.map(x => [x, r1(a[x] - ne[x])]).filter(x => x[1]); return L.map(([x, v]) => `<span class="${v > 0 ? "up" : "dn"}">${lm[x][0]} ${v > 0 ? "+" : "−"}${Math.abs(v).toLocaleString()}${lm[x][1]}</span>`).join("") || "<span>바뀌는 수치가 없습니다</span>" }
     // 비교 두 줄: 똑같이 강화하면(크게), 지금 바로 입으면(작게)
     var arr = (e, u = "") => `<em class="${e >= 0 ? "up" : "dn"}">${e >= 0 ? "▲" : "▼"} ${Math.abs(e).toLocaleString()}${u}</em>`, pct = (a, b) => Math.round((a / Math.max(1, b) - 1) * 100);
-    function two(i) { let a = itPw(evenE(i)), b = itPw(i), p = pct(a, ne.pw); return `<strong class="cw">${p > 0 ? "더 좋아요" : p < 0 ? "지금 것이 나아요" : "비슷해요"} ${arr(p, "%")}</strong><small class="cw2">${T.eq[i.s] && T.eq[i.s].e > (i.e || 0) ? `똑같이 +${T.eq[i.s].e} 강화했을 때입니다. ` : ""}지금 바로 입으면 전투력 ${b.toLocaleString()} ${arr(b - ne.pw)}</small>` }
+    var asDiff = s => ["공격", "생존"].map((t, j) => { let d = j ? s.ps - ne.ps : s.pa - ne.pa; return `${t} ${d ? arr(d) : "그대로"}` }).join(" · ");
+    function two(i) { let a = itPw(evenE(i)), S = advStat({...T.eq, [i.s]: i}), b = S.pw, p = pct(a, ne.pw); return `<strong class="cw">${p > 0 ? "더 좋아요" : p < 0 ? "지금 것이 나아요" : "비슷해요"} ${arr(p, "%")}</strong><small class="cw2">${T.eq[i.s] && T.eq[i.s].e > (i.e || 0) ? `똑같이 +${T.eq[i.s].e} 강화했을 때입니다. ` : ""}지금 바로 입으면 전투력 ${arr(b - ne.pw)}<br>${asDiff(S)}</small>` }
     var noUse = i => !myW(i) ? CLS[i.wt].n + "만 쓸 수 있습니다" : `레벨 ${i.lv - WEARUP}부터 입을 수 있습니다`;
+    // 옵션 한 줄: 수치, 이 장비에서 나올 수 있는 범위, 별점. 95 부터 '최고'
+    var opRow = (i, o, rgS) => { let [a, b] = optRange(o.k, i.q, i.lv, emul(i)), m = enO(i.e || 0); return `<p class="op${o.t >= 80 ? " hi" : ""}"><span>${stTxt(o.k, enV(o.k, o.v, m))}${rgS ? ` <small class="rgs">(${r1(enV(o.k, a, m)).toLocaleString()}~${r1(enV(o.k, b, m)).toLocaleString()})</small>` : ""}</span><i class="sta">${o.t >= 95 ? '<em class="best">최고</em>' : starTxt(o)}</i></p>` };
     function advHtml(i, cmp, small, nodf) {
         let S = i.q === 4 ? SETS[i.set] : null, n = S ? advSets(T.eq)[i.set] : 0, on = advOn(i), show = cmp !== void 0 && !on && usable(i), en = i.e || 0;
         return `<div class="ih" style="--q:${advCol(i)}"><span class="cell q${i.q}${i.an ? " an" : ""}" style="--q:${advCol(i)}">${icItem(i)}</span><div><b>${i.n}${en ? " +" + en : ""}</b><small>${advGrade(i)} ${i.s === "w" ? ARMED[i.wt] : zf[i.s]} · 레벨 ${i.lv}</small>${usable(i) ? show ? two(i) : "" : `<strong class="dn">${noUse(i)}</strong>`}</div></div>
-        ${show && !nodf ? `<div class="df">${advDiff(i)}</div>` : ""}<div class="bs">${Object.entries(i.base).map(([a, v]) => `<p>${lm[a][0]} <b>+${enV(a, v, enM(en)).toLocaleString()}${lm[a][1]}</b></p>`).join("")}</div>${i.o.map(o => `<p class="op${o.t >= 90 ? " hi" : ""}"><span>${stTxt(o.k, enV(o.k, o.v, enO(en)))}</span><i class="sta">${starTxt(o)}</i></p>`).join("")}
-        ${fxTxt(i) ? `<p class="fx">${fxTxt(i)}</p>` : ""}${!small && i.sk ? `<div class="sok">${Array.from({length: i.sk}, (_, j) => { let g = i.g[j]; return `<span>${g ? icX("g" + g.t) + `<b style="color:${GEM[g.t].c}">${GEM[g.t].n} ${g.l}단계</b> ${stTxt(...gemAt(g.t, gemL(g.l, i), i.s)) + (g.l > gemCap(i) ? ` (이 장비는 ${gemCap(i)}단계까지)` : "")}` : '<i class="hole"></i>빈 보석 자리'}</span>` }).join("")}</div>` : ""}${S ? `<div class="st" style="--q:${S.c}"><b>${S.n} 세트 (${Math.min(n, SETFULL)}/${SETFULL}) · ${S.zone}</b>${setRows(S, n)}</div>` : ""}`
+        ${show && !nodf ? `<div class="df">${advDiff(i)}</div>` : ""}<div class="bs">${Object.entries(i.base).map(([a, v]) => `<p>${lm[a][0]} <b>+${enV(a, v, enM(en)).toLocaleString()}${lm[a][1]}</b></p>`).join("")}</div>${i.o.length ? `<p class="oq">옵션 점수 <b class="${i.ql >= 80 ? "hi" : ""}">${i.ql}점</b></p>` : ""}${i.o.map(o => opRow(i, o, 1)).join("")}
+        ${fxTxt(i) ? `<p class="fx">${fxPow(i)}${fxTxt(i)}</p>` : ""}${!small && i.sk ? `<div class="sok">${Array.from({length: i.sk}, (_, j) => { let g = i.g[j]; return `<span>${g ? icX("g" + g.t) + `<b style="color:${GEM[g.t].c}">${GEM[g.t].n} ${g.l}단계</b> ${stTxt(...gemAt(g.t, gemL(g.l, i), i.s)) + (g.l > gemCap(i) ? ` (이 장비는 ${gemCap(i)}단계까지)` : "")}` : '<i class="hole"></i>빈 보석 자리'}</span>` }).join("")}</div>` : ""}${S ? `<div class="st" style="--q:${S.c}"><b>${S.n} 세트 (${Math.min(n, SETFULL)}/${SETFULL}) · ${S.zone}</b>${setRows(S, n)}</div>` : ""}`
     }
     // 비교: 왼쪽은 입고 있는 것, 오른쪽은 고른 것. 같은 능력치를 한 줄에 나란히 놓는다
     function cmpHtml(i, c, small) {
         let A = c.st || {}, B = i.st || {}, K = Object.keys(lm).filter(a => A[a] || B[a]), F = (a, v) => v ? "+" + r1(v).toLocaleString() + lm[a][1] : "없음";
         let card = (x, t, cl) => `<div class="cc ${cl}" style="--q:${advCol(x)}"><em>${t}</em>${small ? "" : `<span class="cell q${x.q}${x.an ? " an" : ""}" style="--q:${advCol(x)}">${icItem(x)}</span>`}<b>${x.n}${x.e ? " +" + x.e : ""}</b><small>${advGrade(x)} · 레벨 ${x.lv}</small></div>`;
-        let ef = x => (fxTxt(x) ? `<p class="fx">${fxTxt(x)}</p>` : "") + (x.q === 4 ? `<p class="fx">${SETS[x.set].n} 세트</p>` : "") || '<p class="none">특별한 효과 없음</p>';
+        let ef = x => (fxTxt(x) ? `<p class="fx">${fxPow(x)}${fxTxt(x)}</p>` : "") + (x.q === 4 ? `<p class="fx">${SETS[x.set].n} 세트</p>` : "") || '<p class="none">특별한 효과 없음</p>';
         return `<div class="cmp${small ? " sm" : ""}">${two(i)}<div class="c2">${card(c, "입고 있는 것", "old")}${card(i, "새로 고른 것", "new")}</div>
         <div class="ct">${K.map(a => { let d = r1((B[a] || 0) - (A[a] || 0)); return `<p><span>${F(a, A[a])}</span><b>${lm[a][0]}</b><span class="${d > 0 ? "up" : d < 0 ? "dn" : ""}">${F(a, B[a])}<i>${d ? (d > 0 ? "▲" : "▼") + Math.abs(d).toLocaleString() : "같음"}</i></span></p>` }).join("")}</div>${small && !i.ep && !c.ep && i.q !== 4 && c.q !== 4 ? "" : `<div class="c2">${[c, i].map(x => `<div>${ef(x)}</div>`).join("")}</div>`}</div>`
     }
@@ -24338,7 +24355,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (mode !== "re" && !AD.stash.includes(i)) H = tiHtml(i, mode);
         else if (mode === "en") { let mx = i.e >= ENMAX, [s, g] = mx ? [0, 0] : enCost(i), u = mx ? null : enUp(i), gp = Math.min(100, i.p || 0), dp = u ? on ? advPw({...T.eq, [i.s]: u}) - ne.pw : usable(i) ? itPw(u) - itPw(i) : 0 : 0; H = `<div class="tw">${advHtml(i)}</div><div class="enb"><b>강화 +${i.e}${mx ? " (최고)" : ` → +${i.e + 1}`}</b>${mx ? "" : `<div class="enl">${Object.keys(u.st).filter(a => u.st[a] !== i.st[a]).map(a => `<span>${lm[a][0]} ${r1(i.st[a]).toLocaleString()} → <b>${r1(u.st[a]).toLocaleString()}${lm[a][1]}</b></span>`).join("")}${dp > 0 ? `<span class="up">전투력 +${dp.toLocaleString()}</span>` : ""}</div>${ENP[i.e] < 100 ? `<div class="eng"><i style="width:${gp}%"></i><span>${gp >= 100 ? "이번에는 반드시 성공합니다" : `성공 확률 ${ENP[i.e]}% · 실패해도 게이지가 차고, 다 차면 반드시 됩니다`}</span></div>` : "<p>반드시 성공합니다.</p>"}<p>강화석 ${s} (가진 것 ${AD.stone.toLocaleString()}) · 금화 ${g.toLocaleString()}</p><p class="none">+5, +10, +15가 되면 한 번 더 크게 오르고 장비에 빛이 납니다. 강화는 새 장비로 이어지지 않습니다.</p>`}</div><div class="tb">${mx ? "" : `<button class="btn" data-a="enGo">강화하기</button>${i.e < 10 ? `<button class="btn q" data-a="enTen">+${i.e < 5 ? 5 : 10}까지 한 번에</button>` : ""}`}<button class="btn q" data-a="back">뒤로</button></div>` }
         else if (mode === "gem") { let L = gemList(); if (gemJ >= i.sk) gemJ = -1; H = `<div class="tw">${advHtml(i)}</div><p class="none">${GEMGN[GEMG(i.s)]}에 박으면 나는 효과입니다. 보석은 언제든 공짜로 뺄 수 있습니다. 자리를 고르고 보석을 누르면 바로 바뀝니다.</p><div class="gmr">${Array.from({length: i.sk}, (_, j) => { let g = i.g[j]; return `<button data-gj="${j}" class="${gemJ === j ? "on" : ""}">${g ? icX("g" + g.t) + `<b style="color:${GEM[g.t].c}">${GEM[g.t].n} ${g.l}단계</b><small>${stTxt(...gemAt(g.t, gemL(g.l, i), i.s)) + (g.l > gemCap(i) ? ` (이 장비는 ${gemCap(i)}단계까지)` : "")}</small>` : `<i class="hole"></i><small>빈자리 ${j + 1}</small>`}</button>` }).join("")}</div><div class="r2">${i.g.some(Boolean) ? '<button class="btn q" data-a="gOut">모두 빼기</button>' : ""}<button class="btn q" data-a="gAuto">알아서 박기</button></div><div class="gmr">${L.map(([t, l, c]) => `<button data-gi="${t + l}">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${stTxt(...gemAt(t, gemL(l, i), i.s))}</small><small>${c}개</small></button>`).join("") || '<p class="none">가진 보석이 없습니다. 정예와 보스, 상자에서 나옵니다.</p>'}</div><div class="tb"><button class="btn q" data-a="back">뒤로</button></div>` }
-        else if (mode === "re") { let v = {...i, o: advRr.o, g: [...i.g]}; advCalc(v); let c = (x, t) => `<div class="cc"><em>${t}</em>${x.o.map(o => `<p class="op"><span>${stTxt(o.k, enV(o.k, o.v, enO(i.e || 0)))}</span><i class="sta">${starTxt(o)}</i></p>`).join("")}</div>`, P = x => on ? advPw({...T.eq, [i.s]: x}) : usable(i) ? itPw(x) : 0, d = P(v) - P(i); H = `<b class="tt">${i.n}, 어느 옵션으로 할까요?</b><div class="c2">${c(i, "원래 옵션")}${c(v, "새 옵션")}</div>${usable(i) ? `<strong class="cw">새 옵션이면 전투력 ${arr(d)}</strong>` : ""}<div class="tb"><button class="btn" data-a="reY">새 옵션 쓰기</button><button class="btn q" data-a="reN">원래대로 두기</button>${advRr.j !== void 0 ? `<button class="btn q" data-a="rl2">한 번 더<small>재련석 ${reCost(i)} (${mtN("re")}개)</small></button>` : advRr.kj !== void 0 ? `<button class="btn q" data-a="kl2">한 번 더<small>보호 돌 1개 (${mtN("olk")}개) · 금화 ${advRe(i).toLocaleString()}</small></button>` : `<button class="btn q" data-a="re">한 번 더<small>금화 ${advRe(i).toLocaleString()}</small></button>`}</div>` }
+        else if (mode === "re") { let v = {...i, o: advRr.o, g: [...i.g]}; advCalc(v); let c = (x, t) => `<div class="cc"><em>${t}</em>${x.o.map((o, j) => opRow(i, o).replace('class="op', x !== i && i.o[j] && i.o[j].k === o.k && i.o[j].t === o.t ? 'class="op kp0' : 'class="op')).join("")}<p class="oq">옵션 점수 <b>${Math.round(x.o.reduce((a, o) => a + o.t, 0) / x.o.length)}점</b></p></div>`, P = x => on ? advPw({...T.eq, [i.s]: x}) : usable(i) ? itPw(x) : 0, d = P(v) - P(i); H = `<b class="tt">${i.n}, 어느 옵션으로 할까요?</b><div class="c2 rr2">${c(i, "원래 옵션")}${c(v, "새 옵션")}</div>${usable(i) ? `<strong class="cw">새 옵션이면 전투력 ${arr(d)}</strong>${on ? `<p class="cw2">${asDiff(advStat({...T.eq, [i.s]: v}))}</p>` : ""}` : ""}<div class="tb"><button class="btn" data-a="reY">새 옵션 쓰기</button><button class="btn q" data-a="reN">원래대로 두기</button>${advRr.j !== void 0 ? `<button class="btn q" data-a="rl2">한 번 더<small>재련석 ${reCost(i)} (${mtN("re")}개)</small></button>` : advRr.kj !== void 0 ? `<button class="btn q" data-a="kl2">한 번 더<small>보호 돌 1개 (${mtN("olk")}개) · 금화 ${advRe(i).toLocaleString()}</small></button>` : `<button class="btn q" data-a="re">한 번 더<small>금화 ${advRe(i).toLocaleString()}</small></button>`}</div>` }
         else {
             let c = on ? null : T.eq[i.s];
             let vs = c && usable(i), stz = AD.stash.includes(i); if (stz) H = `<div class="tw">${advHtml(i)}</div><div class="tb"><button class="btn" data-a="stOut">가방으로 꺼내기</button></div>`; else H = `${sameRow(i)}<div class="tw">${advHtml(i, c, 0, !!vs)}</div>${on ? `<div class="oth">${otherList(i)}</div>` : vs ? `<details class="oth"${innerWidth >= 640 ? " open" : ""}><summary>입고 있는 것과 자세히 비교</summary>${cmpHtml(i, c)}</details>` : '<div class="oth"></div>'}<div class="tb">${on ? '<button class="btn q" data-a="off">벗기</button>' : usable(i) ? '<button class="btn" data-a="on">장착</button>' : ""}<button class="btn q" data-a="en">강화</button>${i.sk ? '<button class="btn q" data-a="gem">보석</button>' : ""}${i.q === 5 ? `<button class="btn q" data-a="carve">효과 새기기</button>` : (i.q === 3 ? `<button class="btn q" data-a="carve">효과 바꾸기<small>에픽 정수 ${CXN}개 (${mtN("ep")}개)</small></button>` : "") + (i.o.length ? `<button class="btn q" data-a="re">옵션 바꾸기<small>금화 ${advRe(i).toLocaleString()}</small></button>${T.lv >= 20 || mtN("re") ? `<button class="btn q" data-a="rl">한 줄 재련<small>재련석 ${reCost(i)}</small></button>` : ""}` : "")}<button class="btn q" data-a="brag">자랑하기</button><button class="btn q" data-a="lock">${i.lk ? "잠금 풀기" : "잠그기"}</button>${on ? "" : `<button class="btn q" data-a="stIn">보관함에</button>${i.q === 5 ? `<button class="btn q" data-a="sell"${i.lk ? " disabled" : ""}><span>분해</span><small>${i.lk ? "잠금을 풀어야 합니다 · " : ""}${myBack(i)}</small></button>` : `<button class="btn q" data-a="sell"${i.lk ? " disabled" : ""}><span>분해</span><small>강화석 ${advStone(i)} · 금화 ${advSell(i).toLocaleString()}</small></button>`}`}</div>`
@@ -24378,32 +24395,31 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     function codex() {
         let lv = Math.max(1, DD() * 2), H = `<div class="ft">${[["ep", "에픽"], ["set", "세트"], ["base", "기본 능력"], ["opt", "랜덤 옵션"], ["gem", "보석"], ["en", "강화"], ["rate", "나올 확률"]].map(([a, t]) => `<button data-cx="${a}" class="${cdx === a ? "on" : ""}" style="--q:#ffc658">${t}</button>`).join("")}</div>`;
         if (["ep", "base", "opt"].includes(cdx)) H += `<p class="none">${Zn0().n} ${k.depth}층에서 나오는 레벨 ${lv} 장비 기준입니다. 깊은 층일수록 커집니다.</p>`;
-        if (cdx === "ep") H += `<div class="r2"><button class="btn${epAll ? " q" : ""}" data-cx="ep" data-ea="0">${CLS[T.cls].n} 것만</button><button class="btn${epAll ? "" : " q"}" data-cx="ep" data-ea="1">모든 직업</button></div><p class="none">얻어 본 에픽의 효과는 에픽 정수로 같은 부위의 다른 에픽에 옮길 수 있습니다. 장비를 누르면 옵션과 수치가 나옵니다.</p>` + SLOTS.map(s => `<h4 class="bth">${zf[s]}</h4>` + Object.entries(EP).filter(x => x[1].s === s && (epAll || !x[1].c || x[1].c === T.cls)).map(([id, e]) => { let q = {s, wt: e.c, q: 3, ep: id}; return `<button class="cx" data-xe="${id}" style="--q:${rn[3].c}"><span class="cell q3" style="--q:${rn[3].c}">${icItem(q)}</span><div><b>${e.n}${AD.got[id] ? ' <i class="spt">얻어 봄</i>' : ""}</b><small>${e.z ? STG[e.z].n + "에서 잘 나옴 · " : ""}${e.c ? CLS[e.c].n + " " + ARMED[e.c] : zf[s]} · ${baseRange(s, 3, lv).map(([a, x, y]) => lm[a][0] + " " + rg(x, y, lm[a][1])).join(", ")}</small><p>${e.d}</p></div></button>` }).join("")).join("") + `<p class="none">에픽은 장비마다 정해진 옵션 셋이 붙습니다. 모든 에픽에는 화면에서 보이는 효과가 있고, 효과는 서로 다릅니다. 드물게 「고대 에픽」이 나오며, 수치가 1.15배이고 보석 자리가 하나 더 있습니다.</p>`;
+        if (cdx === "ep") H += `<div class="r2"><button class="btn${epAll ? " q" : ""}" data-cx="ep" data-ea="0">${CLS[T.cls].n} 것만</button><button class="btn${epAll ? "" : " q"}" data-cx="ep" data-ea="1">모든 직업</button></div><p class="none">얻어 본 에픽의 효과는 에픽 정수로 같은 부위의 다른 에픽에 옮길 수 있습니다. 장비를 누르면 옵션과 수치가 나옵니다.</p>` + SLOTS.map(s => `<h4 class="bth">${zf[s]}</h4>` + Object.entries(EP).filter(x => x[1].s === s && (epAll || !x[1].c || x[1].c === T.cls)).map(([id, e]) => { let q = {s, wt: e.c, q: 3, ep: id}; return `<button class="cx" data-xe="${id}" style="--q:${rn[3].c}"><span class="cell q3" style="--q:${rn[3].c}">${icItem(q)}</span><div><b>${e.n}${AD.got[id] ? ' <i class="spt">얻어 봄</i>' : ""}</b><small>${e.z ? STG[e.z].n + "에서 잘 나옴 · " : ""}${e.c ? CLS[e.c].n + " " + ARMED[e.c] : zf[s]} · ${baseRange(s, 3, lv).map(([a, x, y]) => lm[a][0] + " " + rg(x, y, lm[a][1])).join(", ")}</small><p>${e.d}</p></div></button>` }).join("")).join("") + `<p class="none">에픽은 랜덤 옵션 셋과 고유 효과가 붙습니다. 같은 에픽이라도 옵션과 효과 세기(90~110%)가 주울 때마다 다릅니다. 모든 에픽에는 화면에서 보이는 효과가 있고, 효과는 서로 다릅니다. 드물게 「고대 에픽」이 나오며, 수치가 1.15배이고 보석 자리가 하나 더 있습니다.</p>`;
         if (cdx === "set") H += SETS.map((s, si) => `<div class="cxs">${SETSLOTS.map(a => `<button data-xs="${si}.${a}" aria-label="${s.n}의 ${SETN[a]}"><span class="cell q4" style="--q:${s.c}">${icItem({s: a, q: 4, set: si})}</span><small>${SETN[a]}</small></button>`).join("")}</div><div class="st" style="--q:${s.c}"><b>${s.n} 세트 · ${s.zone}에서만 나옵니다</b>${setRows(s)}</div>`).join("") + `<p class="none">부위: 투구, 어깨, 갑옷, 장갑, 바지, 장화. 무대마다 세트가 셋씩 있고, 그 무대 보스에게서만 나옵니다.</p>`;
-        if (cdx === "base") H += `<table><tr><th>부위</th>${[0, 1, 2, 4].map(q => `<th style="color:${rn[q].c}">${rn[q].n}</th>`).join("")}</tr>${SLOTS.map(s => `<tr><th><button data-xb="${s}">${zf[s]}</button></th>${[0, 1, 2, 4].map(q => `<td>${q === 4 && !SETN[s] ? "-" : baseRange(s, q, lv).map(([a, x, y]) => `${lm[a][0]} ${rg(x, y, lm[a][1])}`).join("<br>")}</td>`).join("")}</tr>`).join("")}</table><p class="none">옵션 개수: 매직 1~2, 유니크 3, 에픽 3과 고유 효과, 세트 2와 세트 효과. 첫 옵션은 부위마다 정해져 있습니다</p>`;
-        if (cdx === "opt") H += `<table><tr><th>부위</th><th>늘 붙는 옵션</th><th>더 붙을 수 있는 옵션</th></tr>${SLOTS.map(s => `<tr><th>${zf[s]}</th><td>${lm[ROLE[s]][0]}</td><td>${OPOOL[s].map(a => lm[a][0]).join(", ")}</td></tr>`).join("")}</table><table><tr><th>옵션</th>${[1, 2, 4, 3].map(q => `<th style="color:${rn[q].c}">${rn[q].n}</th>`).join("")}</tr>${Object.keys(OPT).map(a => `<tr><th>${lm[a][0]}</th>${[1, 2, 4, 3].map(q => `<td>${rg(...optRange(a, q, lv), lm[a][1])}</td>`).join("")}</tr>`).join("")}</table><p class="none">별이 많을수록 좋은 수치입니다. 가장 낮은 것과 가장 높은 것의 차이는 1.3배뿐입니다.</p>`;
-        if (cdx === "gem") H += Object.values(GEM).map(g => `<table><tr><th style="color:${g.c}">${g.n}</th>${["w", "a", "j"].map(p => `<th>${GEMGN[p]}<br>${lm[g.k[p][0]][0]}</th>`).join("")}</tr>${Array.from({length: GEMMAX}, (_, i) => `<tr><th>${i + 1}단계</th>${["w", "a", "j"].map(p => `<td>+${g.k[p][i + 1]}%</td>`).join("")}</tr>`).join("")}</table>`).join("") + '<p class="none">같은 보석이라도 무기, 방어구, 장신구에서 효과가 다릅니다. 셋을 합치면 한 단계 오릅니다. 언제든 공짜로 뺄 수 있고, 장비를 분해해도 보석은 돌아옵니다. 보석 자리: 매직 1, 유니크 1, 에픽 2, 세트 2, 고대는 하나 더. 낮은 장비는 높은 보석의 힘을 다 못 냅니다: 레벨 1 장비는 3단계, 10은 4단계, 20은 5단계, 이렇게 올라 70부터 10단계까지</p>';
+        if (cdx === "base") H += `<table><tr><th>부위</th>${[0, 1, 2, 4].map(q => `<th style="color:${rn[q].c}">${rn[q].n}</th>`).join("")}</tr>${SLOTS.map(s => `<tr><th><button data-xb="${s}">${zf[s]}</button></th>${[0, 1, 2, 4].map(q => `<td>${q === 4 && !SETN[s] ? "-" : baseRange(s, q, lv).map(([a, x, y]) => `${lm[a][0]} ${rg(x, y, lm[a][1])}`).join("<br>")}</td>`).join("")}</tr>`).join("")}</table><p class="none">옵션 개수: 매직 1~2, 유니크 3, 에픽 3과 고유 효과, 세트 2와 세트 효과, 신화 4와 고유 효과. 종류도 수치도 랜덤입니다</p>`;
+        if (cdx === "opt") H += `<table><tr><th>부위</th><th>붙을 수 있는 옵션 (랜덤)</th></tr>${SLOTS.map(s => `<tr><th>${zf[s]}</th><td>${OPOOL[s].map(a => lm[a][0]).join(", ")}</td></tr>`).join("")}</table><table><tr><th>옵션</th>${[1, 2, 4, 3].map(q => `<th style="color:${rn[q].c}">${rn[q].n}</th>`).join("")}</tr>${Object.keys(OPT).map(a => `<tr><th>${lm[a][0]}</th>${[1, 2, 4, 3].map(q => `<td>${rg(...optRange(a, q, lv), lm[a][1])}</td>`).join("")}</tr>`).join("")}</table><p class="none">별이 많을수록 좋은 수치입니다. 같은 옵션도 가장 낮은 것과 가장 높은 것이 두 배 가까이 차이 납니다. 마음에 안 들면 장비의 옵션 칸에서 다시 뽑으세요.</p>`;
+        if (cdx === "gem") H += Object.values(GEM).map(g => `<table><tr><th style="color:${g.c}">${g.n}</th>${GEMGK.map(p => `<th>${GEMGN[p]}<br>${lm[g.k[p][0]][0]}</th>`).join("")}</tr>${Array.from({length: GEMMAX}, (_, i) => `<tr><th>${i + 1}단계</th>${GEMGK.map(p => `<td>+${g.k[p][i + 1]}%</td>`).join("")}</tr>`).join("")}</table>`).join("") + '<p class="none">같은 보석이라도 다섯 묶음(무기, 투구·어깨, 갑옷·바지, 장갑·장화, 장신구)에서 효과가 다릅니다. 투구·어깨는 스킬, 갑옷·바지는 생존, 장갑·장화는 공격 쪽입니다. 셋을 합치면 한 단계 오릅니다. 언제든 공짜로 뺄 수 있고, 장비를 분해해도 보석은 돌아옵니다. 보석 자리: 매직 1, 유니크 1, 에픽 2, 세트 2, 고대는 하나 더. 낮은 장비는 높은 보석의 힘을 다 못 냅니다: 레벨 1 장비는 3단계, 10은 4단계, 20은 5단계, 이렇게 올라 70부터 10단계까지</p>';
         if (cdx === "en") H += `<table><tr><th>강화</th><th>성공 확률</th><th>강화석</th></tr>${ENP.map((p, i) => `<tr><th>+${i + 1}</th><td>${p}%</td><td>${ENS[i]}</td></tr>`).join("")}</table><p class="none">한 단계마다 기본 능력 8%, 옵션 3%가 오르고 +5, +10, +15에서 한 번 더 뜁니다. 실패해도 내려가거나 부서지지 않습니다. 실패할수록 게이지가 차고, 다 차면 반드시 성공합니다.</p>`;
         if (cdx === "rate") { let d = DD(), m = rareUp(), pc = v => v ? Math.min(100, v).toFixed(1) + "%" : "안 나옴", ec = a => d < RARE ? 0 : RATE[a][0] * (1 + (d - 1) * .02) * m, el = d < RARE ? 0 : RATE.elite[0] * (1 + (d - 1) * .02) * m; H += `<table><tr><th>어디서</th><th style="color:${rn[2].c}">유니크</th><th style="color:${rn[3].c}">에픽</th><th style="color:${rn[4].c}">세트</th></tr>${[["일반 몬스터", RATE.mob[2], 0, 0], ["거인·골렘", RATE.golem[2], ec("golem"), 0], ["보물 상자", RATE.chest[2], ec("chest"), 0], ["황금 상자", 100, ec("gold"), 0], ["정예·파수꾼·보물 도둑", RATE.elite[2], el, 0], ["보스", RATE.boss[2], bossEpic(d) * m, bossSet(d) * m]].map(([n, u, e, s]) => `<tr><th>${n}</th><td>${pc(u)}</td><td>${pc(e)}</td><td>${pc(s)}</td></tr>`).join("")}</table><p class="none">${Zn0().n} ${k.depth}층 기준. 에픽과 세트는 서리의 성채에서는 ${RARE}층부터, 다른 무대에서는 1층부터 나옵니다. 세트는 보스에게서만 나오고, 내 직업 세트가 훨씬 잘 나옵니다. 보스를 ${EPITY}번 잡는 동안 에픽이, ${SETPITY}번 잡는 동안 세트가 꼭 하나는 나옵니다. (에픽 ${AD.epity}번째, 세트 ${AD.pity}번째 기다리는 중) 여기서 잘 나오는 부위: ${ZSLOT[k.zone].map(s => zf[s]).join(", ")}</p>` }
         return H
     }
     var DESC = {
-        atk: "모든 공격과 스킬 피해의 바탕", hp: "0이 되면 쓰러집니다", def: "맞을 때 피해를 줄입니다. 전사는 일부가 공격력이 됩니다", crit: "큰 피해가 터질 확률. 75%까지", cd: "치명타가 터졌을 때 더 들어가는 피해", as: "기본 공격이 빨라집니다. 궁수는 25%와 50%에서 화살이 늘어납니다", cdr: "스킬을 더 자주 씁니다. 45%까지", sk: "스킬 피해만 올립니다. 마법사는 1.3배로 받습니다", all: "기본 공격과 스킬 모두 올립니다", ms: "걷고 뛰는 속도. 45%까지. 전투력에는 안 들어갑니다", ra: "화염, 냉기, 번개, 독 피해를 모두 줄입니다. 60%까지",
+        atk: "모든 공격과 스킬 피해의 바탕", hp: "0이 되면 쓰러집니다", def: "맞을 때 피해를 줄입니다. 전사는 일부가 공격력이 됩니다", crit: "큰 피해가 터질 확률. 75%까지", cd: "치명타가 터졌을 때 더 들어가는 피해", as: "기본 공격과 스킬이 모두 빨라지고 스킬도 더 자주 씁니다. 궁수는 25%와 50%에서 화살이 늘어납니다", cdr: "스킬을 더 자주 씁니다. 45%까지", sk: "스킬 피해만 올립니다. 마법사는 1.3배로 받습니다", all: "기본 공격과 스킬 모두 올립니다", ms: "걷고 뛰는 속도. 45%까지. 전투력에는 안 들어갑니다", ra: "화염, 냉기, 번개, 독 피해를 모두 줄입니다. 60%까지", dmr: "어떤 피해든 덜 받습니다. 갑옷과 바지의 토파즈에서 나옵니다. 40%까지",
         bd: "정예와 보스에게만 더 들어가는 피해. 보석에서 나옵니다", lsp: "때릴 때마다 최대 생명력의 몇 %가 찹니다. 1초에 6%까지", gf: "금화를 더 얻습니다", mf: "좋은 등급이 더 잘 나옵니다"
     };
     function pwHelp() {
-        let up = (a, v) => advStat({...T.eq, z: {st: {[a]: v}}}).pw - ne.pw, t = {atk: 10, hp: 100, def: 10, lsp: 1}, A = Math.round(100 * ne.dps / 40), B = Math.round(100 * ne.ehp / 150);
-        return `<div class="ph"><h4>전투력은 이렇게 나옵니다</h4><p>때리는 힘과 버티는 힘을 곱해 제곱근을 냅니다. 그래서 한쪽만 올리는 것보다 둘을 고르게 올릴 때 더 잘 오릅니다.</p><div class="pf"><span>때리는 힘<b>${A.toLocaleString()}</b></span><i>×</i><span>버티는 힘<b>${B.toLocaleString()}</b></span><i>→ √ →</i><span>전투력<b>${ne.pw.toLocaleString()}</b></span></div>
-        <p><b>때리는 힘</b> 공격력 × 치명타 × (기본 공격 + 지금 낀 스킬 넷 + 에픽·세트 효과) × 모든 피해. 스킬을 바꾸면 전투력도 바뀝니다.</p><p><b>버티는 힘</b> 생명력 × 방어력 ÷ 받는 피해. 저항과 회복, 부활 효과도 들어갑니다.</p>
+        let up = (a, v) => advStat({...T.eq, z: {st: {[a]: v}}}).pw - ne.pw, t = {atk: 10, hp: 100, def: 10, lsp: 1}, A = ne.pa, B = ne.ps;
+        return `<div class="ph"><h4>전투력은 이렇게 나옵니다</h4><p>공격과 생존을 그대로 더합니다. 보통 공격이 7, 생존이 3쯤입니다. 때리는 힘이 두 배가 되면 공격도 두 배가 됩니다. 층마다 필요한 생존이 따로 있어서, 공격만 올리면 자동 사냥이 안 켜질 수 있습니다.</p><div class="pf"><span>공격<b>${A.toLocaleString()}</b></span><i>+</i><span>생존<b>${B.toLocaleString()}</b></span><i>=</i><span>전투력<b>${ne.pw.toLocaleString()}</b></span></div>
+        <p><b>공격</b> 공격력 × 치명타 × 공격 속도 × (기본 공격 + 지금 낀 스킬 넷) + 에픽·세트 효과, 여기에 모든 피해를 곱합니다. 스킬을 바꾸면 전투력도 바뀝니다.</p><p><b>생존</b> 생명력 × 방어력 ÷ 받는 피해. 저항과 회복, 부활 효과도 들어갑니다.</p>
         <h4>능력치 설명</h4>${Object.keys(DESC).map(a => { let v = t[a] || 10, u = up(a, v); return `<div class="dc"><span><b>${lm[a][0]}</b><small>${DESC[a]}</small></span><em class="${u > 0 ? "up" : ""}">${lm[a][0]} +${v}${lm[a][1]}<br>${u > 0 ? "전투력 +" + u.toLocaleString() : "전투력 그대로"}</em></div>` }).join("")}<p class="none">오른쪽 숫자는 지금 내 장비에서 그 능력치가 더 붙었을 때 전투력이 얼마나 오르는지입니다. 상한에 닿은 능력치는 오르지 않습니다.</p></div>`
     }
     // 도감 세부 정보: 기본 능력, 붙는 옵션, 수치 범위
     function codexTip(it, title, col, note) {
-        let lv = Math.max(1, DD() * 2), {s, q, ep} = it, em = 1, fx = ep ? fixOf(it) : [ROLE[s]], cnt = ["없음", "0~1개", "2개", "", "1개"][q], row = (a, r, anc) => `<p class="cr"><span>${lm[a][0]}</span><b>${rg(r[0], r[1], lm[a][1])}</b>${anc ? `<small>고대 ${rg(anc[0], anc[1], lm[a][1])}</small>` : ""}</p>`;
+        let lv = Math.max(1, DD() * 2), {s, q, ep} = it, em = 1, cnt = ["없음", "1~2개", "3개", "3개", "2개"][q], row = (a, r, anc) => `<p class="cr"><span>${lm[a][0]}</span><b>${rg(r[0], r[1], lm[a][1])}</b>${anc ? `<small>고대 ${rg(anc[0], anc[1], lm[a][1])}</small>` : ""}</p>`;
         advSel = null; Dt("tipB").innerHTML = `<div class="ih" style="--q:${col}"><span class="cell q${q}" style="--q:${col}">${icItem(it)}</span><div><b>${title}</b><small>${rn[q].n} ${s === "w" ? ARMED[it.wt] : zf[s]} · 레벨 ${lv} 기준 (${Zn0().s} ${k.depth}층)</small></div></div>${ep ? `<p class="fx">${EP[ep].d}</p>` : ""}
         <h4>기본 능력</h4>${baseRange(s, q, lv, em).map(([a, x, y], i) => row(a, [x, y], ep && baseRange(s, 3, lv, 1.15)[i].slice(1))).join("")}
-        ${q ? `<h4>늘 붙는 옵션 (수치만 랜덤)</h4>${fx.map(a => row(a, optRange(a, q, lv), ep && optRange(a, 3, lv, 1.15))).join("")}` : ""}
-        ${q ? ep ? "" : `<h4>더 붙는 옵션 ${cnt} (아래 가운데서)</h4><div class="crs">${OPOOL[s].map(a => row(a, optRange(a, q, lv))).join("")}</div>` : '<p class="none">노멀은 랜덤 옵션이 붙지 않습니다.</p>'}
+                ${q ? `<h4>랜덤 옵션 ${cnt} (아래 가운데서)</h4><div class="crs">${OPOOL[s].map(a => row(a, optRange(a, q, lv), ep && optRange(a, 3, lv, 1.15))).join("")}</div>` : '<p class="none">노멀은 랜덤 옵션이 붙지 않습니다.</p>'}
         ${q === 4 ? `<div class="st" style="--q:${col}"><b>${SETS[it.set].n} 세트 효과</b>${setRows(SETS[it.set])}</div>` : ""}<p class="none">${note || ""}깊은 층에서 나온 것일수록 수치가 커집니다.</p>`; Dt("tip").hidden = !1; Dt("tipB").scrollTop = 0
     }
     function codexPick(d) {
@@ -24444,7 +24460,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var swP = null; Dt("pane").addEventListener("pointerdown", e => { let b = FL.pk && e.target.closest(".bgi"); swP = b ? {x: e.clientX, y: e.clientY, on: 0, b, add: !FL.pk.has(b.dataset.id)} : null }); addEventListener("pointermove", e => { if (!swP || !FL.pk) return; if (!swP.on) { let dx = Math.abs(e.clientX - swP.x), dy = Math.abs(e.clientY - swP.y); if (dy > 10 && dy > dx) return void (swP = null); if (dx < 14) return; swP.on = 1; swT(swP.b) } let t = document.elementFromPoint(e.clientX, e.clientY), b = t && t.closest("#pane .bgi"); b && swT(b) }); addEventListener("pointerup", () => { if (swP && swP.on) { swSkip = performance.now(); pkRe() } swP = null }); addEventListener("pointercancel", () => { if (swP && swP.on) pkRe(); swP = null });
     var swSkip = 0, swT = b => { let x = advFind(b.dataset.id); if (!x || x.lk) return; swP.add ? FL.pk.add(x.id) : FL.pk.delete(x.id); b.classList.toggle("pk", swP.add) };
     function Ic() {
-        Dt("colL").innerHTML = LEFT.map(s => advCell(T.eq[s], s)).join(""); Dt("colR").innerHTML = RIGHT.map(s => advCell(T.eq[s], s)).join(""); Dt("pw").innerHTML = `${advEsc(AD.name)} <b>전투력 ${ne.pw.toLocaleString()}</b>`;
+        Dt("colL").innerHTML = LEFT.map(s => advCell(T.eq[s], s)).join(""); Dt("colR").innerHTML = RIGHT.map(s => advCell(T.eq[s], s)).join(""); Dt("pw").innerHTML = `${advEsc(AD.name)} <b>전투력 ${ne.pw.toLocaleString()}</b><small class="pwS">${pwSum()}</small>`;
         Dt("purse").innerHTML = `<span>금화 <b>${k.gold.toLocaleString()}</b></span><span>강화석 <b>${AD.stone.toLocaleString()}</b></span><span>보석 <b>${gemCount()}</b></span><button class="hq" data-a="note" aria-label="도움말">?</button>`; { let C = ["bag", "stat", "skill", "gem"], ch = C.includes(advTab); if (ch) advCh = advTab; document.querySelectorAll("#tabs [data-t]").forEach(b => b.classList.toggle("on", b.dataset.g ? ch : b.dataset.t === advTab)); Dt("sub").hidden = !ch; document.querySelectorAll("#sub [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === advTab)) }
         foldSet(); let P = Dt("pane"), b0 = [];
         if (advTab === "bag") P.innerHTML = bagHtml(), P.classList.toggle("pick", !!FL.pk);
@@ -24454,7 +24470,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         } else if (advTab === "skill") {
             let sl = AD.sl[T.cls]; P.innerHTML = `<p class="none">스킬을 누르면 네 칸 가운데 어디에 끼울지 고릅니다. 이미 낀 것을 누르면 빠집니다.</p><div class="r2"><button class="btn" data-a="skB">추천 스킬 끼우기</button></div><br>${skO(T.cls).map(i => { let s = SK[T.cls][i], lk = T.lv < s.lv, at = sl.indexOf(i); return `<button class="skl${lk ? " lk" : ""}${at >= 0 ? " on" : ""}" data-sk="${i}"${lk ? " disabled" : ""}><span class="si">${skI(i)}</span><span><b>${s.n}${s.sp ? ' <i class="spt">달리기</i>' : s.lv >= 90 ? ' <i class="spt ult">필살기</i>' : ""}</b><small>${lk ? `레벨 ${s.lv}에 열립니다` : `재사용 ${advCd(s).toFixed(1)}초${at >= 0 ? ` · ${at + 1}번 버튼` : ""}`}</small><p>${s.d}</p>${ne.sk && s.d.includes("공격력") ? `<small>내 스킬 피해 ${ne.sk}% 증가가 더해집니다</small>` : ""}</span></button>` }).join("")}${skTab()}`
         } else if (advTab === "gem") {
-            let L = gemList(); P.innerHTML = `<div class="r2"><button class="btn" data-a="gAll">입은 장비에 알아서 박기</button><button class="btn q" data-a="mg">모두 합치기</button></div><p class="none">같은 보석 셋이 한 단계 위 보석 하나가 됩니다. 장비를 눌러 '보석'에서 박으세요.</p><div class="gmr">${L.map(([t, l, c]) => `<button data-gm="${t + l}">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${["w", "a", "j"].map(p => GEMGN[p] + " " + lm[GEM[t].k[p][0]][0] + " +" + GEM[t].k[p][l] + "%").join("<br>")}</small><small>${c}개${c >= 3 && l < GEMMAX ? " · 눌러서 합치기" : ""}</small></button>`).join("") || '<p class="none">아직 보석이 없습니다. 정예와 보스, 상자에서 나옵니다.</p>'}</div>`
+            let L = gemList(); P.innerHTML = `<div class="r2"><button class="btn" data-a="gAll">입은 장비에 알아서 박기</button><button class="btn q" data-a="mg">모두 합치기</button></div><p class="none">같은 보석 셋이 한 단계 위 보석 하나가 됩니다. 장비를 눌러 '보석'에서 박으세요.</p><div class="gmr">${L.map(([t, l, c]) => `<button data-gm="${t + l}">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${GEMGK.map(p => GEMGN[p] + " " + lm[GEM[t].k[p][0]][0] + " +" + GEM[t].k[p][l] + "%").join("<br>")}</small><small>${c}개${c >= 3 && l < GEMMAX ? " · 눌러서 합치기" : ""}</small></button>`).join("") || '<p class="none">아직 보석이 없습니다. 정예와 보스, 상자에서 나옵니다.</p>'}</div>`
         } else if (advTab === "shop") P.innerHTML = shopTab();
         else if (advTab === "pet") P.innerHTML = petTab();
         else if (advTab === "book") P.innerHTML = codex();
@@ -24489,7 +24505,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         if (d.gj) { let j = +d.gj; if (gemJ === j && i.g[j]) { gemBack(i.g[j]); i.g[j] = null; advCalc(i); advRe2() } gemJ = gemJ === j ? -1 : j; return advTip(i, "gem") }
         if (d.gi) { let f = gemJ; if (f < 0) for (let j = 0; j < i.sk; j++) if (!i.g[j]) { f = j; break } if (f < 0) return advNote("바꿀 자리를 먼저 눌러 고르세요"); if (!(AD.gem[d.gi] > 0)) return; if (i.g[f]) gemBack(i.g[f]); gemJ = -1; AD.gem[d.gi]--; i.g[f] = {t: d.gi[0], l: +d.gi.slice(1)}; ee("item"); advCalc(i); advRe2(); advTip(i, "gem") }
         let a = d.a; if (!a) return;
-        if (a === "ti") { if (d.v === "gem") gemJ = -1; return advTip(i, d.v) } if (a === "wear") return wearOpen(); if (a === "wearP" || a === "wearS") { let n = wearDo(wearPlan(a === "wearS" ? +d.v : -1)); n && ee("item"); advRe2(); advTip(null); return advNote(n ? `${n}곳을 바꿔 입었습니다. 전투력 ${ne.pw.toLocaleString()}` : "이미 그렇게 입고 있습니다") }
+        if (a === "ti") { if (d.v === "gem") gemJ = -1; return advTip(i, d.v) } if (a === "wear") return wearOpen(); if (a === "wearP" || a === "wearS") { let n = wearDo(wearPlan(a === "wearS" ? +d.v : -1)); n && ee("item"); advRe2(); advTip(null); return advNote(n ? `${n}곳을 바꿔 입었습니다. 전투력 ${ne.pw.toLocaleString()} (공격 ${ne.pa.toLocaleString()} + 생존 ${ne.ps.toLocaleString()})` : "이미 그렇게 입고 있습니다") }
         if (a === "sellM") return sellOpen(); if (a === "autoS") { AD.sell = +d.v; advSave(); return sellOpen() } if (a === "sellQ") return sellQ(+d.v, b); if (a === "sellPick") { advTip(null); return pkAct("on") }
         if (a === "on") { Sc(i); ee("item"); advDress(advDK, T.eq); Ic(); advTip(i, tiTab); advSave() } if (a === "off") { T.eq[i.s] = null; T.bag.push(i); advRe2(); advTip(null) } if (a === "lock") { i.lk = i.lk ? 0 : 1; Ic(); advTip(i, tiTab); advSave() }
         if (a === "gem") gemJ = -1; if (a === "en" || a === "gem") advTip(i, a); if (a === "back") advTip(i);
@@ -24567,17 +24583,18 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let L = sellable(q); if (!L.length) return; if (q >= 3 && advArm !== "q" + q) { advArm = "q" + q; b.querySelector("small").textContent = "한 번 더 누르면 분해합니다"; return } advArm = 0;
         let [g, s] = salvage(L); ee("gold"); Ic(); uo(); advSave(); sellOpen(); advNote(`${L.length}개 분해: 강화석 +${s.toLocaleString()}, 금화 +${g.toLocaleString()}`)
     }
-    // 장비 창 칸: info 정보 · en 강화 · gem 보석 · more 더 보기
+    // 장비 창 칸: info 정보 · en 강화 · gem 보석 · op 옵션 다시 뽑기 · more 더 보기
     var tiTab = "info";
     function tiHtml(i, mode) {
-        let on = advOn(i), c = on ? null : T.eq[i.s], vs = c && usable(i), t = mode === "en" || mode === "gem" || mode === "more" ? mode : "info"; tiTab = t;
-        let tabs = [["info", "정보"], ["en", `강화 +${i.e}`], ...(i.sk ? [["gem", "보석"]] : []), ["more", "더 보기"]], P = "";
+        let on = advOn(i), c = on ? null : T.eq[i.s], vs = c && usable(i), t = mode === "en" || mode === "gem" || mode === "more" || mode === "op" && i.o.length ? mode : "info"; tiTab = t;
+        let tabs = [["info", "정보"], ["en", `강화 +${i.e}`], ...(i.sk ? [["gem", "보석"]] : []), ...(i.o.length ? [["op", "옵션"]] : []), ["more", "더 보기"]], P = "";
         if (t === "info") P = `${sameRow(i)}${on ? `<div class="oth">${otherList(i)}</div>` : vs ? cmpHtml(i, c) : `<p class="none">${usable(i) ? `${zf[i.s]} 자리가 비어 있습니다. 입으면 전투력 ${arr(advPw({...T.eq, [i.s]: i}) - ne.pw)}` : noUse(i)}</p>`}`;
         if (t === "en") { let mx = i.e >= ENMAX, [s, g] = mx ? [0, 0] : enCost(i), u = mx ? null : enUp(i), gp = Math.min(100, i.p || 0), dp = u ? on ? advPw({...T.eq, [i.s]: u}) - ne.pw : usable(i) ? itPw(u) - itPw(i) : 0 : 0;
             P = `<div class="enb"><b>강화 +${i.e}${mx ? " (최고)" : ` → +${i.e + 1}`}</b>${mx ? "" : `<div class="enl">${Object.keys(u.st).filter(a => u.st[a] !== i.st[a]).map(a => `<span>${lm[a][0]} ${r1(i.st[a]).toLocaleString()} → <b>${r1(u.st[a]).toLocaleString()}${lm[a][1]}</b></span>`).join("")}${dp > 0 ? `<span class="up">전투력 +${dp.toLocaleString()}</span>` : ""}</div>${ENP[i.e] < 100 ? `<div class="eng"><i style="width:${gp}%"></i><span>${gp >= 100 ? "이번에는 반드시 성공합니다" : `성공 확률 ${ENP[i.e]}% · 실패해도 게이지가 차고, 다 차면 반드시 됩니다`}</span></div>` : "<p>반드시 성공합니다.</p>"}<p>강화석 ${s} (가진 것 ${AD.stone.toLocaleString()}) · 금화 ${g.toLocaleString()}</p>`}</div>${mx ? "" : `<div class="r2"><button class="btn" data-a="enGo">강화하기</button>${i.e < 10 ? `<button class="btn q" data-a="enTen">+${i.e < 5 ? 5 : 10}까지 한 번에</button>` : ""}${ENP[i.e] < 100 ? `<button class="btn q" data-a="enDu">강화 가루 뿌리기<small>게이지 +20% · ${mtN("edst")}개 있음</small></button>` : ""}</div><p class="none">+5, +10, +15가 되면 한 번 더 크게 오르고 장비에 빛이 납니다.</p>`}` }
         if (t === "gem") { let L = gemList(); if (gemJ >= i.sk) gemJ = -1;
             P = `<p class="none">${GEMGN[GEMG(i.s)]}에 박으면 나는 효과입니다. 자리를 고르고 보석을 누르면 바로 바뀝니다. 언제든 공짜로 뺍니다.</p><div class="gmr">${Array.from({length: i.sk}, (_, j) => { let g = i.g[j]; return `<button data-gj="${j}" class="${gemJ === j ? "on" : ""}">${g ? icX("g" + g.t) + `<b style="color:${GEM[g.t].c}">${GEM[g.t].n} ${g.l}단계</b><small>${stTxt(...gemAt(g.t, g.l, i.s))}</small>` : `<i class="hole"></i><small>빈자리 ${j + 1}</small>`}</button>` }).join("")}</div><div class="r2">${i.g.some(Boolean) ? '<button class="btn q" data-a="gOut">모두 빼기</button>' : ""}<button class="btn q" data-a="gAuto">알아서 박기</button></div><div class="gmr">${L.map(([t, l, c]) => `<button data-gi="${t + l}">${icX("g" + t)}<b style="color:${GEM[t].c}">${GEM[t].n} ${l}단계</b><small>${stTxt(...gemAt(t, l, i.s))}</small><small>${c}개</small></button>`).join("") || '<p class="none">가진 보석이 없습니다. 정예와 보스, 상자에서 나옵니다.</p>'}</div>` }
-        if (t === "more") P = `<div class="tb">${i.q === 5 ? `<button class="btn q" data-a="carve">효과 새기기</button>` : (i.q === 3 ? `<button class="btn q" data-a="carve">효과 바꾸기<small>에픽 정수 ${CXN}개 (${mtN("ep")}개)</small></button>` : "") + (i.o.length ? `<button class="btn q" data-a="re">옵션 바꾸기<small>금화 ${advRe(i).toLocaleString()}</small></button>${i.o.length > 1 && (T.lv >= 20 || mtN("olk")) ? `<button class="btn q" data-a="kl">한 줄 지키고 바꾸기<small>옵션 보호 돌 ${mtN("olk")}개 있음</small></button>` : ""}${T.lv >= 20 || mtN("re") ? `<button class="btn q" data-a="rl">한 줄 재련<small>재련석 ${reCost(i)}</small></button>` : ""}` : "")}<button class="btn q" data-a="brag">자랑하기</button>${on ? "" : '<button class="btn q" data-a="stIn">보관함에</button>'}</div>`;
+        if (t === "op") P = `<p class="none">종류와 수치가 랜덤으로 다시 나옵니다. 뽑은 뒤 원래 것과 견줘 고르니 손해가 없습니다. 고유 효과는 바뀌지 않습니다.</p><div class="tb opb"><button class="btn" data-a="re">모두 다시 뽑기<small>금화 ${advRe(i).toLocaleString()} (가진 것 ${bigN(k.gold)})</small></button><button class="btn q" data-a="rl">한 줄만 다시 뽑기<small>재련석 ${reCost(i)}개 (${mtN("re")}개 있음)</small></button>${i.o.length > 1 ? `<button class="btn q" data-a="kl">한 줄 지키고 뽑기<small>옵션 보호 돌 1개 (${mtN("olk")}개 있음)</small></button>` : ""}</div><div class="opl">${i.o.map(o => opRow(i, o, 1)).join("")}</div>`;
+        if (t === "more") P = `<div class="tb">${i.q === 5 ? `<button class="btn q" data-a="carve">효과 새기기</button>` : (i.q === 3 ? `<button class="btn q" data-a="carve">효과 바꾸기<small>에픽 정수 ${CXN}개 (${mtN("ep")}개)</small></button>` : "")}<button class="btn q" data-a="brag">자랑하기</button>${on ? "" : '<button class="btn q" data-a="stIn">보관함에</button>'}</div>`;
         let F = `${on ? '<button class="btn q" data-a="off">벗기</button>' : usable(i) ? '<button class="btn" data-a="on">장착</button>' : ""}<button class="btn q" data-a="lock">${i.lk ? "잠금 풀기" : "잠그기"}</button>${on ? "" : `<button class="btn q" data-a="sell"${i.lk ? " disabled" : ""}><span>분해</span><small>${i.lk ? "잠금을 풀어야 합니다" : i.q === 5 ? myBack(i) : `강화석 ${advStone(i)} · 금화 ${advSell(i).toLocaleString()}`}</small></button>`}`;
         return `<div class="ti"><div class="tiL">${advHtml(i, c, 0, !!vs)}</div><div class="tiR"><div class="tiT">${tabs.map(([k, n]) => `<button data-a="ti" data-v="${k}" class="${t === k ? "on" : ""}">${n}</button>`).join("")}</div><div class="tiP">${P}</div></div><div class="tiF">${F}</div></div>`
     }
@@ -24591,7 +24608,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let v4 = p.i.some(i => i.q === 5) || Object.values(p.mt || {}).some(Boolean), B = [], by = v => B.push(v & 255), nu = v => { v = Math.max(0, Math.round(v)); while (v > 127) { by(v % 128 + 128); v = Math.floor(v / 128) } by(v) }, st = t => { let u = new TextEncoder().encode(t); nu(u.length); for (let c of u) by(c) };
         st(p.id); st(p.f); st(p.t); nu(p.g); nu(p.s); nu(p.i.length);
         for (let i of p.i) {
-            by(MSL.indexOf(i.s) | i.q << 4 | (i.an ? 128 : 0)); nu(i.lv); by(i.e || 0); if (i.s === "w") by(MCL.indexOf(i.wt || "k"));
+            by(MSL.indexOf(i.s) | i.q << 4 | (i.an ? 128 : 0)); nu(i.lv); by((i.e || 0) | (i.fi || 0) << 4); if (i.s === "w") by(MCL.indexOf(i.wt || "k"));
             if (i.q === 3) st(i.ep + (i.cx ? "," + i.cx : "")); else if (i.q === 4) by(i.set);
             let K = Object.keys(i.base); by(K.length); for (let a of K) by(MKEY.indexOf(a)), nu(i.base[a] * 10);
             by(i.o.length); for (let o of i.o) by(MKEY.indexOf(o.k)), nu(o.v * 10), by(Math.round(o.t));
@@ -24605,7 +24622,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         let B = mU64(b), at = 0, by = () => { if (at >= B.length) throw 0; return B[at++] }, nu = () => { let v = 0, m = 1, c; do { c = by(); v += (c & 127) * m; m *= 128 } while (c > 127); return v }, st = () => { let n = nu(), t = new TextDecoder().decode(B.slice(at, at + n)); at += n; return t };
         let p = {id: st(), f: st(), t: st(), g: nu(), s: nu(), i: [], pe: [], eg: [], gm: {}, mt: {}}, n = Math.min(nu(), MAILMAX);
         while (n--) {
-            let a = by(), i = {s: MSL[a & 15], q: a >> 4 & 7, base: {}, o: [], g: []}; if (a & 128) i.an = 1; i.lv = nu(); i.e = by(); if (v3) i.r = ITV; if (i.s === "w") i.wt = MCL[by()];
+            let a = by(), i = {s: MSL[a & 15], q: a >> 4 & 7, base: {}, o: [], g: []}; if (a & 128) i.an = 1; i.lv = nu(); { let b = by(); i.e = v3 ? b & 15 : b; if (v3 && b >> 4) i.fi = b >> 4 } if (v3) i.r = ITV; if (i.s === "w") i.wt = MCL[by()];
             if (i.q === 3) { [i.ep, i.cx] = st().split(","); i.n = (i.an ? "고대의 " : "") + (EP[i.ep] ? EP[i.ep].n : "") } else if (i.q === 4) { i.set = by(); i.n = SETS[i.set] ? (i.an ? "고대의 " : "") + SETS[i.set].n + "의 " + SETN[i.s] : "" } else if (!v3) { let x = by(); i.n = x === 255 ? st() : (i.q ? PRE[i.q][x] + " " : "") + NAMES[i.s === "w" ? "w" + i.wt : i.s][i.q] }
             for (let c = by(); c--;) { let a = MKEY[by()]; i.base[a] = nu() / (v3 ? 10 : 1) } for (let c = by(); c--;) { let k = MKEY[by()], v = nu() / (v3 ? 10 : 1), t = by(); i.o.push({k, v, t: t & 127, x2: t >> 7}) } for (let c = by(); c--;) { let x = by(); i.g.push(x ? {t: MGM[x - 1 >> 4], l: x - 1 & 15} : null) } if (v4 && i.q === 5) { i.tr = by(); let c = by(); if (c) i.cs = c - 1; let m = by(); if (m) i.m2 = MSL[m - 1] } p.i.push(i)
         }
@@ -24730,7 +24747,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     }
     /* ----- 관리자 화면 (12-26 새로 짬): 위 칸 고르기 → 아래 묶음 하나만 보임. 무엇이든 만들고, 내 캐릭터를 끝까지 키우고, 제한 없는 선물을 만든다 ----- */
     var admTab = "me", admBox = [], admGift = null;
-    var admGemOf = s => ({w: "r", a: "e", j: "d"})[GEMG(s)];
+    var admGemOf = s => ({w: "r", c: "s", a: "e", g: "r", j: "d"})[GEMG(s)];
     // 장비 하나 만들기. o: {q:"0"~"5"|"3a"|"4a", s, wt, lv, e, gl(보석 단계), gt(보석 종류), ep, set, tr, m2, cv(신화 새김 e<id>|s<i>)}
     function admMk(o) {
         let q = +o.q[0], an = o.q[1] === "a" ? 1 : 0, s = o.s, it;
@@ -24848,7 +24865,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         g.strokeStyle = col; g.lineWidth = 10; g.strokeRect(18, 18, W - 36, H - 36); g.textAlign = "left"; let F = (s, f = '"Black Han Sans"') => g.font = `${s}px ${f},"Noto Sans KR",sans-serif`;
         g.fillStyle = "#ffe3bd"; F(46); g.fillText("DREADNIGHT", 56, 92); g.textAlign = "right"; F(40); g.fillText(`${AD.name}  ${CLS[T.cls].n} ${T.lv}`, W - 56, 92); g.fillStyle = "rgba(10,5,8,.82)"; g.fillRect(44, 850, W - 88, H - 894); g.textAlign = "left";
         if (i) { g.fillStyle = col; F(72); g.fillText(i.n + (i.e ? " +" + i.e : ""), 80, 940, W - 160); g.fillStyle = "#c4a794"; F(34, '"Noto Sans KR"'); g.fillText(`${advGrade(i)} ${zf[i.s]}   레벨 ${i.lv}   옵션 품질 ${i.ql}`, 80, 994, W - 160); let y = 1052, L = [...Object.entries(i.base).map(([a, v]) => [stTxt(a, v), "#f6e7d8"]), ...i.o.map(o => [`${stTxt(o.k, o.v)}${o.x2 ? "  폭주 ×2" : o.t >= 97 ? "  최고" : ""}`, o.x2 ? "#ff9a3a" : o.t >= 90 ? "#ffe27a" : "#cfe0ff"])]; g.font = '600 38px "Noto Sans KR",sans-serif'; L.forEach(([t, cc], n) => { g.fillStyle = cc; g.fillText(t, n % 2 ? 560 : 80, y + (n >> 1) * 54, 440) }); y += Math.ceil(L.length / 2) * 54 + 8; g.fillStyle = col; g.font = '700 32px "Noto Sans KR",sans-serif'; g.fillText(i.ep ? fxTxt(i) : i.q === 4 ? `${SETS[i.set].n} 세트 ${Math.min(SETFULL, advSets(eq)[i.set])}/${SETFULL} 착용` : "", 80, y, W - 160) }
-        else { g.fillStyle = "#ffc658"; F(86); g.fillText("전투력 " + ne.pw.toLocaleString(), 80, 950, W - 160); g.font = '600 32px "Noto Sans KR",sans-serif'; SLOTS.forEach((s, n) => { let x = T.eq[s]; g.fillStyle = x ? advCol(x) : "#6a5a52"; g.fillText(`${zf[s]}  ${x ? x.n + (x.e ? " +" + x.e : "") : "없음"}`, n % 2 ? 560 : 80, 1020 + (n >> 1) * 54, 440) }) }
+        else { g.fillStyle = "#ffc658"; F(86); g.fillText("전투력 " + ne.pw.toLocaleString(), 80, 935, W - 160); g.fillStyle = "#e8d4b8"; g.font = '600 30px "Noto Sans KR",sans-serif'; g.fillText(`공격 ${ne.pa.toLocaleString()} + 생존 ${ne.ps.toLocaleString()}`, 80, 978, W - 160); g.font = '600 32px "Noto Sans KR",sans-serif'; SLOTS.forEach((s, n) => { let x = T.eq[s]; g.fillStyle = x ? advCol(x) : "#6a5a52"; g.fillText(`${zf[s]}  ${x ? x.n + (x.e ? " +" + x.e : "") : "없음"}`, n % 2 ? 560 : 80, 1020 + (n >> 1) * 54, 440) }) }
         // 파일을 먼저 다 만든 뒤에 화면을 연다: 누르자마자 바로 보낼 수 있어야 휴대폰이 공유 창을 열어 준다
         let u = c.toDataURL("image/jpeg", .9), b = atob(u.slice(u.indexOf(",") + 1)), a = new Uint8Array(b.length); for (let n = 0; n < b.length; n++) a[n] = b.charCodeAt(n);
         AD.blob = new Blob([a], {type: "image/jpeg"}); Dt("bragI").src = u; Dt("bragT").textContent = ""; Dt("brag").hidden = !1; Dt("note").className = ""
@@ -25022,7 +25039,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     // 시련 잠금: 21층은 이야기 2막, 26층은 3막을 끝내야 열린다. 필요한 막 번호를 돌려준다(0이면 열림). 이미 21층을 넘은 기록과 이야기가 아직 없는 무대는 잠그지 않는다
     var stLock = (d, z = k.zone) => !STA[z] ? 0 : d >= 26 && stBest(z) < 3 ? 3 : d >= 21 && (AD.mx[z] || 1) < 22 && stBest(z) < 2 ? 2 : 0;
 
-    var aURL = n => `a/${n}.webp?v=2467e500`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
+    var aURL = n => `a/${n}.webp?v=58cbe99f`, stRel = () => Object.values(ST().relics).filter(Boolean).length, stN = () => ST().act.ice;
     document.body.insertAdjacentHTML("beforeend", `<div id="stn" hidden></div><div id="sty" hidden role="dialog" aria-label="이야기"><div id="syB"></div><div id="syL" hidden></div><canvas id="syC"></canvas><img id="syP" alt="" hidden><div id="syV"></div><div id="syF"></div><div id="syR"></div><div id="syX"><b id="syN"></b><p id="syT" aria-live="polite"></p><div id="syA"></div><i id="syM">▼</i></div><button id="syS" class="btn q" hidden>건너뛰기</button></div><div id="stT" role="status"></div>`);
     Dt("goal").insertAdjacentHTML("afterend", '<div id="stq"></div>');
 
@@ -25312,8 +25329,8 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var bossNm = (z, d) => bossOf(z, d);
     // 시련에 들어가기 전: 이기기 어려운 층이면 먼저 알리고 알맞은 층을 권한다
     function trialGo(z = k.zone, d) {
-        if (z !== k.zone) zonePick(z); if (d) k.depth = d; let go = () => { stOn = 0; Cn.start(); Vm(); goFloor(k.depth) }, need = reqAt(k.depth), f = recF(k.zone); if (ne.pw >= need * .75 || f >= k.depth && ne.pw >= reqAt(1)) return go();
-        gDlg(`<h3>${Zn0().s} ${k.depth}층은 아직 버겁습니다</h3><p>권장 전투력 <b>${bigN(need)}</b>, 지금은 <b class="dn">${bigN(ne.pw)}</b>입니다. 맞으면 훨씬 아프고 때려도 덜 들어갑니다.</p>${f < k.depth ? gB("ok", `알맞은 ${f}층으로 가기`) : ""}${gB("go", "그래도 도전하기", 1)}${gB("x", "돌아가기", 1)}`, {ok: () => { k.depth = f; advSave(); go() }, go})
+        if (z !== k.zone) zonePick(z); if (d) k.depth = d; let go = () => { stOn = 0; Cn.start(); Vm(); goFloor(k.depth) }, need = reqAt(k.depth), f = recF(k.zone); if (pwOk(need * .75) || f >= k.depth && ne.pw >= reqAt(1)) return go();
+        gDlg(`<h3>${Zn0().s} ${k.depth}층은 아직 버겁습니다</h3><p>권장 전투력 <b>${bigN(need)}</b>, 지금은 <b class="dn">${bigN(ne.pw)}</b>입니다. ${pwSum()}</p><p>${pwWhy(need) || "조금 모자랍니다"}. 맞으면 훨씬 아픕니다.</p>${f < k.depth ? gB("ok", `알맞은 ${f}층으로 가기`) : ""}${gB("go", "그래도 도전하기", 1)}${gB("x", "돌아가기", 1)}`, {ok: () => { k.depth = f; advSave(); go() }, go})
     }
 
     /* ----- 다음 할 일: 큰 단추 하나 ----- */
@@ -25327,7 +25344,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         // 지금 무대에서 아직 못 깬 층이 할 만하면 그 층, 모자라면 알맞은 층에서 장비 모으기
         let zs = [k.zone, ...ZK.filter(z => z !== k.zone)]; for (let z of zs) { let d = AD.mx[z] || 1; if (clr(z, LASTF)) continue; if (canAuto(d, z) && !stLock(d, z)) return {t: `${STG[z].n} ${d}층`, s: `아직 정복하지 못한 층입니다 · 권장 ${bigN(reqAt(d, z))}`, go: () => trialGo(z, d)} }
         if (q && a < 5) return {t: q.t, s: "이야기", go: stOpen};
-        let z = k.zone, f = recF(z); return {t: `${STG[z].n} ${f}층에서 장비 모으기`, s: AD.mx[z] > f ? `${f + 1}층까지 전투력 ${bigN(Math.max(0, reqAt(f + 1, z) - ne.pw))} 남았습니다` : "좋은 장비를 모아 봅시다", go: () => trialGo(z, f)}
+        let z = k.zone, f = recF(z); return {t: `${STG[z].n} ${f}층에서 장비 모으기`, s: AD.mx[z] > f && pwWhy(reqAt(f + 1, z)) ? `${f + 1}층에 가려면 ${pwWhy(reqAt(f + 1, z))}` : "좋은 장비를 모아 봅시다", go: () => trialGo(z, f)}
     }
     var NXT = [];      // 다른 기능이 권할 일을 끼워 넣는 곳
 
@@ -25353,7 +25370,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
         // 모드 화면: 맨 위 한 칸이 이어 하기, 아래는 모두 같은 크기
         if (v === "chal") {
             let q = nextDo(), L = [...CHL].sort((a, b) => CHO.indexOf(a.id) - CHO.indexOf(b.id));
-            return `<div class="md0"><p>${who} · ${CLS[T.cls].n} 레벨 ${T.lv}</p><p>전투력 <b>${bigN(ne.pw)}</b></p></div><button class="nx1" data-hb="next"><small>이어 하기</small><b>${q.t}</b><em>${q.s}</em></button><div class="chl big">${L.map(c => { let lk = T.lv < c.lv || c.lk && c.lk(), u = c.u && !lk ? c.u() : 0; return `<button class="mode${lk ? " lk" : ""}" data-hb="c:${c.id}"${lk ? " disabled" : ""} style="background-image:url(${aURL(typeof c.im === "function" ? c.im() : c.im)})"><b>${c.n}</b><small>${T.lv < c.lv ? `레벨 ${c.lv}에 열립니다` : lk || c.d()}</small>${MRW[c.id] && !lk ? `<small class="rw">얻는 것: ${MRW[c.id]}</small>` : ""}${u ? `<u>${u}</u>` : ""}</button>` }).join("")}</div><div class="hb5"><button data-hb="hero"><b>영웅</b></button><button data-hb="bag"><b>가방</b>${T.bag.some(advBest) ? "<u>▲</u>" : ""}</button><button data-hb="pet"><b>펫</b>${petTodo() ? "<u>▲</u>" : ""}</button><button data-hb="m:mail"><b>우편함</b>${mailN() ? `<u>${mailN()}</u>` : ""}</button><button data-hb="more"><b>더보기</b>${acN() ? `<u>${acN()}</u>` : ""}</button></div>`
+            return `<div class="md0"><p>${who} · ${CLS[T.cls].n} 레벨 ${T.lv}</p><p>전투력 <b>${bigN(ne.pw)}</b><small class="pwS">${pwSum()}</small></p></div><button class="nx1" data-hb="next"><small>이어 하기</small><b>${q.t}</b><em>${q.s}</em></button><div class="chl big">${L.map(c => { let lk = T.lv < c.lv || c.lk && c.lk(), u = c.u && !lk ? c.u() : 0; return `<button class="mode${lk ? " lk" : ""}" data-hb="c:${c.id}"${lk ? " disabled" : ""} style="background-image:url(${aURL(typeof c.im === "function" ? c.im() : c.im)})"><b>${c.n}</b><small>${T.lv < c.lv ? `레벨 ${c.lv}에 열립니다` : lk || c.d()}</small>${MRW[c.id] && !lk ? `<small class="rw">얻는 것: ${MRW[c.id]}</small>` : ""}${u ? `<u>${u}</u>` : ""}</button>` }).join("")}</div><div class="hb5"><button data-hb="hero"><b>영웅</b></button><button data-hb="bag"><b>가방</b>${T.bag.some(advBest) ? "<u>▲</u>" : ""}</button><button data-hb="pet"><b>펫</b>${petTodo() ? "<u>▲</u>" : ""}</button><button data-hb="m:mail"><b>우편함</b>${mailN() ? `<u>${mailN()}</u>` : ""}</button><button data-hb="more"><b>더보기</b>${acN() ? `<u>${acN()}</u>` : ""}</button></div>`
         }
         if (v === "more") return `<p class="mt"><b>더보기</b></p><div class="mor">${MOR.map(m => { let u = m.u && m.u(); return `<button class="btn q" data-hb="m:${m.id}">${m.n}${u ? ` <u>${u}</u>` : ""}</button>` }).join("")}</div>${bk("home")}`;
         if (v === "raid") return raidView() + bk("hunt");
@@ -25436,7 +25453,7 @@ ${W ? "{float up=inverseTransformDirection(normal,viewMatrix).y;float s=smoothst
     var NOTE = [
         ["움직이기와 싸우기", "왼쪽을 밀면 걷고, 오른쪽 큰 단추로 때립니다. 화살표 단추는 구르기입니다. 구르는 동안에는 맞지 않습니다. 물약은 생명력을 채우고, 아홉 개까지 듭니다. 바닥에 빛나는 자리가 생기면 그 자리에서 나오세요."],
         ["자동 사냥", "내 전투력이 그 층의 권장 전투력을 넘으면 자동 사냥을 켤 수 있습니다. 이기면 할 만한 층까지 스스로 내려갑니다. 두 번 지면 한 층 올라가서 사냥합니다."],
-        ["전투력", "때리는 힘과 버티는 힘을 곱해 셉니다. 한쪽만 올리면 잘 오르지 않습니다. 능력치 칸에서 무엇을 올리면 얼마나 오르는지 볼 수 있습니다."],
+        ["전투력", "공격과 생존을 더한 값입니다. 공격력, 치명타, 공격 속도가 공격을, 생명력, 방어력, 저항이 생존을 올립니다. 층마다 필요한 생존도 있습니다. 능력치 칸에서 무엇을 올리면 얼마나 오르는지 볼 수 있습니다."],
         ["장비 등급", "노멀, 매직, 유니크, 에픽, 세트가 있습니다. 에픽은 눈에 보이는 특별한 효과가 있고, 세트는 둘, 넷, 여섯을 모을 때마다 효과가 붙습니다. 여섯을 다 입으면 스킬을 쓸 때 세트의 힘이 터집니다. 장비는 레벨 단계마다 크게 세집니다. 옛 에픽보다 새 유니크가 나을 때도 있습니다."],
         ["강화", "+10까지는 거의 바로 되고, 그 위는 실패할 때마다 게이지가 찹니다. 다 차면 반드시 됩니다. 장비는 부서지거나 내려가지 않습니다. 강화는 새 장비로 이어지지 않으니, 오래 쓸 장비에 쓰세요."],
         ["에픽 효과 바꾸기", "에픽 장비의 특별한 효과를 다른 효과로 바꿀 수 있습니다. 가방에서 에픽을 누르고 '효과 바꾸기'를 고르세요. 한 번이라도 얻어 본, 같은 부위의 에픽 효과만 나옵니다. 장비 하나에 효과는 하나이고 원래 효과는 사라집니다. 에픽 정수 다섯 개가 들고, 정수는 쓰지 않는 에픽이나 세트를 분해하면 나옵니다."],
@@ -25812,7 +25829,7 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
         if (play && k.sp === "exp" && !t.exp2 && HR.length > 1) return tuRun("exp2", M([{w: "tar", t: "왼쪽에 동료의 생명력이 보인다. 하나가 쓰러지면 곁에 3초 서서 일으켜라."}, {w: "tar", t: "보스가 사슬로 묶거든 그 사슬부터 부숴라. 묶인 사람은 스스로 못 푼다."}], ["play"]))
     });
     /* ===== 신화 장비 · 사냥꾼의 집 · 의뢰 · 재련 · 꺼 둔 보상 (전면 개편 2차) =====
-       신화(q 5)는 부위와 레벨만으로 수치가 정해진다. 그래서 입은 사람 레벨을 따라 100 단계까지 저절로 자란다 (mythGrow).
+       신화(q 5)도 옵션 네 줄의 종류와 수치가 랜덤이다(12-28). 입은 사람 레벨을 따라 100 단계까지 저절로 자라고, 그때 옵션 종류와 별점은 그대로다 (mythGrow).
        새겨 넣기: ep 에픽 효과 하나, 또는 cs 세트 한 조각으로 친다. tr 초월 단계(0~5) */
     var MY = {
         wk: {n: "맹세를 끊는 대검", d: "네 번째 공격마다 별빛 칼날이 앞을 모두 가르며 날아갑니다 (공격력 500%)"},
@@ -25834,7 +25851,12 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     function mythMake(s, o = {}, lv = T.lv) {
         let it = {id: o.id || advId(), r: ITV, s, q: 5, lv: mythLv(lv), base: {}, o: [], e: o.e | 0, g: [], lk: 1, tr: po(o.tr | 0, 0, 5)}; if (s === "w") it.wt = CLS[o.wt] ? o.wt : T.cls; if (o.p) it.p = o.p;
         if (o.ep && EP[o.ep] && EP[o.ep].s === s && (!EP[o.ep].c || EP[o.ep].c === it.wt)) it.ep = o.ep; else if (o.cs !== void 0 && o.cs !== null && SETS[o.cs] && SETN[s]) it.cs = +o.cs; it.n = myOf(it).n + (it.tr ? " " + "★".repeat(it.tr) : ""); { let M2 = SLOTS.filter(x => x !== s); it.m2 = M2.includes(o.m2) ? o.m2 : um(M2) }
-        for (let [a, , y] of baseRange(s, 5, it.lv, emul(it))) it.base[a] = y; for (let a of [ROLE[s], ...OPOOL[s].slice(0, 3)]) it.o.push({k: a, v: optRange(a, 5, it.lv, emul(it))[1], t: 100, x2: 0});
+        // 기본 능력도 신화마다 조금 다르다. bq 0~100. 옛 신화와 선물 코드에는 없으므로 적힌 수치에서 되짚는다
+        let BR = baseRange(s, 5, it.lv, emul(it)); it.bq = advNum(o.bq, 0, 100, -1); if (it.bq < 0) it.bq = o.base && o.base[BR[0][0]] && o.lv ? Math.round(po((o.base[BR[0][0]] - BR[0][1]) / Math.max(1e-9, BR[0][2] - BR[0][1]), .3, 1) * 100) : 40 + (Math.random() * 61 | 0);
+        for (let [a, x, y] of BR) it.base[a] = FLAT[a] ? Math.round(x + (y - x) * it.bq / 100) : Math.round((x + (y - x) * it.bq / 100) * 10) / 10;
+        // 갖고 있던 옵션은 종류와 별점을 지킨다. 옛 신화(네 줄 모두 최고치)는 지금 범위의 같은 세기(55)로 친다
+        let O = (Array.isArray(o.o) ? o.o : []).filter(x => x && OPT[x.k]).slice(0, 4), old = O.length === 4 && O.every(x => x.t === 100); it.fi = advNum(o.fi, 1, 15, 0) | 0 || (O.length ? 0 : fxRoll(5));
+        it.o = O.length ? O.map(x => optAt(x.k, it, old ? 55 : advNum(x.t, 0, 100, 50))) : optKeys(it).map(k0 => advRoll(k0, it));
         advCalc(it); it.g = Array.from({length: it.sk}, (_, j) => { let g = (o.g || [])[j]; return g && GEM[g.t] ? {t: g.t, l: advNum(g.l, 1, GEMMAX, 1) | 0} : null }); advCalc(it); return it
     }
     // 두 번째 고유 효과(다른 부위 신화의 효과 하나)와 신화 분해 때 돌려받는 것
@@ -25845,29 +25867,29 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     /* ----- 고유 효과. 세는 값은 T 에 둔다 (원정에서 사람마다 따로 센다) ----- */
     var ZC = [2.8, .7, 1.4], ZE = {pr: 1, noLs: 1, kb: 3}, mythT = i => Me.filter(m => alive(m) && m.st !== "spawn" && qn(m, T) < i).sort((a, b) => qn(a, T) - qn(b, T));
     function mythAtk(tg) {
-        if (!ne.fx.zw || (T.zw = (T.zw || 0) + 1) < 4) return; T.zw = 0; let a = ne.atk;
+        if (!ne.fx.zw || (T.zw = (T.zw || 0) + 1) < 4) return; T.zw = 0; let a = ne.atk * ne.fx.zw;
         if (T.cls === "k") { shot({a: T.face, sp: 17, l: .8, d: a * 5, pierce: 1, r: 1.7, sz: 2.2, c: ZC, e: {...ZE, kb: 6}}); Nt.trail(T.x, 1.1, T.z, T.face, 3, 4.4, 0xff6a9a, .35, .1, !1); ee("crit") }
         if (T.cls === "m") { let p = tg ? {x: tg.x, z: tg.z} : ahead(4); for (let j = 0; j < 16; j++) Nt.spark(p.x + Ot(-.3, .3), 13 - j * .3, p.z + Ot(-.3, .3), {vy: -26, g: 0, dr: 0, l: .42, s: 1.2, c: ZC}); da(.38, () => { vfxS(p, 4.2); hitR(p.x, p.z, 4.2, a * 5, {...ZE, kb: 7}) }) }
         if (T.cls === "r") { for (let j = -3; j <= 3; j++) shot({ar: 1, a: T.face + j * .3, sp: 19, l: 1.1, d: a * .9, home: 9, r: .5, c: ZC, e: ZE}); ee("bow") }
     }
     var vfxS = (p, r) => { Nt.blast(p.x, p.z, r * 1.15, ZC, .6); Nt.crack(p.x, p.z, r * .8, 1.6); Nt.burst(p.x, .5, p.z, 34, {sp: 9, up: 1.3, l: .7, s: .3, c: ZC}); ee("boom"); Rn(.4) };
-    function mythSkill() { if (!ne.fx.zh) return; for (let x of ["s0", "s1", "s2", "s3"]) T.cd[x] = Math.max(0, T.cd[x] - 1); let x = T.x, z = T.z; da(.25, () => { Nt.blast(x, z, 4.4, ZC, .5); hitR(x, z, 4.4, ne.atk * 1.2, ZE) }) }
+    function mythSkill() { if (!ne.fx.zh) return; for (let x of ["s0", "s1", "s2", "s3"]) T.cd[x] = Math.max(0, T.cd[x] - 1); let x = T.x, z = T.z; da(.25, () => { Nt.blast(x, z, 4.4, ZC, .5); hitR(x, z, 4.4, ne.atk * 1.2 * (ne.fx.zh || 1), ZE) }) }
     function mythHit(i, e, cr) {
         let F = ne.fx; if (e.pr) return;
-        if (cr && F.zg && (T.zg = (T.zg || 0) + 1) >= 5) { T.zg = 0; let a = Math.atan2(i.x - T.x, i.z - T.z), x = T.x, z = T.z; for (let j = 1; j < 6; j++) da(j * .05, () => { let p = {x: x + Math.sin(a) * j * 1.7, z: z + Math.cos(a) * j * 1.7}; Nt.crack(p.x, p.z, 1.7, 1.5); Nt.burst(p.x, .2, p.z, 8, {sp: 5, up: 1.6, l: .5, s: .28, c: ZC}) }); da(.1, () => { ee("boom"); for (let m of [...Me]) { let c = m.x - x, h = m.z - z, y = c * Math.sin(a) + h * Math.cos(a); y > 0 && y < 9.5 && Math.abs(c * Math.cos(a) - h * Math.sin(a)) < 1.5 + m.r && ya(m, ne.atk * 3, ZE) } }) }
-        if (F.zr && (i.el || i.k.big) && (T.zr = (T.zr || 0) + 1) >= 10) { T.zr = 0; let q = i; da(.12, () => { if (!alive(q)) return; for (let j = 0; j < 14; j++) Nt.spark(q.x, 12 - j * .5, q.z, {vy: -24, g: 0, dr: 0, l: .35, s: 1, c: [2.8, 2, .6]}); Nt.blast(q.x, q.z, 3, [2.8, 2, .6], .5); ee("crit"); ya(q, ne.atk * 7, ZE) }) }
+        if (cr && F.zg && (T.zg = (T.zg || 0) + 1) >= 5) { T.zg = 0; let a = Math.atan2(i.x - T.x, i.z - T.z), x = T.x, z = T.z; for (let j = 1; j < 6; j++) da(j * .05, () => { let p = {x: x + Math.sin(a) * j * 1.7, z: z + Math.cos(a) * j * 1.7}; Nt.crack(p.x, p.z, 1.7, 1.5); Nt.burst(p.x, .2, p.z, 8, {sp: 5, up: 1.6, l: .5, s: .28, c: ZC}) }); da(.1, () => { ee("boom"); for (let m of [...Me]) { let c = m.x - x, h = m.z - z, y = c * Math.sin(a) + h * Math.cos(a); y > 0 && y < 9.5 && Math.abs(c * Math.cos(a) - h * Math.sin(a)) < 1.5 + m.r && ya(m, ne.atk * 3 * F.zg, ZE) } }) }
+        if (F.zr && (i.el || i.k.big) && (T.zr = (T.zr || 0) + 1) >= 10) { T.zr = 0; let q = i; da(.12, () => { if (!alive(q)) return; for (let j = 0; j < 14; j++) Nt.spark(q.x, 12 - j * .5, q.z, {vy: -24, g: 0, dr: 0, l: .35, s: 1, c: [2.8, 2, .6]}); Nt.blast(q.x, q.z, 3, [2.8, 2, .6], .5); ee("crit"); ya(q, ne.atk * 7 * F.zr, ZE) }) }
         if (F.zn && i.kind === "boss" && (T.zq = (T.zq || 0) + 1) >= 12) { T.zq = 0; mythSoul(i) }
     }
-    function mythSoul(i) { if (!ne.fx.zn) return; T.zn = (T.zn || 0) + 1; Nt.spark(i.x, 1.2, i.z, {vx: (T.x - i.x) * 1.6, vz: (T.z - i.z) * 1.6, g: 0, dr: 0, l: .6, s: .7, c: [1.2, 1.6, 2.8]}); if (T.zn >= 8) { T.zn = 0; let p = {x: T.x, z: T.z}; da(.1, () => { vfxS(p, 5.5); hitR(p.x, p.z, 5.5, ne.atk * 6, {...ZE, kb: 8}) }) } }
+    function mythSoul(i) { if (!ne.fx.zn) return; T.zn = (T.zn || 0) + 1; Nt.spark(i.x, 1.2, i.z, {vx: (T.x - i.x) * 1.6, vz: (T.z - i.z) * 1.6, g: 0, dr: 0, l: .6, s: .7, c: [1.2, 1.6, 2.8]}); if (T.zn >= 8) { T.zn = 0; let p = {x: T.x, z: T.z}; da(.1, () => { vfxS(p, 5.5); hitR(p.x, p.z, 5.5, ne.atk * 6 * (ne.fx.zn || 1), {...ZE, kb: 8}) }) } }
     // 막았으면 참. 피해를 받기 전에 부른다
-    function mythHurt() { if (!ne.fx.za || T.za > 0) return !1; T.za = 10; T.inv = .6; ro(T.x, 2.8, T.z, "별의 장막", "#ff9ab8", 1.2); vfxS(T, 4); for (let m of [...Me]) qn(m, T) < 4 + m.r && ya(m, ne.atk * 4, {...ZE, kb: 7}); return !0 }
-    function mythRoll() { if (!ne.fx.zp) return; let p = {x: T.x, z: T.z, t: 0}, f = () => { for (let j = 0; j < 8; j++) { let a = Ot(0, 6.28), r = 3.6; Nt.spark(p.x + Math.cos(a) * r, Ot(.3, 1.6), p.z + Math.sin(a) * r, {vx: -Math.cos(a) * 7, vz: -Math.sin(a) * 7, g: 0, l: .4, s: .4, c: ZC}) } for (let m of Me) if (alive(m) && m.kind !== "boss" && !m.dum) { let d = qn(m, p); if (d < 5 && d > .8) { m.x -= (m.x - p.x) / d * .5; m.z -= (m.z - p.z) / d * .5 } } if (++p.t < 6) return da(.14, f); vfxS(p, 3.8); hitR(p.x, p.z, 3.8, ne.atk * 3.5, {...ZE, kb: 6}) }; da(.1, f) }
+    function mythHurt() { if (!ne.fx.za || T.za > 0) return !1; T.za = 10; T.inv = .6; ro(T.x, 2.8, T.z, "별의 장막", "#ff9ab8", 1.2); vfxS(T, 4); for (let m of [...Me]) qn(m, T) < 4 + m.r && ya(m, ne.atk * 4 * ne.fx.za, {...ZE, kb: 7}); return !0 }
+    function mythRoll() { if (!ne.fx.zp) return; let p = {x: T.x, z: T.z, t: 0}, f = () => { for (let j = 0; j < 8; j++) { let a = Ot(0, 6.28), r = 3.6; Nt.spark(p.x + Math.cos(a) * r, Ot(.3, 1.6), p.z + Math.sin(a) * r, {vx: -Math.cos(a) * 7, vz: -Math.sin(a) * 7, g: 0, l: .4, s: .4, c: ZC}) } for (let m of Me) if (alive(m) && m.kind !== "boss" && !m.dum) { let d = qn(m, p); if (d < 5 && d > .8) { m.x -= (m.x - p.x) / d * .5; m.z -= (m.z - p.z) / d * .5 } } if (++p.t < 6) return da(.14, f); vfxS(p, 3.8); hitR(p.x, p.z, 3.8, ne.atk * 3.5 * (ne.fx.zp || 1), {...ZE, kb: 6}) }; da(.1, f) }
     function mythTick(i) {
         let F = ne.fx; if (T.st === "dead") return; T.za = (T.za || 0) - i; T.zb = (T.zb || 0) - i;
         if (F.za && T.za <= 0) { let a = qr.value * 2; for (let n = 0; n < 2; n++) Nt.spark(T.x + Math.cos(a + n * 3.14) * 1.1, 1.1 + Math.sin(a * 1.7) * .6, T.z + Math.sin(a + n * 3.14) * 1.1, {sp: .1, g: 0, l: .3, s: .34, c: ZC}) }
-        if (F.zs) { let a = (T.zA = (T.zA || 0) + i * 1.8); for (let n = 0; n < 2; n++) for (let j = 0; j < 3; j++) Nt.spark(T.x + Math.cos(a + n * 3.14) * 1.5, 1 + j * .45, T.z + Math.sin(a + n * 3.14) * 1.5, {sp: .05, g: 0, l: .14, s: .34 - j * .07, c: [1.3, 1.6, 2.8]}); if ((T.zs = (T.zs || 0) - i) < 0) { let L = mythT(8).slice(0, 2); if (L.length) { T.zs = 1.6; for (let m of L) { let dx = m.x - T.x, dz = m.z - T.z; for (let j = 0; j < 9; j++) Nt.spark(T.x + dx * j / 9, 1.3, T.z + dz * j / 9, {sp: .2, g: 0, l: .3, s: .5, c: [1.3, 1.6, 2.8]}); Nt.trail(m.x, 1.2, m.z, Ot(0, 6), 4, 1.8, 0xb8c8ff, .2, .3); ya(m, ne.atk * 1.7, ZE) } ee("swing") } else T.zs = .3 } }
-        if (F.zb && T.zb <= 0 && T.hp > 0 && T.hp < ne.hp * .35) { T.zb = 40; xm(ne.hp * .35); Nt.blast(T.x, T.z, 8, [1.2, 1, 2.8], 1); Nt.safe(T.x, T.z, 8, .8); ee("level"); ro(T.x, 3, T.z, "시간이 멈췄다", "#c8b8ff", 1.4); for (let m of Me) if (alive(m) && qn(m, T) < 8) m.slow = Math.max(m.slow, 4), m.kind === "boss" || (m.stun = Math.max(m.stun, 3)) }
-        if (F.zf) { let d = Math.hypot(T.x - (T.zx || 0), T.z - (T.zz || 0)); if (d > 4) { T.zx = T.x; T.zz = T.z; if (d < 9) { let L = mythT(9), p = L[0] ? {x: L[0].x, z: L[0].z} : null; if (p) { for (let j = 0; j < 8; j++) Nt.spark(p.x + 2 - j * .1, 8 - j * .35, p.z + 2 - j * .1, {vx: -7, vz: -7, vy: -24, g: 0, l: .34, s: .6, c: ZC}); da(.32, () => { Nt.blast(p.x, p.z, 2.4, ZC, .4); hitR(p.x, p.z, 2.4, ne.atk * 2, ZE) }) } } } }
+        if (F.zs) { let a = (T.zA = (T.zA || 0) + i * 1.8); for (let n = 0; n < 2; n++) for (let j = 0; j < 3; j++) Nt.spark(T.x + Math.cos(a + n * 3.14) * 1.5, 1 + j * .45, T.z + Math.sin(a + n * 3.14) * 1.5, {sp: .05, g: 0, l: .14, s: .34 - j * .07, c: [1.3, 1.6, 2.8]}); if ((T.zs = (T.zs || 0) - i) < 0) { let L = mythT(8).slice(0, 2); if (L.length) { T.zs = 1.6; for (let m of L) { let dx = m.x - T.x, dz = m.z - T.z; for (let j = 0; j < 9; j++) Nt.spark(T.x + dx * j / 9, 1.3, T.z + dz * j / 9, {sp: .2, g: 0, l: .3, s: .5, c: [1.3, 1.6, 2.8]}); Nt.trail(m.x, 1.2, m.z, Ot(0, 6), 4, 1.8, 0xb8c8ff, .2, .3); ya(m, ne.atk * 1.7 * F.zs, ZE) } ee("swing") } else T.zs = .3 } }
+        if (F.zb && T.zb <= 0 && T.hp > 0 && T.hp < ne.hp * .35) { T.zb = 40; xm(ne.hp * .35 * F.zb); Nt.blast(T.x, T.z, 8, [1.2, 1, 2.8], 1); Nt.safe(T.x, T.z, 8, .8); ee("level"); ro(T.x, 3, T.z, "시간이 멈췄다", "#c8b8ff", 1.4); for (let m of Me) if (alive(m) && qn(m, T) < 8) m.slow = Math.max(m.slow, 4), m.kind === "boss" || (m.stun = Math.max(m.stun, 3)) }
+        if (F.zf) { let d = Math.hypot(T.x - (T.zx || 0), T.z - (T.zz || 0)); if (d > 4) { T.zx = T.x; T.zz = T.z; if (d < 9) { let L = mythT(9), p = L[0] ? {x: L[0].x, z: L[0].z} : null; if (p) { for (let j = 0; j < 8; j++) Nt.spark(p.x + 2 - j * .1, 8 - j * .35, p.z + 2 - j * .1, {vx: -7, vz: -7, vy: -24, g: 0, l: .34, s: .6, c: ZC}); da(.32, () => { Nt.blast(p.x, p.z, 2.4, ZC, .4); hitR(p.x, p.z, 2.4, ne.atk * 2 * (ne.fx.zf || 1), ZE) }) } } } }
     }
 
     /* ----- 재료: 심장은 무대마다 다르고, 무대마다 만들 수 있는 부위가 다르다 ----- */
@@ -25968,8 +25990,8 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
 
     /* ----- 한 줄 재련 ----- */
     var reCost = i => 1 + (i.lv / 30 | 0);
-    function reLine(i, j) { let n = reCost(i); if (i.q > 4 || !i.o[j]) return; if (mtN("re") < n) return advNote(`재련석이 모자랍니다 (${mtN("re")}/${n})`); AD.mat.re -= n; let O = i.o.map(o => ({...o})), kk = O[j].k; if (i.q !== 3 && j) { let P = OPOOL[i.s].filter(a => !O.some((o, x) => x !== j && o.k === a)); kk = um(P) } O[j] = advRoll(kk, i); advRr = {i, o: O, j}; ee("level"); uo(); advSave(); advTip(i, "re") }
-    function reDlg(i) { let n = reCost(i); gDlg(`<h3>한 줄 재련</h3><p>다시 뽑을 옵션을 고르세요. 재련석 ${n}개가 들고, 지금 ${mtN("re")}개 있습니다. 마음에 안 들면 원래대로 둘 수 있습니다.</p><div class="cvl">${i.o.map((o, j) => `<button data-gx="${j}"${mtN("re") < n ? " disabled" : ""}><b>${stTxt(o.k, enV(o.k, o.v, enO(i.e || 0)))}</b><small>${starTxt(o)}${i.q === 3 || !j ? " · 종류는 그대로, 수치만" : " · 종류도 바뀝니다"}</small></button>`).join("")}</div>${gB("x", "닫기", 1)}`, {pick: j => { gdClose(); reLine(i, +j) }}) }
+    function reLine(i, j) { let n = reCost(i); if (!i.o[j]) return; if (mtN("re") < n) return advNote(`재련석이 모자랍니다 (${mtN("re")}/${n})`); AD.mat.re -= n; let O = i.o.map(o => ({...o})), kk = O[j].k; { let P = OPOOL[i.s].filter(a => !O.some((o, x) => x !== j && o.k === a)); kk = um(P) } O[j] = advRoll(kk, i); advRr = {i, o: O, j}; ee("level"); uo(); advSave(); advTip(i, "re") }
+    function reDlg(i) { let n = reCost(i); gDlg(`<h3>한 줄 재련</h3><p>다시 뽑을 옵션을 고르세요. 종류와 수치가 함께 바뀝니다. 재련석 ${n}개가 들고, 지금 ${mtN("re")}개 있습니다. 마음에 안 들면 원래대로 둘 수 있습니다.</p><div class="cvl">${i.o.map((o, j) => `<button data-gx="${j}"${mtN("re") < n ? " disabled" : ""}><b>${stTxt(o.k, enV(o.k, o.v, enO(i.e || 0)))}</b><small>${starTxt(o)}</small></button>`).join("")}</div>${gB("x", "닫기", 1)}`, {pick: j => { gdClose(); reLine(i, +j) }}) }
 
     NOTE.push(["신화 장비", "무기부터 하나씩 만듭니다. 첫 무기는 시련 10층 관문에서 제작서를 받아 레벨 30에 만들고, 다음은 갑옷입니다. 나머지는 높은 층일수록 새 제작서가 나옵니다. 실패하지 않습니다. 주괴는 시련, 심장과 제작서는 보스 토벌, 파편은 맹세의 원정에서 나옵니다. 심장은 무대마다 다르고 만들 수 있는 부위도 다릅니다. 만든 신화는 내 레벨을 따라 자라니 버릴 일이 없습니다."],
         ["신화에 새기기", "도감에 있는 에픽 효과 하나, 또는 세트 한 조각을 신화에 새깁니다. 에픽 정수가 들고 언제든 바꿉니다. 정수는 에픽과 세트를 분해하면 나옵니다."],
@@ -26156,7 +26178,7 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
         P.textContent = k.chm ? "이 관문의 부활은 썼지만, 부적으로 한 번 더 일어설 수 있습니다. 금화의 10%를 잃습니다." : k.out ? k.depth >= LASTF ? "100층에서는 부활할 수 없습니다." : "이 관문의 부활을 이미 썼습니다. 이 층을 처음부터 다시 합니다." : "금화의 10%를 잃고 앞 방에서 다시 시작합니다."; W.innerHTML = ""; whyL = []; if (k.story) return;
         let q = reqAt(k.depth), r = ne.pw / q, B = k.boss && k.boss.on && k.boss.st !== "dead" ? Math.max(1, Math.ceil(k.boss.hp / k.boss.max * 100)) : 0, H = "";
         if (B && g) { let G = AD.ext.gl = AD.ext.gl || {}, key = k.zone + k.depth, o = G[key]; H += `<p>보스 생명력이 <b>${B}%</b> 남았습니다${o ? `. 지난번에는 ${o}%였습니다` : ""}</p>`; G[key] = B; if (!(AD.ext.gt || {})[key]) { let W2 = AD.ext.gb = AD.ext.gb || {}, w = Math.floor((100 - B) / 20), n = w - (W2[key] | 0); if (n > 0) W2[key] = w, mAdd("gtk", n), advSave(), H += `<p class="gt">보스를 여기까지 깎은 값으로 관문 증표 ${n}개를 받았습니다</p>` } }
-        H += r < 1 ? `<p>권장 전투력 <b>${bigN(q)}</b>, 지금 <b class="dn">${bigN(ne.pw)}</b>. ${r < .5 ? "아직 갈 곳이 아닙니다." : "조금 모자랍니다."} 맞으면 ${(gap() ** .9).toFixed(1)}배 아픕니다.</p>` : `<p>전투력은 충분합니다. ${k.lh ? "화면을 뒤덮는 공격은 초록 원 안으로 들어가야 삽니다." : "바닥에 빛나는 자리가 생기면 구르기로 나오세요."}</p>`;
+        H += r < 1 ? `<p>권장 전투력 <b>${bigN(q)}</b>, 지금 <b class="dn">${bigN(ne.pw)}</b>. ${r < .5 ? "아직 갈 곳이 아닙니다." : "조금 모자랍니다."} 맞으면 ${(gapS() ** .9).toFixed(1)}배 아픕니다.</p>` : ne.ps < needS(q) ? `<p>공격은 충분한데 <b class="dn">생존이 부족합니다.</b> ${bigN(needS(q))}이 필요하고 지금 ${bigN(ne.ps)}입니다. 갑옷과 바지, 생명력 옵션을 챙기세요.</p>` : `<p>전투력은 충분합니다. ${k.lh ? "화면을 뒤덮는 공격은 초록 원 안으로 들어가야 삽니다." : "바닥에 빛나는 자리가 생기면 구르기로 나오세요."}</p>`;
         if (r < 1.6 && !AD.auto) { whyL = growTips(); if (g && !(BUF.oil > 0) && mtN("gtk") >= 2) whyL.splice(1, 0, ["보스용 기름 바르기", `증표 2개로 10분 동안 보스 피해 25% 증가. 증표 ${mtN("gtk")}개`, () => { SMT = "gat"; openTab("shop") }]), whyL.length = Math.min(3, whyL.length); H += "<p><b>이렇게 하면 세집니다</b></p>" + whyL.map((x, i) => `<button class="btn q" data-wy="${i}">${x[0]}<small>${x[1]}</small></button>`).join("") } W.innerHTML = H
     }
     Dt("why").addEventListener("click", e => { let b = e.target.closest("[data-wy]"), x = b && whyL[+b.dataset.wy]; if (!x) return; ee("click"); goHome(1); x[2]() });
@@ -26184,6 +26206,7 @@ col*=1.-.42*dot(c,c)*1.6;col=col*(1.+.16*col)/(1.+.10*col*col);col+=(h1(u*R+frac
     TUX.push((home, play, t, M) => {
         // 하던 사람에게 한 번: 숫자가 바뀐 까닭
         if (home && !t.n4) { t.n4 = 1; advSave(); if (AD.tot.k > 0) { gDlg(`<h3>시련이 100층이 되었습니다</h3><p>레벨, 장비, 깬 층은 모두 그대로입니다.</p><ul><li><b>권장 전투력</b>이 높은 층일수록 크게 오릅니다. 내가 약해진 것이 아니라 위로 갈 길이 길어졌습니다.</li><li><b>관문</b>이 열 층마다 생겼습니다. 부활은 한 번뿐입니다.</li><li><b>신화</b>는 레벨 30부터 무기를 먼저 만듭니다. 이미 만든 것은 그대로입니다.</li><li><b>이야기</b>는 내 레벨에 맞춰 세집니다. 경험치와 장비도 많이 줍니다.</li><li><b>맹세의 원정</b>은 열 단계가 되었고 훨씬 셉니다. 동료도 키우세요.</li><li><b>심연</b>은 시련 안으로 들어왔습니다. 심연 조각은 시련 높은 층에서 나옵니다.</li><li>낮은 장비에 박은 높은 <b>보석</b>은 장비 레벨만큼만 힘을 냅니다.</li></ul>${gB("x", "알겠습니다")}`); return 1 } }
+        if (home && !t.n5) { t.n5 = 1; advSave(); if (AD.tot.k > 0) { gDlg(`<h3>전투력과 옵션이 새로워졌습니다</h3><ul><li><b>전투력 = 공격 + 생존</b>입니다. 그대로 더하면 됩니다. 계산이 바뀌어 숫자가 달라졌고, 층마다 권장 전투력도 새로 맞췄습니다.</li><li><b>공격 속도</b>가 스킬도 빠르게 합니다. 공격력, 치명타, 공격 속도 옵션이 가장 좋습니다.</li><li><b>옵션</b>은 종류도 수치도 랜덤입니다. 에픽과 신화도 같습니다. 장비를 눌러 '옵션'에서 다시 뽑고, 원래 것과 견줘 고르세요.</li><li>같은 에픽도 <b>효과 세기</b>가 90~110%로 다릅니다.</li><li><b>보석</b>은 다섯 묶음이 되었습니다. 투구·어깨는 스킬, 갑옷·바지는 생존, 장갑·장화는 공격 쪽입니다. 박아 둔 보석은 그대로이고 효과만 바뀌었으니 '알아서 박기'를 한번 눌러 보세요.</li><li>가진 장비와 레벨, 깬 층은 모두 그대로입니다.</li></ul>${gB("x", "알겠습니다")}`); return 1 } }
         if (play && !t.gate && gateOn()) return tuRun("gate", M([{w: "tar", t: "여기가 관문이다. 쓰러지면 한 번만 일어날 수 있다."}, {w: "tar", t: "주인을 4분 안에 쓰러뜨려라. 넘기면 미쳐 날뛴다. 못 이기겠거든 돌아가서 더 벼리고 와라."}], ["play"]));
         if (home && !t.hunt && T.lv >= 12 && t.chal) return tuRun("hunt", M([{w: "tar", t: "사냥꾼의 집에 의뢰를 붙여 뒀다. 네 힘에 맞는 층에서 잡은 것만 세어 준다. 펫 알도 걸려 있다.", el: hbEl("c:hunt")}], ["menu"]))
     });
